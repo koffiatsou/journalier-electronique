@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { ANNEES, IndexReferentiel, enVigueur } from '../src/domain/referentiel/index.ts';
-import type { EntreeReferentiel } from '../src/domain/referentiel/index.ts';
+import { ANNEES, IndexReferentiel, enVigueur, entreesDuManuel } from '../src/domain/referentiel/index.ts';
+import type { EntreeReferentiel, ManuelBrut } from '../src/domain/referentiel/index.ts';
 import { sansAccents } from '../src/domain/referentiel/texte.ts';
 import { CORPUS } from './corpus-referentiel.ts';
 import type { CasCorpus, JeuCorpus } from './corpus-referentiel.ts';
@@ -20,13 +20,22 @@ export interface Mesure {
 }
 
 const NOMBRE_PISTES = 4;
-const cache = new Map<JeuCorpus, EntreeReferentiel[]>();
+const cache = new Map<string, EntreeReferentiel[]>();
 
-export function chargerJeu(jeu: JeuCorpus): EntreeReferentiel[] {
-  let donnees = cache.get(jeu);
+/** Les lignes rédigées d'après un manuel (maths) : l'application les charge avec les lignes officielles ; `sansManuel` mesure le moteur sur le seul référentiel officiel. */
+function chargerManuel(jeu: JeuCorpus): EntreeReferentiel[] {
+  if (jeu !== 'mathematiques') return [];
+  const manuel = JSON.parse(readFileSync(new URL('../src/data/referentiel/manuel-croc-math.json', import.meta.url), 'utf8')) as ManuelBrut;
+  return entreesDuManuel(manuel);
+}
+
+export function chargerJeu(jeu: JeuCorpus, sansManuel = false): EntreeReferentiel[] {
+  const cle = sansManuel ? `${jeu}|officiel` : jeu;
+  let donnees = cache.get(cle);
   if (!donnees) {
-    donnees = JSON.parse(readFileSync(new URL(`../src/data/referentiel/${jeu}.json`, import.meta.url), 'utf8')) as EntreeReferentiel[];
-    cache.set(jeu, donnees);
+    const officiel = JSON.parse(readFileSync(new URL(`../src/data/referentiel/${jeu}.json`, import.meta.url), 'utf8')) as EntreeReferentiel[];
+    donnees = sansManuel ? officiel : [...officiel, ...chargerManuel(jeu)];
+    cache.set(cle, donnees);
   }
   return donnees;
 }
@@ -48,12 +57,12 @@ function existe(cas: CasCorpus, donnees: readonly EntreeReferentiel[], rentree: 
   return donnees.some((x) => (!x.l || !cas.langue || x.l === cas.langue) && enVigueur(x, rentree) && memeAnnee(x) && attendu.test(texteDe(x)));
 }
 
-export function mesurer(lot: Lot, rentree?: number, construire: (donnees: EntreeReferentiel[]) => IndexReferentiel = (d) => new IndexReferentiel(d)): Mesure {
+export function mesurer(lot: Lot, rentree?: number, construire: (donnees: EntreeReferentiel[]) => IndexReferentiel = (d) => new IndexReferentiel(d), sansManuel = false): Mesure {
   const resultat: Mesure = { repondables: 0, trouves: 0, hors_donnees: 0, vagues: 0, vagues_sans_piste: 0, echecs: [] };
   const index = new Map<JeuCorpus, IndexReferentiel>();
   CORPUS.forEach((cas, i) => {
     if (lotDe(i) !== lot) return;
-    const donnees = chargerJeu(cas.jeu);
+    const donnees = chargerJeu(cas.jeu, sansManuel);
     let idx = index.get(cas.jeu);
     if (!idx) {
       idx = construire(donnees);

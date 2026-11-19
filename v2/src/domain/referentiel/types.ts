@@ -6,8 +6,11 @@ export interface EntreeReferentiel {
   n?: Annee;
   /** Dernière année couverte quand le référentiel vaut pour un degré (ex. S3 → S4). */
   nf?: Annee;
-  /** Cadre : TC = tronc commun, HGT = humanités générales et technologiques, HPT = professionnelles et techniques, SOC = Socles de compétences (S2, jusqu'à la rentrée 2026 incluse). */
-  f: 'TC' | 'HGT' | 'HPT' | 'SOC';
+  /**
+   * Cadre : TC = tronc commun, HGT = humanités générales et technologiques, HPT = professionnelles et techniques, SOC = Socles de compétences (S2, jusqu'à la rentrée 2026 incluse),
+   * MAN = compétences rédigées pour l'application d'après le chapitrage d'un manuel (jamais le texte officiel ; toujours en vigueur).
+   */
+  f: 'TC' | 'HGT' | 'HPT' | 'SOC' | 'MAN';
   /** Nature interne : s = savoir, f = savoir-faire, c = compétence. Jamais affichée à l'agent. */
   t: 's' | 'f' | 'c';
   /** Thème ou unité. */

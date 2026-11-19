@@ -188,7 +188,8 @@ export class IndexReferentiel {
       const score = notes.get(ligne) ?? 0;
       if (score <= 0) continue;
       const { entree } = ligne;
-      const cle = `${entree.i ?? entree.a.slice(0, 40)}|${entree.n ?? ''}`;
+      // Une section de manuel porte trois compétences (Connaître, Appliquer, Transférer) sous le même titre : chacune reste proposable.
+      const cle = entree.f === 'MAN' ? entree.a : `${entree.i ?? entree.a.slice(0, 40)}|${entree.n ?? ''}`;
       const actuelle = meilleures.get(cle);
       if (!actuelle || score > actuelle.score) {
         meilleures.set(cle, { entree, score, ecartAnnee: entree.n && ctx.annee && !dans(entree, ctx.annee) ? entree.n : null });
@@ -283,7 +284,7 @@ export class IndexReferentiel {
 }
 
 function formeCompatible(e: EntreeReferentiel, ctx: Contexte): boolean {
-  if (e.f === 'TC' || e.f === 'SOC' || !ctx.forme) return true;
+  if (e.f === 'TC' || e.f === 'SOC' || e.f === 'MAN' || !ctx.forme) return true;
   return e.f === 'HGT' ? ctx.forme === 'G' || ctx.forme === 'TTR' : ctx.forme === 'TQ' || ctx.forme === 'P';
 }
 
