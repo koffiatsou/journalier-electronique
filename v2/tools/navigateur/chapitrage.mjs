@@ -1,4 +1,4 @@
-// Chapitrage d'un manuel (Croc'Math 2e) : un objectif qui reprend le titre d'une section du manuel retrouve ses trois niveaux de compétences.
+// Chapitrage d'un manuel (Croc'Math 1re à 4e) : un objectif qui reprend le titre d'une section du manuel retrouve ses trois niveaux de compétences.
 // Lancer : npm run dev (port 5199), puis  LANG=C.UTF-8 node tools/navigateur/chapitrage.mjs   (URL_APP pour un autre port)
 import { mkdirSync } from 'node:fs';
 import os from 'node:os';
@@ -58,6 +58,13 @@ ok((await zone.locator('.sequence-titre').innerText()).endsWith('Autour de la di
 zone = await pistesPour('Plus Petit Commun Multiple');
 await zone.locator('.sequence-titre').waitFor();
 ok((await zone.locator('li.point').allInnerTexts()).some((t) => /Définir le plus petit commun multiple/.test(t)), 'le titre du manuel retrouve la définition du PPCM');
+
+// Une autre année du manuel : un élève de 3e (S3) qui travaille « Le théorème de Pythagore ».
+await page.locator('.barre-etape', { hasText: 'Créneau' }).click();
+await page.getByLabel(/^Classe ou niveau/).fill('S3');
+zone = await pistesPour('Le théorème de Pythagore');
+await zone.locator('.sequence-titre').waitFor();
+ok((await zone.locator('.sequence-titre').innerText()) === 'Croc’Math 3e · Pythagore et racines', 'Pythagore en 3e : le chapitre du manuel passe devant les séquences officielles');
 
 zone = await pistesPour('révisions');
 await page.waitForTimeout(500);
