@@ -1,4 +1,5 @@
 import type { Seance } from '../types.ts';
+import { sansRemplacement } from './remplacement.ts';
 import { ajouterJours, ecartJours, indexJour } from './dates.ts';
 import { PERIODES_AGENDA } from './types.ts';
 import type { Activite, Occurrence, StatutActivite } from './types.ts';
@@ -154,7 +155,7 @@ export function redimensionner(o: Occurrence, fin: number, portee: Portee = 'occ
 export function dupliquer(o: Occurrence, date: string, debut: number): Changement {
   const longueur = o.fin - o.debut;
   const d = Math.max(0, Math.min(PERIODES_AGENDA.length - 1 - longueur, debut));
-  const { exceptions: _e, etats: _s, jusquau: _j, serieId: _i, ...base } = o.activite;
+  const { exceptions: _e, etats: _s, jusquau: _j, serieId: _i, ...base } = sansRemplacement(o.activite);
   return { enregistrer: [{ ...base, id: nouvelIdActivite(), repetition: 'aucune', date, debut: d, fin: d + longueur, creeLe: maintenant(), modifieLe: maintenant() }], supprimer: [] };
 }
 

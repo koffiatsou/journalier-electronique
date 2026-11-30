@@ -99,6 +99,8 @@ export interface Seance {
   periodeDebut: string;
   periodeFin: string;
   matiere: string;
+  /** Cours qui était à l'horaire quand `matiere` l'a remplacé ; écrit à côté du cours dans le Journalier. */
+  coursRemplace?: string;
   niveauScolaire: string;
   forme: string;
   presence: Presence;

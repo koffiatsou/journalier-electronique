@@ -234,7 +234,7 @@ export function JournalierPage({ magasin, onAller, eleveInitial }: { magasin: Ma
                   <div className="journalier-ligne">
                     <span className="liste-titre">
                       {!eleve ? <><i className={`pastille-eleve c-${couleurs.get(s.eleveId) ?? 0}`} aria-hidden="true" />{nomEleve(e)} — </> : null}
-                      {s.matiere || 'Matière non précisée'}
+                      {s.matiere || 'Matière non précisée'}{s.coursRemplace ? ` (remplace ${s.coursRemplace})` : ''}
                       {absent ? <> <Badge ton="danger">{PRESENCE_LIBELLES[s.presence].titre}</Badge></> : null}
                     </span>
                     <span className="liste-detail">{creneau(s)}{s.objectifLecon ? ` · ${s.objectifLecon}` : ''}</span>

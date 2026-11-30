@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TYPES_LIBELLES, disposer, enMinutes, heuresLibresDe, heuresOccurrence, infosJour, jourMois, libelle, libelleHeures, natureJour, nomJour, teinteDe } from '../../domain/agenda/index.ts';
+import { libelleCours, TYPES_LIBELLES, disposer, enMinutes, heuresLibresDe, heuresOccurrence, infosJour, jourMois, libelle, libelleHeures, natureJour, nomJour, teinteDe } from '../../domain/agenda/index.ts';
 import type { Ecole, Occurrence, Periode } from '../../domain/agenda/index.ts';
+import { PastillesCours } from './PastillesCours.tsx';
 import type { Eleve } from '../../domain/types.ts';
 import { geometrie, PH, yDeMinutes } from './geometrie.ts';
 
@@ -217,16 +218,26 @@ export function Grille({ jours, periodes, occurrences, eleves, couleurs, aujourd
               const yDeb = libres ? yDeMinutes(geo, periodes, enMinutes(libres.debut)) : geo.y[o.debut]!;
               const yFin = libres ? yDeMinutes(geo, periodes, enMinutes(libres.fin)) : finY(etire);
               const alerte = alertes.has(o.cle);
+              const remplace = Boolean(o.activite.matierePrevue && o.activite.matiere);
+              // Une période n'a que trois lignes : pour un cours remplacé, l'école passe à côté du cours donné.
+              const ecoleACote = remplace && !libres && ecole !== null && etire === o.debut;
+              const repereEcole = ecole ? `${heures && !libres ? `${heures} · ` : ''}${ecole.nom}` : '';
               return (
                 <button key={o.cle} type="button" aria-pressed={selection === o.cle}
-                  className={`evt ${cls} ${alerte ? 'alerte' : ''} ${o.statut === 'annule' ? 'annule' : ''} ${o.statut === 'realise' ? 'realise' : ''} ${o.absence ? 'absence' : ''} ${enCours && geste?.mode !== 'etirer' ? 'glisse' : ''}`}
+                  className={`evt ${cls} ${alerte ? 'alerte' : ''} ${o.statut === 'annule' ? 'annule' : ''} ${o.statut === 'realise' ? 'realise' : ''} ${o.absence ? 'absence' : ''} ${o.activite.matierePrevue ? 'remplacement' : ''} ${enCours && geste?.mode !== 'etirer' ? 'glisse' : ''}`}
                   style={style(o, yDeb, yFin)}
-                  aria-label={`${libelle(o.activite, nom || undefined)}, ${nomJour(o.date)} ${jourMois(o.date)}, ${libres ? '' : `${periodes[o.debut]!.label}${o.fin > o.debut ? ` à ${periodes[o.fin]!.label}` : ''}`}${heures ? `${libres ? '' : ', '}${heures}` : ''}${ecole ? `, ${ecole.nom}` : ''}${o.statut === 'annule' ? ', annulé' : o.absence ? ', absence : séance non tenue' : o.statut === 'realise' ? ', réalisé' : ''}${alerte ? ', attention : chevauchement ou trajet trop court' : ''}`}
+                  {...(remplace ? { title: [libelleCours(o.activite), ecoleACote ? repereEcole : ''].filter(Boolean).join(', ') } : {})}
+                  aria-label={`${libelle(o.activite, nom || undefined)}, ${nomJour(o.date)} ${jourMois(o.date)}, ${libres ? '' : `${periodes[o.debut]!.label}${o.fin > o.debut ? ` à ${periodes[o.fin]!.label}` : ''}`}${heures ? `${libres ? '' : ', '}${heures}` : ''}${ecole ? `, ${ecole.nom}` : ''}${o.activite.matierePrevue ? `, ${libelleCours(o.activite)}` : ''}${o.statut === 'annule' ? ', annulé' : o.absence ? ', absence : séance non tenue' : o.statut === 'realise' ? ', réalisé' : ''}${alerte ? ', attention : chevauchement ou trajet trop court' : ''}`}
                   onPointerDown={(e) => commencer(e, o, 'deplacer')}
                   onClick={() => { if (!clicIgnore.current) rappel.current!.onSelection(o); }}>
                   <strong>{libelle(o.activite, nom || undefined)}</strong>
-                  <small>{libres ? heures : `${periodes[o.debut]!.label}${o.fin > o.debut ? `–${periodes[o.fin]!.label}` : ''}`}{o.activite.matiere ? ` · ${o.activite.matiere}` : ''}{o.activite.lieu ? ` · ${o.activite.lieu}` : ''}{o.activite.type !== 'eleve' ? ` · ${TYPES_LIBELLES[o.activite.type]}` : ''}{o.absence ? ' · absence' : ''}</small>
-                  {ecole ? <small className="evt-ecole">{heures && !libres ? `${heures} · ` : ''}{ecole.nom}</small> : null}
+                  {o.activite.matierePrevue && o.activite.matiere ? (
+                    <PastillesCours donne={o.activite.matiere} prevu={o.activite.matierePrevue}
+                      apres={[o.absence ? 'absence' : '', ecoleACote ? repereEcole : '', o.activite.lieu].filter(Boolean).join(' · ')} />
+                  ) : (
+                    <small>{libres ? heures : `${periodes[o.debut]!.label}${o.fin > o.debut ? `–${periodes[o.fin]!.label}` : ''}`}{o.activite.matiere ? ` · ${o.activite.matiere}` : ''}{o.activite.lieu ? ` · ${o.activite.lieu}` : ''}{o.activite.type !== 'eleve' ? ` · ${TYPES_LIBELLES[o.activite.type]}` : ''}{o.absence ? ' · absence' : ''}</small>
+                  )}
+                  {ecole && !ecoleACote ? <small className="evt-ecole">{repereEcole}</small> : null}
                   {o.seanceId || libres ? null : <span className="evt-poignee" onPointerDown={(e) => commencer(e, o, 'etirer')} aria-hidden="true" />}
                 </button>
               );

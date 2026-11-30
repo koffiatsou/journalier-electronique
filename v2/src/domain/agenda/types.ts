@@ -46,6 +46,9 @@ export interface Activite {
   /** Titre libre ; pour un élève, il complète le nom (ex. « Remédiation fractions »). */
   titre: string;
   matiere?: string;
+  /** Cours qui était à l'horaire quand `matiere` l'a remplacé, pour cette date (voir `remplacement.ts`). */
+  matierePrevue?: string;
+  motifRemplacement?: string;
   lieu: string;
   note: string;
   /** AAAA-MM-JJ */

@@ -1,4 +1,5 @@
 import { ajouterJours, ecartJours, indexJour, lundiDe } from './dates.ts';
+import { sansRemplacement } from './remplacement.ts';
 import { infosJour } from './calendrier.ts';
 import { NB_PERIODES } from './horaires.ts';
 import { heuresLibresDe } from './horaireLibre.ts';
@@ -53,7 +54,7 @@ export function semaineTypeDepuis(occ: readonly Occurrence[], date: string, aujo
   for (const o of occ) {
     const jour = ecartJours(lundi, o.date);
     if (jour < 0 || jour > 4 || o.statut === 'annule') continue;
-    const a = o.activite;
+    const a = sansRemplacement(o.activite);
     const libres = heuresLibresDe(a);
     elements.push({
       jour, debut: o.debut, fin: o.fin, type: a.type, titre: a.titre, lieu: a.lieu, note: a.note,

@@ -7,6 +7,7 @@ export interface Faits {
   eleveId: string;
   date: string;
   matiere: string;
+  coursRemplace: string;
   titulaire: string;
   presence: Presence;
   profAbsent: boolean;

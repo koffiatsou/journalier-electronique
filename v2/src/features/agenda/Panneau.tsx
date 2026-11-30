@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  NB_COULEURS, NOMS_COULEURS, TYPES_LIBELLES, creer, ecoleDeEleve, ecoleParDefaut, editer, heuresLibresDe, jourComplet, libelle, nbPeriodesUtilisees,
+  NB_COULEURS, NOMS_COULEURS, TYPES_LIBELLES, creer, ecoleDeEleve, ecoleParDefaut, editer, erreurRemplacement, heuresLibresDe, jourComplet, libelle, nbPeriodesUtilisees,
   periodesCouvertes, verifierHeuresLibres
 } from '../../domain/agenda/index.ts';
 import type { Activite, Changement, Ecole, Edition, Occurrence, Portee, TypeActivite } from '../../domain/agenda/index.ts';
@@ -11,6 +11,7 @@ import type { Eleve } from '../../domain/types.ts';
 import { BrouillonRetrouve } from '../../ui/BrouillonRetrouve.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { ChampSuggestions } from '../../ui/ChampSuggestions.tsx';
+import { ChampsRemplacement } from './ChampsRemplacement.tsx';
 import { ConfirmerAbandon } from '../../ui/ConfirmerAbandon.tsx';
 import { Field, Input, Select, Textarea } from '../../ui/Field.tsx';
 import { useTiroir } from '../../ui/useTiroir.ts';
@@ -48,6 +49,8 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
   const [nomLibre, setNomLibre] = useState(base.nomLibre ?? '');
   const [titre, setTitre] = useState(base.titre);
   const [matiere, setMatiere] = useState(base.matiere ?? '');
+  const [prevu, setPrevu] = useState<string | null>(base.matierePrevue ?? null);
+  const [motif, setMotif] = useState(base.motifRemplacement ?? '');
   const [lieu, setLieu] = useState(base.lieu);
   const [note, setNote] = useState(base.note);
   const [date, setDate] = useState(occurrence?.date ?? base.date);
@@ -64,7 +67,7 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
   const [heureFin, setHeureFin] = useState(libresDeBase?.fin ?? '');
   const racine = useRef<HTMLElement>(null);
   // Quitter sans enregistrer : on ne demande que si quelque chose a changé depuis l'ouverture.
-  const saisie = JSON.stringify([type, eleveId, nomLibre, titre, matiere, lieu, note, date, debut, fin, repetition, jusquau, couleur ?? null, ecoleId, libre, heureDebut, heureFin]);
+  const saisie = JSON.stringify([type, eleveId, nomLibre, titre, matiere, lieu, note, date, debut, fin, repetition, jusquau, couleur ?? null, ecoleId, libre, heureDebut, heureFin, prevu, motif]);
   const saisieInitiale = useRef(saisie);
   const [confirmation, setConfirmation] = useState(false);
   const [proposition, setProposition] = useState(brouillon);
@@ -101,8 +104,14 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
   const libreActif = libre && type !== 'eleve';
   const erreurHeures = libreActif ? verifierHeuresLibres(heureDebut, heureFin) : null;
   const raisonSansElement = type === 'eleve' ? (eleveId || nomLibre.trim() ? undefined : 'Choisissez d’abord l’élève.') : !titre.trim() ? 'Indiquez d’abord le titre.' : date === '' ? 'Indiquez d’abord le jour.' : undefined;
-  const raisonInvalide = raisonSansElement ?? erreurHeures ?? undefined;
-  const valide = (type === 'eleve' ? Boolean(eleveId || nomLibre.trim()) : Boolean(titre.trim()) && date !== '') && !erreurHeures;
+  // Un remplacement ne se note que sur un cours déjà à l'horaire, et ne vaut que pour sa date.
+  const remplacement = type === 'eleve' && prevu !== null;
+  const porteeEffective: Portee = remplacement ? 'occurrence' : portee;
+  const raisonRemplacement = remplacement ? erreurRemplacement(prevu ?? '', matiere) : undefined;
+  const raisonInvalide = raisonSansElement ?? erreurHeures ?? raisonRemplacement;
+  const commencerRemplacement = () => { setPrevu(matiere); setMatiere(''); setRepetition(base.repetition); };
+  const retirerRemplacement = () => { setMatiere(prevu ?? ''); setPrevu(null); setMotif(''); };
+  const valide = (type === 'eleve' ? Boolean(eleveId || nomLibre.trim()) : Boolean(titre.trim()) && date !== '') && !erreurHeures && !raisonRemplacement;
 
   const enregistrer = () => {
     if (!valide) return;
@@ -112,17 +121,20 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
       ...(libreActif ? { heureDebut, heureFin } : {}),
       ...(type === 'eleve' ? (eleveId ? { eleveId } : { nomLibre: nomLibre.trim() }) : {}),
       ...(matiere.trim() ? { matiere: matiere.trim() } : {}),
+      ...(remplacement ? { matierePrevue: (prevu ?? '').trim(), ...(motif.trim() ? { motifRemplacement: motif.trim() } : {}) } : {}),
       ...(repetition === 'hebdomadaire' && jusquau ? { jusquau } : {}),
       ...(typeof couleur === 'number' ? { couleur } : {}),
       ...(type !== 'eleve' && ecoleId ? { ecoleId } : {})
     };
     if (occurrence) {
-      const c = editer(occurrence, champs, portee);
+      const c = editer(occurrence, champs, porteeEffective);
       // champs vidés : on enlève ce qui n'est plus renseigné
       for (const act of c.enregistrer) {
         if (type !== 'eleve') { delete act.eleveId; delete act.nomLibre; }
         else if (eleveId) delete act.nomLibre; else delete act.eleveId;
         if (!matiere.trim()) delete act.matiere;
+        if (!remplacement) delete act.matierePrevue;
+        if (!remplacement || !motif.trim()) delete act.motifRemplacement;
         if (couleur === undefined) delete act.couleur;
         if (type === 'eleve' || !ecoleId) delete act.ecoleId;
         if (repetition === 'aucune') { delete act.jusquau; }
@@ -177,9 +189,12 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
           </Field>
           {!eleveId ? <Field label="Nom saisi librement">{(id) => <Input id={id} value={nomLibre} onChange={(e) => setNomLibre(e.target.value)} placeholder="Prénom ou initiales" />}</Field> : null}
           {plusieurs ? <p className="field-hint">École : {ecole.nom} (celle du dossier de l’élève).</p> : null}
-          <Field label="Matière" optionnel>
-            {(id) => <ChampSuggestions id={id} value={matiere} onChange={setMatiere} suggestions={matieres} pastille placeholder="Choisir ou saisir" />}
-          </Field>
+          <ChampsRemplacement possible={Boolean(occurrence && occurrence.statut !== 'annule')} prevu={prevu} motif={motif} encodee={occurrence?.statut === 'realise'}
+            onCommencer={commencerRemplacement} onRetirer={retirerRemplacement} onPrevu={setPrevu} onMotif={setMotif}>
+            <Field label={remplacement ? 'Remplacé par' : 'Matière'} optionnel={!remplacement}>
+              {(id) => <ChampSuggestions id={id} value={matiere} onChange={setMatiere} suggestions={matieres} pastille placeholder="Choisir ou saisir" />}
+            </Field>
+          </ChampsRemplacement>
         </>
       ) : null}
 
@@ -226,15 +241,17 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
         </div>
       )}
 
-      <Field label="Répétition">
-        {(id) => (
-          <Select id={id} value={repetition} onChange={(e) => setRepetition(e.target.value as Activite['repetition'])}>
-            <option value="aucune">Une seule fois</option>
-            <option value="hebdomadaire">Chaque semaine</option>
-          </Select>
-        )}
-      </Field>
-      {repetition === 'hebdomadaire' ? <Field label="Jusqu’au" optionnel aide="Laissez vide pour répéter sans fin.">{(id) => <Input id={id} type="date" value={jusquau} min={date} onChange={(e) => setJusquau(e.target.value)} />}</Field> : null}
+      {remplacement ? null : (
+        <Field label="Répétition">
+          {(id) => (
+            <Select id={id} value={repetition} onChange={(e) => setRepetition(e.target.value as Activite['repetition'])}>
+              <option value="aucune">Une seule fois</option>
+              <option value="hebdomadaire">Chaque semaine</option>
+            </Select>
+          )}
+        </Field>
+      )}
+      {!remplacement && repetition === 'hebdomadaire' ? <Field label="Jusqu’au" optionnel aide="Laissez vide pour répéter sans fin.">{(id) => <Input id={id} type="date" value={jusquau} min={date} onChange={(e) => setJusquau(e.target.value)} />}</Field> : null}
 
       <Field label="Note" optionnel>{(id) => <Textarea id={id} value={note} onChange={(e) => setNote(e.target.value)} rows={2} />}</Field>
 
@@ -249,7 +266,7 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
         <p className="field-hint">Couleur choisie : {typeof couleur === 'number' ? NOMS_COULEURS[couleur] : 'automatique'}</p>
       </div>
 
-      {serie ? (
+      {serie && !remplacement ? (
         <fieldset className="portee">
           <legend>Cette activité se répète chaque semaine : appliquer à…</legend>
           <label><input type="radio" name="portee" checked={portee === 'occurrence'} onChange={() => setPortee('occurrence')} /> cette date seulement</label>
@@ -258,14 +275,14 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
       ) : null}
 
       <div className="actions barre-fixe">
-        <Button variante="primaire" raison={raisonInvalide} onClick={enregistrer}>{occurrence ? (serie ? (portee === 'serie' ? 'Enregistrer toute la série' : 'Enregistrer cette date') : 'Enregistrer') : 'Ajouter à l’agenda'}</Button>
+        <Button variante="primaire" raison={raisonInvalide} onClick={enregistrer}>{occurrence ? (serie ? (porteeEffective === 'serie' ? 'Enregistrer toute la série' : 'Enregistrer cette date') : 'Enregistrer') : 'Ajouter à l’agenda'}</Button>
         {occurrence && occurrence.activite.type !== 'eleve' && occurrence.statut !== 'annule' ? <Button onClick={() => onRealiser(occurrence)}>{occurrence.statut === 'realise' ? 'Remettre à prévu' : 'Marquer réalisé'}</Button> : null}
       </div>
       {occurrence ? (
         <div className="actions">
           <Button onClick={() => onDupliquer(occurrence)}>Dupliquer à la semaine suivante</Button>
           <Button onClick={() => onAnnuler(occurrence)}>{occurrence.statut === 'annule' ? 'Rétablir' : 'Annuler l’activité'}</Button>
-          <Button variante="discret" onClick={() => onSupprimer(occurrence, portee)}>Supprimer{serie ? (portee === 'serie' ? ' la série' : ' cette date') : ''}</Button>
+          <Button variante="discret" onClick={() => onSupprimer(occurrence, porteeEffective)}>Supprimer{serie ? (porteeEffective === 'serie' ? ' la série' : ' cette date') : ''}</Button>
         </div>
       ) : null}
       <ConfirmerAbandon ouvert={confirmation} perte="Les changements faits dans ce panneau ne sont pas enregistrés." onContinuer={() => setConfirmation(false)} onAbandonner={() => { onEffacerBrouillon?.(); onFermer(); }} />

@@ -181,6 +181,8 @@ export function preparerBlocs(seances: readonly Seance[], eleve: Eleve, deidenti
   const nettoyer = (t: string): string => deIdentifier(t, liste);
   for (const b of blocs) {
     b.entete.titulaire = '';
+    // Le cours remplacé est une saisie libre : il passe par le même masquage que les autres textes.
+    b.entete.cours = nettoyer(b.entete.cours);
     if (b.peda) { b.peda.objectifLecon = nettoyer(b.peda.objectifLecon); b.peda.contenuClasse = nettoyer(b.peda.contenuClasse); b.peda.monObjectif = nettoyer(b.peda.monObjectif); }
     for (const o of b.ortho) { if (o.texte) o.texte = nettoyer(o.texte); if (o.lignes) o.lignes = o.lignes.map(nettoyer); }
   }
