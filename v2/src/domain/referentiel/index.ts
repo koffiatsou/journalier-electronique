@@ -1,5 +1,7 @@
 export { IndexReferentiel } from './moteur.ts';
 export { ALIAS, developper } from './alias.ts';
+export { entreesDuManuel } from './manuel.ts';
+export type { ManuelBrut } from './manuel.ts';
 export { ANNEES } from './types.ts';
 export { DERNIERE_RENTREE_SOCLES, RENTREE_TRONC_COMMUN, enVigueur, rentreeDeDate, rentreeDeLigne } from './vigueur.ts';
 export type { Annee, Contexte, EntreeReferentiel, FormeEnseignement, Piste } from './types.ts';

@@ -49,3 +49,6 @@ Le skill « PDF → Excel » utilise le même moteur que pdfplumber : il n'appor
 
 ## Limites connues
 Voir `docs/etat-des-lieux.md` (section Référentiel) : technique de qualification et droit détaillé non faits, tableaux de ressources de l'histoire-géographie et de l'éducation physique (niveaux) non lus, qualité des listes à puces à relire par échantillon.
+
+## Chapitrage d'un manuel (Croc’Math)
+- `src/data/referentiel/manuel-croc-math.json` est écrit à la main (aucun script) : titres de chapitres et de sections lus sur les tables des matières publiques de Plantyn, compétences rédigées d'après ces titres et les notions des programmes. Il n'est jamais mélangé à `mathematiques.json`. Années 1re à 4e (volume A). Mesure du moteur sur le seul référentiel officiel : `node --import tsx tools/referentiel/mesurer.ts --sans-manuel`.

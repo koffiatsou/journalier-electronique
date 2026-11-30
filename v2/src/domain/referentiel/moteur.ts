@@ -10,6 +10,8 @@ interface Ligne {
   entree: EntreeReferentiel;
   attendu: Set<string>;
   theme: Set<string>;
+  /** Mots du titre de la section d'un manuel (lignes `MAN` seulement) : un objectif qui reprend ce titre désigne cette section. */
+  titre: Set<string>;
 }
 
 /** Index d'une matière : mots → poids (plus un mot est rare, plus il compte). */
@@ -25,6 +27,10 @@ const SEUIL_MODULE_NOMME = 0.85;
 /** Lignes qui décident de la séquence du programme : la meilleure compte pleinement, les suivantes ne font qu'appuyer (une seule ligne chanceuse ne suffit pas, mais plusieurs lignes faibles ne doivent pas non plus l'emporter). */
 const LIGNES_D_APPUI = 2;
 const POIDS_D_APPUI = 0.25;
+/** Part des mots de l'objectif, et part des mots du titre, qui doivent se recouvrir pour que l'objectif soit jugé « le titre de cette section » (« PGCD » n'est pas le titre de « PGCD et PPCM »). */
+const PART_DU_TITRE_REPRISE = 0.75;
+/** Les enseignants écrivent leurs objectifs avec les titres de leur manuel : une section dont le titre est repris passe devant les lignes officielles qui partagent seulement quelques mots. */
+const BONUS_TITRE_DE_MANUEL = 2;
 /** Nombre de tâches proches de l'objectif à partir duquel une séquence est jugée convaincante pour être complétée. */
 const TACHES_PROCHES_MINIMUM = 2;
 /** Années dont le programme est organisé en séquences (compétences terminales S3–S6) ; avant, le tronc commun et les Socles restent proposés ligne par ligne (une séquence de S3+ passerait sinon devant eux). */
@@ -126,7 +132,8 @@ export class IndexReferentiel {
       const attendu = new Set(racines(entree.a));
       const theme = new Set(racines(`${entree.i ?? ''} ${entree.u ?? ''} ${entree.q ? (entree.cd ?? '') : ''}`));
       for (const t of new Set([...attendu, ...theme])) df.set(t, (df.get(t) ?? 0) + 1);
-      const ligne = { entree, attendu, theme };
+      const titre = new Set(entree.f === 'MAN' ? racines(entree.i ?? '').filter((m) => !racinesAdministratives.has(m)) : []);
+      const ligne = { entree, attendu, theme, titre };
       const sequence = sequenceDe(entree);
       if (sequence) {
         this.sequences.set(sequence.cle, [...(this.sequences.get(sequence.cle) ?? []), ligne]);
@@ -163,7 +170,7 @@ export class IndexReferentiel {
   }
 
   /** Proximité d'une ligne avec les mots de l'objectif, année comprise ; 0 = pas proposable ou sans rapport. */
-  private noter({ entree, attendu, theme }: Ligne, ctx: Contexte, mots: readonly string[]): number {
+  private noter({ entree, attendu, theme, titre }: Ligne, ctx: Contexte, mots: readonly string[], saisis: readonly string[]): number {
     if (!this.admissible(entree, ctx)) return 0;
     let score = 0;
     for (const t of mots) {
@@ -171,7 +178,14 @@ export class IndexReferentiel {
       if (attendu.has(t)) score += w;
       else if (theme.has(t)) score += w * 0.7;
     }
-    return score * facteurAnnee(entree.n, entree.nf, ctx.annee);
+    // Les mots saisis par l'enseignant (avant les alias de terrain, qui en ajoutent) décident si l'objectif reprend le titre de la section.
+    const repris = saisis.filter((t) => titre.has(t));
+    const titreRepris = titre.size > 0 && saisis.length > 0 && repris.length >= saisis.length * PART_DU_TITRE_REPRISE && repris.length >= titre.size * PART_DU_TITRE_REPRISE;
+    if (titreRepris) {
+      // Le titre compte plein poids, comme si ses mots étaient dans la compétence : un titre d'un seul mot (« Vocabulaire ») ne doit pas perdre contre une autre année qui l'écrit dans sa phrase.
+      score = Math.max(score, repris.reduce((somme, t) => somme + (this.poids.get(t) ?? 0), 0));
+    }
+    return score * facteurAnnee(entree.n, entree.nf, ctx.annee) * (titreRepris ? BONUS_TITRE_DE_MANUEL : 1);
   }
 
   /**
@@ -182,13 +196,15 @@ export class IndexReferentiel {
   suggerer(ctx: Contexte, k = PISTES_PAR_DEFAUT): Piste[] {
     const mots = [...new Set(racines(developper(ctx.objectif, this.matiere)))].filter((t) => !racinesAdministratives.has(t));
     if (!mots.length) return [];
-    const notes = new Map<Ligne, number>(this.lignes.map((l) => [l, this.noter(l, ctx, mots)]));
+    const saisis = [...new Set(racines(ctx.objectif))].filter((t) => !racinesAdministratives.has(t));
+    const notes = new Map<Ligne, number>(this.lignes.map((l) => [l, this.noter(l, ctx, mots, saisis)]));
     const meilleures = new Map<string, Piste>();
     for (const ligne of this.lignes) {
       const score = notes.get(ligne) ?? 0;
       if (score <= 0) continue;
       const { entree } = ligne;
-      const cle = `${entree.i ?? entree.a.slice(0, 40)}|${entree.n ?? ''}`;
+      // Une section de manuel porte trois compétences (Connaître, Appliquer, Transférer) sous le même titre : chacune reste proposable.
+      const cle = entree.f === 'MAN' ? entree.a : `${entree.i ?? entree.a.slice(0, 40)}|${entree.n ?? ''}`;
       const actuelle = meilleures.get(cle);
       if (!actuelle || score > actuelle.score) {
         meilleures.set(cle, { entree, score, ecartAnnee: entree.n && ctx.annee && !dans(entree, ctx.annee) ? entree.n : null });
@@ -283,7 +299,7 @@ export class IndexReferentiel {
 }
 
 function formeCompatible(e: EntreeReferentiel, ctx: Contexte): boolean {
-  if (e.f === 'TC' || e.f === 'SOC' || !ctx.forme) return true;
+  if (e.f === 'TC' || e.f === 'SOC' || e.f === 'MAN' || !ctx.forme) return true;
   return e.f === 'HGT' ? ctx.forme === 'G' || ctx.forme === 'TTR' : ctx.forme === 'TQ' || ctx.forme === 'P';
 }
 

@@ -1,0 +1,2462 @@
+{
+  "manuel": "Croc’Math",
+  "matiere": "Mathématiques",
+  "source": "Tables des matières du volume A de Croc’Math (Plantyn, édition de 2018), compétences rédigées pour l’application d’après les titres des chapitres et les notions des programmes (tronc commun 2022, Socles de compétences) ; ce n’est pas le texte officiel du programme.",
+  "annees": [
+    {
+      "annee": "S1",
+      "classe": "1re",
+      "chapitres": [
+        {
+          "titre": "Les ensembles de nombres",
+          "competence": "Reconnaître et situer les ensembles de nombres (naturels, entiers, rationnels, réels)",
+          "sections": [
+            {
+              "titre": "L’histoire des nombres",
+              "page": 8,
+              "horsReferentiel": true,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Décrire quelques systèmes de numération anciens (égyptien, romain…) et leurs règles."
+                },
+                {
+                  "t": "f",
+                  "a": "Écrire un nombre dans un système de numération ancien, et inversement."
+                },
+                {
+                  "t": "c",
+                  "a": "Comparer un système de numération ancien à la numération décimale de position et justifier ce qui les distingue."
+                }
+              ]
+            },
+            {
+              "titre": "Les ensembles de nombres",
+              "page": 11,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Citer les ensembles de nombres (naturels, entiers, rationnels, réels) et les reconnaître."
+                },
+                {
+                  "t": "f",
+                  "a": "Placer un nombre dans le plus petit ensemble de nombres qui le contient."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier qu’un nombre appartient ou n’appartient pas à un ensemble de nombres."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Figures géométriques élémentaires",
+          "competence": "Utiliser le vocabulaire et les notations de la géométrie pour décrire et construire des figures élémentaires",
+          "sections": [
+            {
+              "titre": "Les notations mathématiques en géométrie",
+              "page": 20,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Lire les notations de la géométrie (point, droite, demi-droite, segment, longueur)."
+                },
+                {
+                  "t": "f",
+                  "a": "Écrire avec les notations mathématiques une phrase qui décrit une figure."
+                },
+                {
+                  "t": "c",
+                  "a": "Décrire une figure avec les notations mathématiques de façon à ce qu’une autre personne puisse la reproduire."
+                }
+              ]
+            },
+            {
+              "titre": "Report de longueurs",
+              "page": 23,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer comment reporter une longueur avec le compas."
+                },
+                {
+                  "t": "f",
+                  "a": "Reporter une longueur à l’aide du compas et de la règle graduée."
+                },
+                {
+                  "t": "c",
+                  "a": "Construire une figure en reportant des longueurs données, et justifier la construction."
+                }
+              ]
+            },
+            {
+              "titre": "Le cercle",
+              "page": 26,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir un cercle et ses éléments (centre, rayon, diamètre, corde, arc)."
+                },
+                {
+                  "t": "f",
+                  "a": "Tracer un cercle de centre et de rayon donnés et en nommer les éléments."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de construction qui fait intervenir des cercles."
+                }
+              ]
+            },
+            {
+              "titre": "Positions relatives de droites",
+              "page": 29,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Identifier des droites sécantes, parallèles et perpendiculaires."
+                },
+                {
+                  "t": "f",
+                  "a": "Tracer une droite parallèle ou perpendiculaire à une droite donnée avec l’équerre."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier la position relative de deux droites dans une figure."
+                }
+              ]
+            },
+            {
+              "titre": "Propriétés des droites parallèles et perpendiculaires",
+              "page": 33,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les propriétés des droites parallèles et perpendiculaires."
+                },
+                {
+                  "t": "f",
+                  "a": "Utiliser ces propriétés pour compléter une figure."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier que deux droites sont parallèles ou perpendiculaires en citant la propriété utilisée."
+                }
+              ]
+            },
+            {
+              "titre": "Médiatrice d’un segment",
+              "page": 36,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir la médiatrice d’un segment."
+                },
+                {
+                  "t": "f",
+                  "a": "Construire la médiatrice d’un segment à la règle et au compas."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de construction qui utilise la médiatrice (point à égale distance de deux points)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Diviseurs et multiples",
+          "competence": "Utiliser les diviseurs, les multiples, les caractères de divisibilité et les nombres premiers",
+          "sections": [
+            {
+              "titre": "Diviseurs d’un nombre",
+              "page": 48,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir un diviseur d’un nombre."
+                },
+                {
+                  "t": "f",
+                  "a": "Trouver tous les diviseurs d’un nombre."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de rangement ou de partage qui demande de chercher les diviseurs d’un nombre."
+                }
+              ]
+            },
+            {
+              "titre": "Multiples d’un nombre",
+              "page": 50,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir un multiple d’un nombre."
+                },
+                {
+                  "t": "f",
+                  "a": "Écrire des multiples d’un nombre."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème qui demande de chercher des multiples d’un nombre."
+                }
+              ]
+            },
+            {
+              "titre": "Diviseurs et multiples d’un nombre",
+              "page": 52,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Utiliser le vocabulaire « est un diviseur de », « est un multiple de », « est divisible par »."
+                },
+                {
+                  "t": "f",
+                  "a": "Reconnaître si un nombre est un diviseur ou un multiple d’un autre nombre."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier qu’un nombre est ou n’est pas un diviseur ou un multiple d’un autre nombre."
+                }
+              ]
+            },
+            {
+              "titre": "Propriétés de la divisibilité",
+              "page": 55,
+              "horsReferentiel": true,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les propriétés de la divisibilité (somme, différence et produit de multiples)."
+                },
+                {
+                  "t": "f",
+                  "a": "Utiliser une propriété de la divisibilité pour décider si un nombre divise une somme ou un produit."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier une divisibilité à l’aide d’une propriété."
+                }
+              ]
+            },
+            {
+              "titre": "Caractères de divisibilité",
+              "page": 58,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les caractères de divisibilité par 2, 3, 4, 5, 9 et 10."
+                },
+                {
+                  "t": "f",
+                  "a": "Appliquer les caractères de divisibilité pour décider si un nombre est divisible par un autre."
+                },
+                {
+                  "t": "c",
+                  "a": "Retrouver les chiffres manquants d’un nombre pour qu’il soit divisible par un nombre donné."
+                }
+              ]
+            },
+            {
+              "titre": "Nombres premiers",
+              "page": 62,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir un nombre premier et citer les premiers nombres premiers."
+                },
+                {
+                  "t": "f",
+                  "a": "Reconnaître si un nombre est premier."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier qu’un nombre est ou n’est pas premier."
+                }
+              ]
+            },
+            {
+              "titre": "Factorisation d’un nombre",
+              "page": 66,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer ce qu’est la décomposition d’un nombre en facteurs premiers."
+                },
+                {
+                  "t": "f",
+                  "a": "Décomposer un nombre en produit de facteurs premiers."
+                },
+                {
+                  "t": "c",
+                  "a": "Retrouver les diviseurs d’un nombre à partir de sa décomposition en facteurs premiers."
+                }
+              ]
+            },
+            {
+              "titre": "Puissances",
+              "page": 69,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer ce qu’est une puissance (base et exposant)."
+                },
+                {
+                  "t": "f",
+                  "a": "Écrire un produit de facteurs égaux sous forme de puissance et calculer une puissance d’un nombre naturel."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de répétition ou de croissance à l’aide de puissances."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Opérations : vocabulaire, propriétés et priorités",
+          "competence": "Utiliser le vocabulaire, les propriétés et les priorités des opérations dans un calcul",
+          "sections": [
+            {
+              "titre": "Vocabulaire des opérations",
+              "page": 78,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Nommer les termes d’une opération (termes, somme, différence, facteurs, produit, dividende, diviseur, quotient)."
+                },
+                {
+                  "t": "f",
+                  "a": "Écrire le calcul qui traduit un énoncé à l’aide du vocabulaire des opérations."
+                },
+                {
+                  "t": "c",
+                  "a": "Traduire un problème par un calcul et justifier le choix des opérations."
+                }
+              ]
+            },
+            {
+              "titre": "Propriétés des opérations",
+              "page": 82,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la commutativité, l’associativité, l’élément neutre et la distributivité."
+                },
+                {
+                  "t": "f",
+                  "a": "Utiliser les propriétés des opérations pour calculer plus facilement."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier une méthode de calcul en indiquant la propriété utilisée."
+                }
+              ]
+            },
+            {
+              "titre": "Priorités des opérations",
+              "page": 85,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer l’ordre de priorité des opérations (parenthèses, puissances, multiplications et divisions, additions et soustractions)."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer une expression qui comporte plusieurs opérations et des parenthèses en respectant les priorités."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème par un calcul à plusieurs opérations et justifier l’ordre des calculs."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Les angles",
+          "competence": "Nommer, classer, mesurer et construire des angles",
+          "sections": [
+            {
+              "titre": "Notions sur les angles",
+              "page": 94,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir un angle (côtés, sommet, amplitude) et le nommer avec la notation mathématique."
+                },
+                {
+                  "t": "f",
+                  "a": "Repérer et nommer les angles d’une figure."
+                },
+                {
+                  "t": "c",
+                  "a": "Décrire une figure en nommant correctement ses angles."
+                }
+              ]
+            },
+            {
+              "titre": "Classement des angles",
+              "page": 96,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Reconnaître les différents types d’angles (nul, aigu, droit, obtus, plat, rentrant, plein)."
+                },
+                {
+                  "t": "f",
+                  "a": "Classer des angles d’après leur amplitude."
+                },
+                {
+                  "t": "c",
+                  "a": "Estimer l’amplitude d’un angle et justifier son type."
+                }
+              ]
+            },
+            {
+              "titre": "Mesurer et tracer des angles",
+              "page": 98,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer comment utiliser le rapporteur."
+                },
+                {
+                  "t": "f",
+                  "a": "Mesurer l’amplitude d’un angle et tracer un angle d’amplitude donnée."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de construction à partir d’angles d’amplitude donnée."
+                }
+              ]
+            },
+            {
+              "titre": "Report d’angles",
+              "page": 102,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer comment reporter un angle avec le compas."
+                },
+                {
+                  "t": "f",
+                  "a": "Reporter un angle à l’aide du compas et de la règle."
+                },
+                {
+                  "t": "c",
+                  "a": "Construire une figure en reportant des angles, et justifier la construction."
+                }
+              ]
+            },
+            {
+              "titre": "Bissectrice d’un angle",
+              "page": 104,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir la bissectrice d’un angle."
+                },
+                {
+                  "t": "f",
+                  "a": "Construire la bissectrice d’un angle à la règle et au compas."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de construction qui utilise la bissectrice."
+                }
+              ]
+            },
+            {
+              "titre": "Angles adjacents, complémentaires et supplémentaires",
+              "page": 108,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir des angles adjacents, complémentaires et supplémentaires."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer l’amplitude d’un angle adjacent, complémentaire ou supplémentaire d’un angle donné."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de calcul d’angles en justifiant chaque étape."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Opérations sur les entiers",
+          "competence": "Calculer avec des nombres entiers positifs et négatifs",
+          "sections": [
+            {
+              "titre": "Droite graduée, valeurs absolues et nombres opposés",
+              "page": 120,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir la valeur absolue et l’opposé d’un nombre entier."
+                },
+                {
+                  "t": "f",
+                  "a": "Placer des entiers sur une droite graduée et donner leur opposé et leur valeur absolue."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème (température, altitude, compte en banque) qui utilise des nombres entiers positifs et négatifs."
+                }
+              ]
+            },
+            {
+              "titre": "Comparaison des nombres entiers",
+              "page": 125,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer comment comparer deux nombres entiers (signes et valeurs absolues)."
+                },
+                {
+                  "t": "f",
+                  "a": "Comparer et ranger des nombres entiers."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier le rangement de nombres entiers dans une situation."
+                }
+              ]
+            },
+            {
+              "titre": "Addition d’entiers",
+              "page": 129,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la règle de l’addition de deux nombres entiers."
+                },
+                {
+                  "t": "f",
+                  "a": "Additionner des nombres entiers positifs et négatifs."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème qui se traduit par une addition d’entiers."
+                }
+              ]
+            },
+            {
+              "titre": "Soustraction d’entiers",
+              "page": 133,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer qu’une soustraction revient à additionner l’opposé."
+                },
+                {
+                  "t": "f",
+                  "a": "Soustraire des nombres entiers positifs et négatifs."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème qui se traduit par une soustraction d’entiers."
+                }
+              ]
+            },
+            {
+              "titre": "Multiplication de 2 entiers",
+              "page": 138,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la règle des signes de la multiplication de deux entiers."
+                },
+                {
+                  "t": "f",
+                  "a": "Multiplier deux nombres entiers positifs ou négatifs."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier le signe d’un produit de deux entiers."
+                }
+              ]
+            },
+            {
+              "titre": "Multiplication de plusieurs entiers",
+              "page": 141,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer comment trouver le signe d’un produit de plusieurs entiers."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer un produit de plusieurs nombres entiers."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier le signe d’un produit de plusieurs entiers."
+                }
+              ]
+            },
+            {
+              "titre": "Opérations sur les entiers et priorités des opérations",
+              "page": 142,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les priorités des opérations dans un calcul avec des entiers positifs et négatifs."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer une expression avec des entiers positifs et négatifs en respectant les priorités des opérations."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème qui demande plusieurs opérations sur des entiers."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Les figures planes",
+          "competence": "Reconnaître, construire et décrire des triangles et des quadrilatères, et calculer leur périmètre et leur aire",
+          "sections": [
+            {
+              "titre": "Natures des triangles",
+              "page": 158,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Identifier la nature d’un triangle (quelconque, isocèle, équilatère, rectangle)."
+                },
+                {
+                  "t": "f",
+                  "a": "Construire un triangle de nature donnée."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier la nature d’un triangle à partir de ses côtés ou de ses angles."
+                }
+              ]
+            },
+            {
+              "titre": "Droites remarquables des triangles",
+              "page": 163,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir les droites remarquables d’un triangle (médiane, hauteur, médiatrice, bissectrice)."
+                },
+                {
+                  "t": "f",
+                  "a": "Construire les droites remarquables d’un triangle."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de construction qui utilise les droites remarquables d’un triangle."
+                }
+              ]
+            },
+            {
+              "titre": "Nature des quadrilatères",
+              "page": 168,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Identifier la nature d’un quadrilatère (carré, rectangle, losange, parallélogramme, trapèze, cerf-volant)."
+                },
+                {
+                  "t": "f",
+                  "a": "Construire un quadrilatère de nature donnée."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier la nature d’un quadrilatère à partir de ses propriétés."
+                }
+              ]
+            },
+            {
+              "titre": "Propriétés des diagonales des quadrilatères",
+              "page": 173,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les propriétés des diagonales des quadrilatères particuliers."
+                },
+                {
+                  "t": "f",
+                  "a": "Utiliser les propriétés des diagonales pour reconnaître ou construire un quadrilatère."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier la nature d’un quadrilatère à partir des propriétés de ses diagonales."
+                }
+              ]
+            },
+            {
+              "titre": "Polygones",
+              "page": 177,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Identifier un polygone, ses sommets, ses côtés et ses diagonales, et nommer un polygone régulier."
+                },
+                {
+                  "t": "f",
+                  "a": "Construire un polygone régulier et tracer ses diagonales."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier qu’un polygone est régulier."
+                }
+              ]
+            },
+            {
+              "titre": "Périmètres et aires des figures",
+              "page": 181,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les formules du périmètre et de l’aire des figures usuelles."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer le périmètre et l’aire d’un triangle, d’un quadrilatère particulier ou d’un disque."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de périmètre et d’aire d’une figure composée."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "annee": "S2",
+      "classe": "2e",
+      "chapitres": [
+        {
+          "titre": "Les puissances",
+          "competence": "Calculer avec des puissances et écrire des nombres en notation scientifique",
+          "sections": [
+            {
+              "titre": "Puissances de nombres entiers",
+              "page": 9,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer ce que représente une puissance (base et exposant) en l’écrivant comme un produit de facteurs égaux."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer une puissance d’un nombre entier, positif ou négatif, en appliquant la règle des signes."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier la différence entre (-3)² et -3², et l’effet de la parité de l’exposant sur le signe d’une puissance."
+                }
+              ]
+            },
+            {
+              "titre": "Priorités des opérations",
+              "page": 12,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer l’ordre de priorité des opérations (parenthèses, puissances, multiplications et divisions, additions et soustractions)."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer une expression qui comporte plusieurs opérations, des puissances et des parenthèses, en respectant les priorités des opérations."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème en écrivant le calcul en une seule expression et en respectant les priorités des opérations."
+                }
+              ]
+            },
+            {
+              "titre": "Les propriétés des puissances",
+              "page": 16,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les propriétés des puissances : produit et quotient de puissances de même base, puissance d’une puissance, puissance d’un produit."
+                },
+                {
+                  "t": "f",
+                  "a": "Appliquer les propriétés des puissances pour simplifier une expression numérique."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier la simplification d’une expression en indiquant la propriété des puissances utilisée à chaque étape."
+                }
+              ]
+            },
+            {
+              "titre": "Les puissances de 10 et la notation scientifique",
+              "page": 30,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Associer les puissances de 10 aux unités de numération et expliquer ce qu’est la notation scientifique d’un nombre."
+                },
+                {
+                  "t": "f",
+                  "a": "Passer de l’écriture décimale d’un nombre à sa notation scientifique, et inversement."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème avec de très grands ou de très petits nombres en utilisant la notation scientifique."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Les transformations du plan",
+          "competence": "Construire et reconnaître l’image d’une figure par une symétrie, une translation ou une rotation",
+          "sections": [
+            {
+              "titre": "Symétrie orthogonale, symétrie centrale et translation",
+              "page": 47,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Identifier une symétrie orthogonale, une symétrie centrale et une translation, et nommer leurs éléments caractéristiques."
+                },
+                {
+                  "t": "f",
+                  "a": "Construire l’image d’une figure par une symétrie orthogonale, une symétrie centrale ou une translation."
+                },
+                {
+                  "t": "c",
+                  "a": "Retrouver l’axe, le centre ou la translation qui transforme une figure en une autre, et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "Les rotations",
+              "page": 51,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Identifier une rotation et ses éléments caractéristiques (centre, amplitude de l’angle, sens)."
+                },
+                {
+                  "t": "f",
+                  "a": "Construire l’image d’une figure par une rotation de centre et d’angle donnés."
+                },
+                {
+                  "t": "c",
+                  "a": "Déterminer le centre ou l’angle d’une rotation qui transforme une figure en une autre, et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "Les invariants des transformations du plan",
+              "page": 61,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Identifier les invariants d’une transformation du plan (longueurs, amplitudes d’angles, parallélisme, orientation)."
+                },
+                {
+                  "t": "f",
+                  "a": "Utiliser les invariants d’une transformation pour compléter ou vérifier la construction de l’image d’une figure."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier que deux figures sont ou ne sont pas images l’une de l’autre par une transformation, en s’appuyant sur les invariants."
+                }
+              ]
+            },
+            {
+              "titre": "Propriétés liées aux transformations du plan",
+              "page": 67,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les propriétés de l’image d’un segment, d’une droite, d’un angle et d’un cercle par une transformation du plan."
+                },
+                {
+                  "t": "f",
+                  "a": "Utiliser les propriétés des transformations pour calculer une longueur ou une amplitude d’angle dans une figure et dans son image."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de géométrie en mobilisant les propriétés des transformations du plan, et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "Isométries et coordonnées",
+              "page": 73,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Repérer un point par ses coordonnées dans un repère orthonormé."
+                },
+                {
+                  "t": "f",
+                  "a": "Déterminer les coordonnées de l’image d’un point par une symétrie ou une translation dans un repère."
+                },
+                {
+                  "t": "c",
+                  "a": "Construire l’image d’une figure à partir des coordonnées de ses sommets, et justifier les coordonnées obtenues."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Autour de la divisibilité",
+          "competence": "Résoudre des problèmes de divisibilité à l’aide des diviseurs, des multiples, du PGCD et du PPCM",
+          "sections": [
+            {
+              "titre": "Division et relation euclidienne",
+              "page": 89,
+              "horsReferentiel": true,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la relation de la division euclidienne : dividende = diviseur × quotient + reste, le reste étant plus petit que le diviseur."
+                },
+                {
+                  "t": "f",
+                  "a": "Effectuer une division euclidienne et vérifier le résultat à l’aide de la relation euclidienne."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de partage ou de regroupement à l’aide d’une division euclidienne."
+                }
+              ]
+            },
+            {
+              "titre": "Nombres premiers entre eux et propriétés",
+              "page": 95,
+              "horsReferentiel": true,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir des nombres premiers entre eux et énoncer des propriétés de la divisibilité (diviseur d’une somme, d’un produit)."
+                },
+                {
+                  "t": "f",
+                  "a": "Décomposer un nombre en facteurs premiers et déterminer si deux nombres sont premiers entre eux."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier qu’un nombre divise ou ne divise pas une somme ou un produit, en utilisant une propriété de la divisibilité."
+                }
+              ]
+            },
+            {
+              "titre": "Plus Grand Commun Diviseur",
+              "page": 98,
+              "horsReferentiel": true,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir le plus grand commun diviseur (PGCD) de deux nombres."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer le PGCD de deux nombres, par la liste de leurs diviseurs ou par leur décomposition en facteurs premiers."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de partage ou de découpage en parts égales les plus grandes possibles, à l’aide du PGCD."
+                }
+              ]
+            },
+            {
+              "titre": "Plus Petit Commun Multiple",
+              "page": 102,
+              "horsReferentiel": true,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir le plus petit commun multiple (PPCM) de deux nombres."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer le PPCM de deux nombres, par la liste de leurs multiples ou par leur décomposition en facteurs premiers."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème où des événements se répètent et se rencontrent à nouveau (cycles, horaires), à l’aide du PPCM."
+                }
+              ]
+            },
+            {
+              "titre": "PGCD et PPCM",
+              "page": 106,
+              "horsReferentiel": true,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Distinguer le PGCD et le PPCM d’après la situation et reconnaître lequel des deux utiliser."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer le PGCD et le PPCM de deux nombres et les utiliser pour simplifier une fraction ou pour la mettre au même dénominateur qu’une autre."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème en choisissant entre le PGCD et le PPCM, et justifier ce choix."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Les rationnels",
+          "competence": "Utiliser les fractions pour exprimer, comparer et situer des nombres rationnels",
+          "sections": [
+            {
+              "titre": "Les fractions dans la vie quotidienne",
+              "page": 121,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Associer une fraction à une situation de partage, de mesure ou de proportion de la vie quotidienne."
+                },
+                {
+                  "t": "f",
+                  "a": "Représenter une fraction par un schéma et calculer la fraction d’une quantité."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de la vie quotidienne qui fait intervenir des fractions."
+                }
+              ]
+            },
+            {
+              "titre": "Égalité et simplification de fractions",
+              "page": 125,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Reconnaître des fractions égales et expliquer comment obtenir une fraction égale à une autre."
+                },
+                {
+                  "t": "f",
+                  "a": "Simplifier une fraction jusqu’à la rendre irréductible."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier que deux fractions sont égales ou ne le sont pas."
+                }
+              ]
+            },
+            {
+              "titre": "Fractions particulières",
+              "page": 129,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Identifier des fractions particulières (fraction décimale, fraction égale à un entier, fraction inverse, fraction opposée)."
+                },
+                {
+                  "t": "f",
+                  "a": "Passer de l’écriture fractionnaire d’un nombre rationnel à son écriture décimale, et inversement."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier qu’un nombre rationnel a une écriture décimale limitée ou illimitée périodique."
+                }
+              ]
+            },
+            {
+              "titre": "Droite graduée, encadrement et valeurs approchées",
+              "page": 131,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Situer un nombre rationnel sur une droite graduée."
+                },
+                {
+                  "t": "f",
+                  "a": "Encadrer un nombre rationnel à l’unité, au dixième ou au centième près et en donner une valeur approchée."
+                },
+                {
+                  "t": "c",
+                  "a": "Choisir le degré de précision adapté à une situation et justifier ce choix."
+                }
+              ]
+            },
+            {
+              "titre": "Comparaison de fractions",
+              "page": 138,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer des moyens de comparer deux fractions (même dénominateur, même numérateur, comparaison à un repère comme 1/2 ou 1)."
+                },
+                {
+                  "t": "f",
+                  "a": "Comparer et ranger des fractions en les réduisant au même dénominateur."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier le rangement de fractions et résoudre un problème de comparaison."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Axe(s) et centre(s) de symétrie",
+          "competence": "Reconnaître et construire les axes et les centres de symétrie d’une figure",
+          "sections": [
+            {
+              "titre": "Axe(s) de symétrie",
+              "page": 152,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Identifier les axes de symétrie d’une figure."
+                },
+                {
+                  "t": "f",
+                  "a": "Construire les axes de symétrie d’une figure et compléter une figure pour qu’elle soit symétrique."
+                },
+                {
+                  "t": "c",
+                  "a": "Construire une figure qui admet un ou plusieurs axes de symétrie donnés, et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "Centre(s) de symétrie",
+              "page": 154,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Identifier le centre de symétrie d’une figure."
+                },
+                {
+                  "t": "f",
+                  "a": "Construire le centre de symétrie d’une figure et compléter une figure pour qu’elle admette un centre de symétrie."
+                },
+                {
+                  "t": "c",
+                  "a": "Construire une figure qui admet un centre de symétrie donné, et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "Axe(s) de symétrie dans les triangles",
+              "page": 160,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Identifier les triangles qui admettent un ou plusieurs axes de symétrie (isocèle, équilatéral)."
+                },
+                {
+                  "t": "f",
+                  "a": "Tracer les axes de symétrie d’un triangle et en déduire des côtés ou des angles égaux."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier la nature d’un triangle à partir de ses axes de symétrie."
+                }
+              ]
+            },
+            {
+              "titre": "Axe(s) et centre(s) de symétrie dans les quadrilatères",
+              "page": 163,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Identifier les quadrilatères qui admettent un ou plusieurs axes de symétrie, ou un centre de symétrie."
+                },
+                {
+                  "t": "f",
+                  "a": "Tracer les axes et le centre de symétrie d’un quadrilatère (carré, rectangle, losange, parallélogramme, trapèze isocèle, cerf-volant)."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier la nature d’un quadrilatère à partir de ses axes ou de son centre de symétrie."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Calcul littéral",
+          "competence": "Calculer avec des expressions algébriques et justifier les étapes du calcul",
+          "sections": [
+            {
+              "titre": "Réduction d’une somme et d’un produit algébrique",
+              "page": 175,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Identifier des termes semblables et énoncer les conventions d’écriture algébrique."
+                },
+                {
+                  "t": "f",
+                  "a": "Réduire une somme algébrique et un produit algébrique."
+                },
+                {
+                  "t": "c",
+                  "a": "Traduire une situation par une expression algébrique réduite (périmètre, aire)."
+                }
+              ]
+            },
+            {
+              "titre": "Les puissances dans le calcul littéral",
+              "page": 179,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les propriétés des puissances dans une expression algébrique."
+                },
+                {
+                  "t": "f",
+                  "a": "Simplifier une expression algébrique qui contient des puissances."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier que deux expressions algébriques sont équivalentes à l’aide des propriétés des puissances."
+                }
+              ]
+            },
+            {
+              "titre": "Calcul de valeurs numériques",
+              "page": 183,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer ce qu’est la valeur numérique d’une expression algébrique."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer la valeur numérique d’une expression algébrique, avec ou sans puissances, en respectant les priorités des opérations."
+                },
+                {
+                  "t": "c",
+                  "a": "Vérifier si une égalité est vraie pour une valeur donnée des lettres, et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "La suppression des parenthèses précédées du signe + ou -",
+              "page": 187,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la règle de suppression des parenthèses précédées du signe + ou du signe -."
+                },
+                {
+                  "t": "f",
+                  "a": "Supprimer des parenthèses précédées du signe + ou - dans une expression algébrique et la réduire."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier chaque étape d’un calcul algébrique où des parenthèses sont supprimées."
+                }
+              ]
+            },
+            {
+              "titre": "La distributivité simple et double",
+              "page": 189,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la distributivité simple et double, y compris le carré d’une somme et d’une différence."
+                },
+                {
+                  "t": "f",
+                  "a": "Développer et réduire une expression algébrique en utilisant la distributivité simple et double."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier que deux expressions algébriques sont équivalentes en utilisant la distributivité."
+                }
+              ]
+            },
+            {
+              "titre": "Opérations dans le calcul littéral",
+              "page": 194,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les règles pour additionner, soustraire, multiplier et diviser des expressions algébriques simples."
+                },
+                {
+                  "t": "f",
+                  "a": "Effectuer des opérations sur des expressions algébriques et réduire le résultat."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème qui nécessite d’effectuer des opérations sur des expressions algébriques."
+                }
+              ]
+            },
+            {
+              "titre": "La mise en évidence",
+              "page": 199,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer la mise en évidence d’un facteur commun dans une expression algébrique."
+                },
+                {
+                  "t": "f",
+                  "a": "Mettre en évidence un facteur commun dans une expression algébrique pour la factoriser."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier qu’une expression factorisée et sa forme développée sont équivalentes."
+                }
+              ]
+            },
+            {
+              "titre": "Le dénombrement",
+              "page": 202,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer comment dénombrer les possibilités d’une situation (arbre, tableau, principe de multiplication)."
+                },
+                {
+                  "t": "f",
+                  "a": "Dénombrer les possibilités d’une situation à l’aide d’un arbre ou d’un tableau."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de dénombrement en exprimant le nombre de possibilités par une expression algébrique."
+                }
+              ]
+            },
+            {
+              "titre": "Le calcul littéral pour démontrer",
+              "page": 207,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer comment le calcul littéral permet de prouver une propriété vraie pour tous les nombres."
+                },
+                {
+                  "t": "f",
+                  "a": "Écrire une expression algébrique qui traduit une propriété (nombre pair, nombre impair, multiple de…)."
+                },
+                {
+                  "t": "c",
+                  "a": "Démontrer une propriété numérique à l’aide du calcul littéral."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "annee": "S3",
+      "classe": "3e",
+      "chapitres": [
+        {
+          "titre": "Équations du premier degré",
+          "competence": "Résoudre des équations du premier degré et des problèmes qui s’y ramènent",
+          "sections": [
+            {
+              "titre": "Équations",
+              "page": 9,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir une équation, son inconnue et sa solution."
+                },
+                {
+                  "t": "f",
+                  "a": "Vérifier si un nombre est solution d’une équation."
+                },
+                {
+                  "t": "c",
+                  "a": "Traduire une situation par une équation."
+                }
+              ]
+            },
+            {
+              "titre": "Équations équivalentes",
+              "page": 13,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les principes d’équivalence des équations (ajouter ou multiplier les deux membres par un même nombre)."
+                },
+                {
+                  "t": "f",
+                  "a": "Résoudre une équation du premier degré à une inconnue en appliquant les principes d’équivalence."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier chaque étape de la résolution d’une équation."
+                }
+              ]
+            },
+            {
+              "titre": "Proportions et équations",
+              "page": 15,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la propriété des produits en croix d’une proportion."
+                },
+                {
+                  "t": "f",
+                  "a": "Résoudre une proportion en l’écrivant comme une équation."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de proportionnalité à l’aide d’une équation."
+                }
+              ]
+            },
+            {
+              "titre": "Équations indéterminées et impossibles",
+              "page": 20,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Reconnaître une équation indéterminée et une équation impossible."
+                },
+                {
+                  "t": "f",
+                  "a": "Résoudre une équation et conclure si elle est indéterminée ou impossible."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier qu’une équation est indéterminée ou impossible."
+                }
+              ]
+            },
+            {
+              "titre": "Résolution d’équations plus complexes",
+              "page": 23,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les étapes de résolution d’une équation avec parenthèses, fractions ou inconnue dans les deux membres."
+                },
+                {
+                  "t": "f",
+                  "a": "Résoudre une équation avec parenthèses, fractions ou inconnue dans les deux membres."
+                },
+                {
+                  "t": "c",
+                  "a": "Vérifier la solution d’une équation complexe et justifier la démarche."
+                }
+              ]
+            },
+            {
+              "titre": "Problèmes et équations",
+              "page": 26,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer la démarche pour résoudre un problème à l’aide d’une équation (choix de l’inconnue, mise en équation, solution, réponse)."
+                },
+                {
+                  "t": "f",
+                  "a": "Mettre un problème en équation et la résoudre."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème en vérifiant que la solution répond à la question posée."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Pythagore et racines",
+          "competence": "Utiliser le théorème de Pythagore et les racines carrées pour calculer des longueurs et justifier",
+          "sections": [
+            {
+              "titre": "Le théorème de Pythagore",
+              "page": 41,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer le théorème de Pythagore dans un triangle rectangle (hypoténuse et côtés de l’angle droit)."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer la longueur d’un côté d’un triangle rectangle à l’aide du théorème de Pythagore."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de calcul de longueur à l’aide du théorème de Pythagore."
+                }
+              ]
+            },
+            {
+              "titre": "Réciproque et contraposée",
+              "page": 47,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la réciproque et la contraposée du théorème de Pythagore."
+                },
+                {
+                  "t": "f",
+                  "a": "Vérifier si un triangle est rectangle à l’aide de la réciproque du théorème de Pythagore."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier qu’un triangle est ou n’est pas rectangle."
+                }
+              ]
+            },
+            {
+              "titre": "Racines : notion, estimation, encadrement",
+              "page": 50,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir la racine carrée d’un nombre positif."
+                },
+                {
+                  "t": "f",
+                  "a": "Estimer et encadrer une racine carrée, avec ou sans calculatrice."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier l’encadrement d’une racine carrée entre deux nombres."
+                }
+              ]
+            },
+            {
+              "titre": "Pythagore, réciproque, racine : applications",
+              "page": 55,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Choisir parmi le théorème de Pythagore, sa réciproque et sa contraposée celui qui convient à une situation."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer une longueur ou vérifier un angle droit dans une figure, en utilisant les racines carrées."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de géométrie à l’aide du théorème de Pythagore et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "Propriétés de la médiane relative à l’hypoténuse",
+              "page": 67,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les propriétés de la médiane relative à l’hypoténuse d’un triangle rectangle."
+                },
+                {
+                  "t": "f",
+                  "a": "Utiliser ces propriétés pour calculer une longueur dans un triangle rectangle."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier une propriété d’un triangle rectangle à l’aide de la médiane relative à l’hypoténuse."
+                }
+              ]
+            },
+            {
+              "titre": "Relations métriques dans le triangle rectangle",
+              "page": 71,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les relations métriques dans un triangle rectangle (hauteur relative à l’hypoténuse)."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer une longueur dans un triangle rectangle à l’aide des relations métriques."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de géométrie à l’aide des relations métriques et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "Construire un segment de longueur √n avec n naturel",
+              "page": 76,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer comment construire un segment de longueur racine carrée d’un nombre naturel."
+                },
+                {
+                  "t": "f",
+                  "a": "Construire à la règle et au compas un segment de longueur racine carrée d’un nombre naturel."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier la construction d’un segment de longueur racine carrée d’un nombre naturel à l’aide du théorème de Pythagore."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Opérations sur les racines carrées positives et les racines cubiques",
+          "competence": "Calculer avec des racines carrées et des racines cubiques",
+          "sections": [
+            {
+              "titre": "Simplification de racines carrées",
+              "page": 91,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la propriété de la racine carrée d’un produit."
+                },
+                {
+                  "t": "f",
+                  "a": "Simplifier une racine carrée."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier la simplification d’une racine carrée."
+                }
+              ]
+            },
+            {
+              "titre": "Addition et soustraction de radicaux",
+              "page": 97,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Reconnaître des radicaux semblables."
+                },
+                {
+                  "t": "f",
+                  "a": "Additionner et soustraire des radicaux après les avoir simplifiés."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier le calcul d’une somme ou d’une différence de radicaux."
+                }
+              ]
+            },
+            {
+              "titre": "Multiplication de radicaux",
+              "page": 100,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les règles de multiplication et de division de radicaux."
+                },
+                {
+                  "t": "f",
+                  "a": "Multiplier et diviser des radicaux et simplifier le résultat."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de géométrie qui demande de calculer avec des radicaux."
+                }
+              ]
+            },
+            {
+              "titre": "Rendre rationnel le dénominateur d’une fraction",
+              "page": 107,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer pourquoi et comment rendre rationnel le dénominateur d’une fraction."
+                },
+                {
+                  "t": "f",
+                  "a": "Rendre rationnel le dénominateur d’une fraction qui contient un radical."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier qu’une écriture est équivalente à une autre après avoir rendu le dénominateur rationnel."
+                }
+              ]
+            },
+            {
+              "titre": "Les racines cubiques",
+              "page": 112,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir la racine cubique d’un nombre."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer la racine cubique d’un nombre, avec ou sans calculatrice."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de volume qui demande une racine cubique."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Trigonométrie dans le triangle rectangle",
+          "competence": "Utiliser le sinus, le cosinus et la tangente pour calculer des longueurs et des angles",
+          "sections": [
+            {
+              "titre": "Nombres trigonométriques d’un angle aigu",
+              "page": 125,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir le sinus, le cosinus et la tangente d’un angle aigu dans un triangle rectangle."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer le sinus, le cosinus et la tangente d’un angle aigu dans un triangle rectangle."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier le choix du nombre trigonométrique utilisé dans une situation."
+                }
+              ]
+            },
+            {
+              "titre": "Résolution de triangles",
+              "page": 134,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer ce que signifie résoudre un triangle rectangle."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer des longueurs et des amplitudes d’angles dans un triangle rectangle à l’aide de la trigonométrie."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre complètement un triangle rectangle et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "Problèmes trigonométriques",
+              "page": 143,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer la démarche pour résoudre un problème de trigonométrie (schéma, triangle rectangle, nombre trigonométrique)."
+                },
+                {
+                  "t": "f",
+                  "a": "Modéliser une situation par un triangle rectangle et calculer la grandeur demandée."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de la vie réelle à l’aide de la trigonométrie."
+                }
+              ]
+            },
+            {
+              "titre": "Pente et inclinaison",
+              "page": 152,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir la pente et l’inclinaison d’une route ou d’un toit."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer une pente en pourcentage et l’angle d’inclinaison correspondant."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de pente ou d’inclinaison."
+                }
+              ]
+            },
+            {
+              "titre": "Nombres trigonométriques particuliers",
+              "page": 158,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Citer les nombres trigonométriques des angles de 30°, 45° et 60°."
+                },
+                {
+                  "t": "f",
+                  "a": "Utiliser les nombres trigonométriques des angles particuliers pour calculer des longueurs."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier les valeurs des nombres trigonométriques des angles particuliers."
+                }
+              ]
+            },
+            {
+              "titre": "Relation entre les nombres trigonométriques et formule fondamentale",
+              "page": 164,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la relation entre sinus, cosinus et tangente et la formule fondamentale de la trigonométrie."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer un nombre trigonométrique à partir d’un autre à l’aide de la formule fondamentale."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier une égalité trigonométrique à l’aide de la formule fondamentale."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Les puissances à exposants entiers",
+          "competence": "Calculer avec des puissances à exposants entiers",
+          "sections": [
+            {
+              "titre": "Puissances à exposants entiers",
+              "page": 177,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer ce qu’est une puissance à exposant entier négatif ou nul."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer une puissance à exposant entier positif, négatif ou nul."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier la valeur d’une puissance à exposant négatif ou nul."
+                }
+              ]
+            },
+            {
+              "titre": "Les propriétés des puissances",
+              "page": 181,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les propriétés des puissances à exposants entiers."
+                },
+                {
+                  "t": "f",
+                  "a": "Appliquer les propriétés des puissances à exposants entiers pour simplifier une expression."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier une simplification en indiquant la propriété utilisée."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Approche graphique des fonctions",
+          "competence": "Lire, interpréter et décrire des fonctions à partir de leur graphique",
+          "sections": [
+            {
+              "titre": "Dépendance entre variables",
+              "page": 199,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer ce qu’est une dépendance entre deux variables."
+                },
+                {
+                  "t": "f",
+                  "a": "Lire et construire un tableau de valeurs et un graphique qui représentent une dépendance entre deux variables."
+                },
+                {
+                  "t": "c",
+                  "a": "Décrire une situation à partir d’un graphique et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "Fonctions et relations non fonctionnelles",
+              "page": 205,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir une fonction et distinguer une relation qui n’est pas une fonction."
+                },
+                {
+                  "t": "f",
+                  "a": "Reconnaître si un graphique, un tableau ou une formule représente une fonction."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier qu’une relation est ou n’est pas une fonction."
+                }
+              ]
+            },
+            {
+              "titre": "Domaine, ensemble image et variation",
+              "page": 216,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir le domaine, l’ensemble image et la variation d’une fonction."
+                },
+                {
+                  "t": "f",
+                  "a": "Déterminer le domaine, l’ensemble image et la variation d’une fonction à partir de son graphique."
+                },
+                {
+                  "t": "c",
+                  "a": "Décrire la variation d’une fonction dans une situation concrète."
+                }
+              ]
+            },
+            {
+              "titre": "Caractéristiques d’une fonction",
+              "page": 222,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir les caractéristiques d’une fonction (zéros, signe, extrema, ordonnée à l’origine)."
+                },
+                {
+                  "t": "f",
+                  "a": "Lire sur un graphique les zéros, le signe et les extrema d’une fonction."
+                },
+                {
+                  "t": "c",
+                  "a": "Interpréter les caractéristiques d’une fonction dans une situation."
+                }
+              ]
+            },
+            {
+              "titre": "Résolution d’équations et d’inéquations à partir d’un graphique",
+              "page": 234,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer comment résoudre une équation ou une inéquation à partir d’un graphique."
+                },
+                {
+                  "t": "f",
+                  "a": "Résoudre graphiquement une équation ou une inéquation."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème en utilisant le graphique d’une ou de deux fonctions."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Valeurs numériques et opérations sur les polynômes",
+          "competence": "Calculer avec des polynômes",
+          "sections": [
+            {
+              "titre": "Vocabulaire",
+              "page": 255,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir un monôme, un polynôme, son degré et ses coefficients."
+                },
+                {
+                  "t": "f",
+                  "a": "Identifier le degré et les coefficients d’un polynôme et le réduire."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier le degré d’un polynôme."
+                }
+              ]
+            },
+            {
+              "titre": "Valeurs numériques des polynômes",
+              "page": 258,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer ce qu’est la valeur numérique d’un polynôme."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer la valeur numérique d’un polynôme pour une valeur donnée de la variable."
+                },
+                {
+                  "t": "c",
+                  "a": "Déterminer si un nombre est un zéro d’un polynôme et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "Addition et multiplication des polynômes",
+              "page": 261,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les règles d’addition et de multiplication des polynômes."
+                },
+                {
+                  "t": "f",
+                  "a": "Additionner, soustraire et multiplier des polynômes et réduire le résultat."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème (périmètre, aire, volume) qui demande des opérations sur des polynômes."
+                }
+              ]
+            },
+            {
+              "titre": "Division de polynômes",
+              "page": 266,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la relation de la division de polynômes (dividende = diviseur × quotient + reste)."
+                },
+                {
+                  "t": "f",
+                  "a": "Effectuer la division d’un polynôme par un polynôme."
+                },
+                {
+                  "t": "c",
+                  "a": "Vérifier le résultat d’une division de polynômes à l’aide de la relation de la division."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "annee": "S4",
+      "classe": "4e",
+      "chapitres": [
+        {
+          "titre": "Statistique à une variable",
+          "competence": "Organiser, représenter et interpréter des données statistiques à une variable",
+          "sections": [
+            {
+              "titre": "Vocabulaire",
+              "page": 9,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer le vocabulaire de la statistique (population, échantillon, variable, modalité, effectif, fréquence)."
+                },
+                {
+                  "t": "f",
+                  "a": "Identifier la population, l’échantillon et la variable statistique d’une étude."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier le choix d’une population ou d’un échantillon pour répondre à une question."
+                }
+              ]
+            },
+            {
+              "titre": "Effectifs cumulés et fréquences cumulées",
+              "page": 14,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir l’effectif cumulé et la fréquence cumulée."
+                },
+                {
+                  "t": "f",
+                  "a": "Construire un tableau d’effectifs, de fréquences et de cumuls."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème en lisant des effectifs ou des fréquences cumulés."
+                }
+              ]
+            },
+            {
+              "titre": "Représentation graphique des données",
+              "page": 18,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Reconnaître les représentations graphiques usuelles (diagramme en bâtons, histogramme, diagramme circulaire)."
+                },
+                {
+                  "t": "f",
+                  "a": "Représenter des données statistiques par un graphique adapté."
+                },
+                {
+                  "t": "c",
+                  "a": "Choisir et justifier la représentation graphique la plus adaptée à des données."
+                }
+              ]
+            },
+            {
+              "titre": "Valeurs centrales : mode, moyenne et médiane",
+              "page": 24,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir le mode, la moyenne et la médiane d’une série statistique."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer le mode, la moyenne et la médiane d’une série statistique."
+                },
+                {
+                  "t": "c",
+                  "a": "Interpréter les valeurs centrales d’une série dans son contexte et choisir la plus pertinente."
+                }
+              ]
+            },
+            {
+              "titre": "Quartiles et boîte à moustaches",
+              "page": 29,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir les quartiles, l’étendue et l’écart interquartile."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer les quartiles d’une série et construire sa boîte à moustaches."
+                },
+                {
+                  "t": "c",
+                  "a": "Comparer deux séries statistiques à l’aide de leurs boîtes à moustaches."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Équations et inéquations du second degré : résolution algébrique",
+          "competence": "Résoudre des équations et des inéquations du second degré",
+          "sections": [
+            {
+              "titre": "Équations du second degré : cas particuliers",
+              "page": 43,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Reconnaître une équation du second degré et ses cas particuliers (sans terme du premier degré ou sans terme constant)."
+                },
+                {
+                  "t": "f",
+                  "a": "Résoudre une équation du second degré dans les cas particuliers."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier le nombre de solutions d’une équation du second degré dans les cas particuliers."
+                }
+              ]
+            },
+            {
+              "titre": "Équations du second degré : méthode générale",
+              "page": 46,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la méthode générale de résolution d’une équation du second degré (discriminant)."
+                },
+                {
+                  "t": "f",
+                  "a": "Résoudre une équation du second degré à l’aide du discriminant."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème qui se traduit par une équation du second degré et vérifier les solutions."
+                }
+              ]
+            },
+            {
+              "titre": "Équations du second degré : la somme et le produit des solutions",
+              "page": 50,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer les relations entre les coefficients d’une équation du second degré et la somme et le produit de ses solutions."
+                },
+                {
+                  "t": "f",
+                  "a": "Utiliser la somme et le produit des solutions pour retrouver ou vérifier les solutions d’une équation."
+                },
+                {
+                  "t": "c",
+                  "a": "Déterminer une équation du second degré dont les solutions sont données."
+                }
+              ]
+            },
+            {
+              "titre": "Factorisation d’un polynôme du second degré",
+              "page": 53,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la forme factorisée d’un polynôme du second degré."
+                },
+                {
+                  "t": "f",
+                  "a": "Factoriser un polynôme du second degré à l’aide de ses zéros."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier une factorisation en développant le résultat."
+                }
+              ]
+            },
+            {
+              "titre": "Inéquations du second degré",
+              "page": 57,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer comment résoudre une inéquation du second degré à l’aide d’un tableau de signes."
+                },
+                {
+                  "t": "f",
+                  "a": "Résoudre une inéquation du second degré."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème qui se traduit par une inéquation du second degré."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "La trigonométrie dans le cercle",
+          "competence": "Utiliser le cercle trigonométrique pour définir et calculer les nombres trigonométriques d’un angle",
+          "sections": [
+            {
+              "titre": "Le cercle trigonométrique",
+              "page": 67,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir le cercle trigonométrique, le sinus et le cosinus d’un angle quelconque."
+                },
+                {
+                  "t": "f",
+                  "a": "Lire et calculer le sinus et le cosinus d’un angle sur le cercle trigonométrique."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier le signe du sinus et du cosinus d’un angle selon son quadrant."
+                }
+              ]
+            },
+            {
+              "titre": "La tangente d’un angle",
+              "page": 72,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir la tangente d’un angle sur le cercle trigonométrique."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer la tangente d’un angle et en déduire des angles associés."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème qui utilise la tangente d’un angle."
+                }
+              ]
+            },
+            {
+              "titre": "Relation fondamentale",
+              "page": 75,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la relation fondamentale de la trigonométrie."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer un nombre trigonométrique à partir d’un autre à l’aide de la relation fondamentale."
+                },
+                {
+                  "t": "c",
+                  "a": "Justifier une égalité trigonométrique à l’aide de la relation fondamentale."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Statistique : indicateurs de dispersion",
+          "competence": "Mesurer et interpréter la dispersion d’une série statistique",
+          "sections": [
+            {
+              "titre": "Variance et écart-type",
+              "page": 85,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir la variance et l’écart-type d’une série statistique."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer la variance et l’écart-type d’une série statistique."
+                },
+                {
+                  "t": "c",
+                  "a": "Comparer la dispersion de deux séries à l’aide de leur écart-type."
+                }
+              ]
+            },
+            {
+              "titre": "Inégalité de Bienaymé-Tchebychev",
+              "page": 89,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer l’inégalité de Bienaymé-Tchebychev."
+                },
+                {
+                  "t": "f",
+                  "a": "Utiliser l’inégalité de Bienaymé-Tchebychev pour encadrer la proportion de données proches de la moyenne."
+                },
+                {
+                  "t": "c",
+                  "a": "Interpréter le résultat de l’inégalité de Bienaymé-Tchebychev dans une situation."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Fonctions du second degré",
+          "competence": "Représenter et étudier des fonctions du second degré",
+          "sections": [
+            {
+              "titre": "Représentation graphique et vocabulaire de base",
+              "page": 97,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Définir une fonction du second degré et le vocabulaire de sa parabole (sommet, axe de symétrie, zéros)."
+                },
+                {
+                  "t": "f",
+                  "a": "Représenter graphiquement une fonction du second degré."
+                },
+                {
+                  "t": "c",
+                  "a": "Décrire une fonction du second degré à partir de sa représentation graphique."
+                }
+              ]
+            },
+            {
+              "titre": "Expressions canonique, générale et factorisée",
+              "page": 101,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Reconnaître les trois formes d’une fonction du second degré (canonique, générale, factorisée)."
+                },
+                {
+                  "t": "f",
+                  "a": "Passer d’une forme d’une fonction du second degré à une autre."
+                },
+                {
+                  "t": "c",
+                  "a": "Choisir la forme la plus adaptée à la question posée et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "Résolution graphique d’équations et d’inéquations du second degré",
+              "page": 108,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Expliquer comment résoudre graphiquement une équation ou une inéquation du second degré."
+                },
+                {
+                  "t": "f",
+                  "a": "Résoudre graphiquement une équation ou une inéquation du second degré."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème d’optimisation ou de trajectoire à l’aide d’une fonction du second degré."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titre": "Trigonométrie dans le triangle quelconque",
+          "competence": "Utiliser la loi des sinus et la loi des cosinus pour résoudre un triangle quelconque",
+          "sections": [
+            {
+              "titre": "Le théorème d’Al-Tusi (loi des sinus)",
+              "page": 123,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer le théorème d’Al-Tusi (loi des sinus)."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer une longueur ou un angle d’un triangle quelconque à l’aide de la loi des sinus."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de triangle à l’aide de la loi des sinus et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "Le théorème d’Al-Kashi (loi des cosinus)",
+              "page": 128,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer le théorème d’Al-Kashi (loi des cosinus)."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer une longueur ou un angle d’un triangle quelconque à l’aide de la loi des cosinus."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème de triangle à l’aide de la loi des cosinus et justifier."
+                }
+              ]
+            },
+            {
+              "titre": "L’aire d’un triangle quelconque",
+              "page": 133,
+              "competences": [
+                {
+                  "t": "s",
+                  "a": "Énoncer la formule de l’aire d’un triangle quelconque à l’aide d’un sinus."
+                },
+                {
+                  "t": "f",
+                  "a": "Calculer l’aire d’un triangle quelconque."
+                },
+                {
+                  "t": "c",
+                  "a": "Résoudre un problème d’aire à l’aide de la trigonométrie."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

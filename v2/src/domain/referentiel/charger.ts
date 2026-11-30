@@ -1,4 +1,6 @@
 import type { Jeu } from './contexte.ts';
+import { entreesDuManuel } from './manuel.ts';
+import type { ManuelBrut } from './manuel.ts';
 import { IndexReferentiel } from './moteur.ts';
 import type { EntreeReferentiel } from './types.ts';
 
@@ -16,7 +18,10 @@ export function indexDe(jeu: Jeu): Promise<IndexReferentiel> {
 
 async function lire(jeu: Jeu): Promise<EntreeReferentiel[]> {
   switch (jeu) {
-    case 'mathematiques': return (await import('../../data/referentiel/mathematiques.json')).default as EntreeReferentiel[];
+    case 'mathematiques': {
+      const [officiel, manuel] = await Promise.all([import('../../data/referentiel/mathematiques.json'), import('../../data/referentiel/manuel-croc-math.json')]);
+      return [...(officiel.default as EntreeReferentiel[]), ...entreesDuManuel(manuel.default as ManuelBrut)];
+    }
     case 'francais': return (await import('../../data/referentiel/francais.json')).default as EntreeReferentiel[];
     case 'sciences': return (await import('../../data/referentiel/sciences.json')).default as EntreeReferentiel[];
     case 'histoire-geographie': return (await import('../../data/referentiel/histoire-geographie.json')).default as EntreeReferentiel[];
