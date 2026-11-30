@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   PERIODES_AGENDA, ajouterJours, ajouterMois, annuler, avertissementsEcoles, avertissementsVacances, calendrierConnu, couleursEleves, deplacer, dupliquer, ecoleDeOccurrence,
-  ecoleParDefaut, heuresDe, horairesReference, indexJour, jourComplet, jourMois, libelle, libelleHeures, lundiDe, marquerRealisee, nomJour,
-  occurrencesAgenda as calculer, redimensionner, seanceDuCreneau, semaine, semainesDuMois, supprimer, titreMois, titreSemaine, versISO
+  ecoleParDefaut, heuresDe, horairesReference, indexJour, jourMois, libelleHeures, lundiDe, marquerRealisee, nomJour,
+  occurrencesAgenda as calculer, redimensionner, seanceDuCreneau, seancesDuCours, semaine, semainesDuMois, supprimer, titreMois, titreSemaine, versISO
 } from '../../domain/agenda/index.ts';
 import type { Changement, Occurrence, Portee } from '../../domain/agenda/index.ts';
 import { nomAffiche } from '../../domain/eleves/index.ts';
@@ -10,12 +10,12 @@ import { defautsSeance } from '../../domain/referentiel/index.ts';
 import type { Magasin } from '../../state/store.ts';
 import { useMagasin } from '../../state/store.ts';
 import { Button } from '../../ui/Button.tsx';
-import { Dialog } from '../../ui/Dialog.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { Grille } from './Grille.tsx';
 import { HorairesDialog } from './HorairesDialog.tsx';
 import { Mois } from './Mois.tsx';
 import { SemaineTypeDialog } from './SemaineTypeDialog.tsx';
+import { SuppressionCoursDialog } from './SuppressionCoursDialog.tsx';
 import type { Cible, ModeGeste } from './Grille.tsx';
 import { Panneau } from './Panneau.tsx';
 import { PanneauSeance } from './PanneauSeance.tsx';
@@ -97,6 +97,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   }, [deLEcole, eleves]);
 
   const appliquer = (c: Changement, message?: string) => { void magasin.changerAgenda(c).then(() => { if (message) annoncer(message); }); };
+  const retenirMatiere = (eleveId: string, matiere: string) => { void magasin.retenirMatiere(eleveId, matiere); };
   const naviguer = (n: number) => setFocus((f) => (mois ? ajouterMois(f, n) : ajouterJours(f, vueEffective === 'jour' ? n : n * 7)));
   const fermer = () => { setSelection(null); setBrouillon(null); };
 
@@ -131,13 +132,24 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
 
   /** Suppression en deux temps : le bouton ouvre une confirmation (même geste que dans le Journalier), jamais de suppression d'un seul toucher. */
   const demanderSuppression = (o: Occurrence, portee: Portee) => setASupprimer({ occ: o, portee });
-  const confirmerSuppression = () => {
+  /** Série entière : les séances encodées restent au Journalier ; un seul geste n'efface jamais des semaines de travail. */
+  const serieEntiere = aSupprimer?.portee === 'serie' && aSupprimer.occ.activite.repetition === 'hebdomadaire';
+  const seancesLiees = aSupprimer ? seancesDuCours(aSupprimer.occ, seances) : [];
+  const confirmerSuppression = async () => {
     if (!aSupprimer) return;
-    appliquer(supprimer(aSupprimer.occ, aSupprimer.portee), 'Activité supprimée');
+    const { occ, portee } = aSupprimer;
+    const aRetirer = serieEntiere ? [] : seancesLiees;
     setASupprimer(null);
     fermer();
+    try {
+      for (const s of aRetirer) await magasin.supprimerSeance(s.id);
+      // Un cours venu du Journalier n'a rien d'enregistré dans l'agenda.
+      if (!occ.seanceId) await magasin.changerAgenda(supprimer(occ, portee));
+      annoncer(aRetirer.length ? 'Cours et séance supprimés' : 'Activité supprimée');
+    } catch (e) {
+      annoncer(`La suppression a échoué : ${e instanceof Error ? e.message : String(e)}`);
+    }
   };
-  const eleveSupprime = aSupprimer ? eleves.find((e) => e.id === aSupprimer.occ.activite.eleveId) : undefined;
 
   return (
     <div className="page agenda">
@@ -236,7 +248,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
             onGeste={geste} />
         )}
         {occSelection?.seanceId ? (
-          <PanneauSeance key={occSelection.cle} occurrence={occSelection} periodes={horaires} heures={plusieurs ? libelleHeures(heuresDe(ecoleDe(occSelection), occSelection.debut, occSelection.fin)) : undefined} eleves={eleves} seance={seances.find((x) => x.id === occSelection.seanceId)} onOuvrir={ouvrirSeance} onFermer={fermer} />
+          <PanneauSeance key={occSelection.cle} occurrence={occSelection} periodes={horaires} heures={plusieurs ? libelleHeures(heuresDe(ecoleDe(occSelection), occSelection.debut, occSelection.fin)) : undefined} eleves={eleves} seance={seances.find((x) => x.id === occSelection.seanceId)} onOuvrir={ouvrirSeance} onSupprimer={(o) => demanderSuppression(o, 'occurrence')} onFermer={fermer} />
         ) : occSelection ? (
           <Panneau key={occSelection.cle} occurrence={occSelection} ecoles={ecoles} nouveau={null} eleves={eleves}
             onChanger={(c) => appliquer(c, 'Activité enregistrée')} onFermer={fermer} onEncoder={encoder}
@@ -247,11 +259,11 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
             }}
             onAnnuler={(o) => { appliquer(annuler(o, o.statut !== 'annule'), o.statut === 'annule' ? 'Activité rétablie' : 'Activité annulée'); fermer(); }}
             onRealiser={(o) => { appliquer(marquerRealisee(o, o.statut !== 'realise')); fermer(); }}
-            onSupprimer={demanderSuppression} />
+            onSupprimer={demanderSuppression} onMatiere={retenirMatiere} />
         ) : brouillon ? (
           <Panneau key={`n-${brouillon.date}-${brouillon.debut}`} occurrence={null} ecoles={ecoles} nouveau={brouillon} eleves={eleves}
             onChanger={(c) => appliquer(c, 'Activité ajoutée')} onFermer={fermer} onEncoder={encoder}
-            onDupliquer={() => undefined} onAnnuler={() => undefined} onRealiser={() => undefined} onSupprimer={() => undefined}
+            onDupliquer={() => undefined} onAnnuler={() => undefined} onRealiser={() => undefined} onSupprimer={() => undefined} onMatiere={retenirMatiere}
             brouillon={brouillonActivite} onSaisie={(c) => magasin.enregistrerBrouillonActivite(c)} onEffacerBrouillon={() => { void magasin.effacerBrouillonActivite(); }} />
         ) : null}
       </div>
@@ -265,21 +277,8 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
         onEnregistrer={(m) => { void magasin.enregistrerSemaineType(m).then(() => annoncer(m ? 'Semaine type enregistrée' : 'Semaine type supprimée')); }}
         onAppliquer={(c, n) => appliquer(c, `${n} activité${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''}`)} />
 
-      <Dialog ouvert={aSupprimer !== null} titre="Supprimer cette activité ?" onFermer={() => setASupprimer(null)}>
-        {aSupprimer ? (
-          <>
-            <p>
-              <strong>{libelle(aSupprimer.occ.activite, eleveSupprime ? `${eleveSupprime.prenom} ${eleveSupprime.nom}` : undefined)}</strong>, {jourComplet(aSupprimer.occ.date)}.
-              {' '}{aSupprimer.occ.activite.repetition === 'hebdomadaire' && aSupprimer.portee === 'serie' ? 'Toute la série disparaîtra de l’agenda. ' : 'Cette date disparaîtra de l’agenda. '}
-              Cette action est définitive.
-            </p>
-            <div className="fiche-actions">
-              <Button variante="primaire" className="btn-danger-plein" onClick={confirmerSuppression}>Supprimer</Button>
-              <Button data-focus-initial onClick={() => setASupprimer(null)}>Annuler</Button>
-            </div>
-          </>
-        ) : null}
-      </Dialog>
+      <SuppressionCoursDialog demande={aSupprimer} eleves={eleves} seances={seancesLiees} serieEntiere={serieEntiere}
+        onConfirmer={() => { void confirmerSuppression(); }} onAnnuler={() => setASupprimer(null)} />
 
       <HorairesDialog ouvert={horairesOuverts} ecoles={ecoles} trajet={trajet} eleves={eleves} onFermer={() => setHorairesOuverts(false)}
         onEnregistrer={async (liste, minutes) => {

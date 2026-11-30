@@ -48,7 +48,7 @@ await evt.click();
 const panneau = page.getByRole('region', { name: 'Séance réalisée' });
 await panneau.waitFor();
 ok(/Séance enregistrée sans planification/.test(await panneau.innerText()), 'le panneau explique d’où vient l’événement');
-ok((await panneau.getByRole('button', { name: 'Supprimer' }).count()) === 0, 'rien à supprimer ni à planifier depuis l’agenda');
+ok((await panneau.getByRole('button', { name: 'Supprimer' }).count()) === 1, 'on peut supprimer la séance depuis l’agenda');
 
 // Rétroactif : mois de septembre
 await bascule('Mois').click();

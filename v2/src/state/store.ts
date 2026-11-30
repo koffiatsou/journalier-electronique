@@ -9,7 +9,7 @@ import { REGLAGE_SEMAINE_TYPE, normaliserSemaineType } from '../domain/agenda/se
 import type { SemaineType } from '../domain/agenda/semainetype.ts';
 import type { ErreurHoraire } from '../domain/agenda/horaires.ts';
 import type { Periode } from '../domain/agenda/types.ts';
-import { effetSuppression, normaliserEleve } from '../domain/eleves/index.ts';
+import { avecMatiere, effetSuppression, normaliserEleve } from '../domain/eleves/index.ts';
 import type { EffetSuppression } from '../domain/eleves/index.ts';
 import { REGLAGE_MEMOS, normaliserMemos } from '../domain/accueil/index.ts';
 import type { Memo } from '../domain/accueil/index.ts';
@@ -197,6 +197,14 @@ export function creerMagasin(depot: Depot) {
       const liste = brutes.map(normaliserEleve);
       for (const e of liste) await depot.enregistrerEleve(e);
       maj({ eleves: [...etat.eleves.filter((x) => !liste.some((n) => n.id === x.id)), ...liste] });
+    },
+
+    /** Ajoute au dossier une matière saisie dans une séance ou dans l'agenda (sans effet si elle y est déjà). */
+    async retenirMatiere(eleveId: string, matiere: string) {
+      // On repart du dossier le plus récent : une copie tenue par un écran effacerait un changement fait entre-temps.
+      const eleve = etat.eleves.find((x) => x.id === eleveId);
+      const complete = eleve ? avecMatiere(eleve, matiere) : null;
+      if (complete) await this.ajouterEleves([complete]);
     },
 
     /** Charge d'un coup un jeu de données fictives (élèves, séances, agenda, PIA) ; ce qui existe déjà sous le même identifiant est remplacé. */
