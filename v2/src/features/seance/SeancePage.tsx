@@ -191,7 +191,10 @@ export function SeancePage({ magasin, onAller }: { magasin: Magasin; onAller: Al
     const enConflit = seanceEnDoublon(seances, s);
     if (enConflit && !acquis.doublon) { setDoublon(enConflit); return; }
     setDoublon(null);
+    // Une matière ajoutée ou changée ici est gardée au dossier ; une ancienne, retirée du dossier depuis, n'y revient pas.
+    const avant = seances.find((x) => x.id === s.id);
     await magasin.enregistrerSeance(fixerEnseignant(s, eleve));
+    if (s.matiere !== avant?.matiere || s.eleveId !== avant?.eleveId) await magasin.retenirMatiere(s.eleveId, s.matiere);
     await magasin.effacerBrouillonSeance();
     if (edition) {
       annoncer('Séance modifiée');

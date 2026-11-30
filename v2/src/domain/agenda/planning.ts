@@ -16,6 +16,15 @@ export function seanceDuCreneau(a: Activite, date: string, debut: number, fin: n
   });
 }
 
+/**
+ * Séances encodées que montre un cours de l'agenda : la sienne s'il vient du Journalier, sinon toutes celles de son créneau.
+ * Les supprimer avec lui évite qu'il réapparaisse (voir `occurrencesAgenda`).
+ */
+export function seancesDuCours(o: Occurrence, seances: readonly Seance[]): Seance[] {
+  if (o.seanceId) return seances.filter((s) => s.id === o.seanceId);
+  return seances.filter((s) => seanceDuCreneau(o.activite, o.date, o.debut, o.fin, [s]) !== undefined);
+}
+
 /** Dates d'une activité entre deux dates incluses (une seule pour une activité unique). */
 function datesDansIntervalle(a: Activite, du: string, au: string): string[] {
   if (a.repetition === 'aucune') return a.date >= du && a.date <= au ? [a.date] : [];

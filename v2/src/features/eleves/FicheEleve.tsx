@@ -3,7 +3,7 @@ import { NB_COULEURS, NOMS_COULEURS, ecoleParDefaut, rattachement } from '../../
 import type { Ecole } from '../../domain/agenda/index.ts';
 import { eleveSaisi } from '../../domain/brouillons/index.ts';
 import type { BrouillonFormulaire } from '../../domain/brouillons/index.ts';
-import { LANGUES_MODERNES, languesDe } from '../../domain/eleves/index.ts';
+import { LANGUES_MODERNES, MATIERES_COURANTES, languesDe } from '../../domain/eleves/index.ts';
 import { analyserClasse } from '../../domain/referentiel/index.ts';
 import { sansAccents } from '../../domain/referentiel/texte.ts';
 import { FILIERES_LIBELLES } from '../../domain/types.ts';
@@ -13,9 +13,6 @@ import { BrouillonRetrouve } from '../../ui/BrouillonRetrouve.tsx';
 import { Chips } from '../../ui/Chip.tsx';
 import { Field, Input, Select } from '../../ui/Field.tsx';
 import { ChoixAvatar } from './ChoixAvatar.tsx';
-
-/** Matières proposées d'un toucher ; toute autre matière s'ajoute avec le champ « Autre matière ». Les langues ont leur propre rubrique. */
-const MATIERES = ['Mathématiques', 'Français', 'Sciences', 'Sciences économiques', 'Histoire', 'Géographie'];
 
 /** Ce que l'application déduit de la classe saisie (3CB, 4TQ…), montré pour que l'agent vérifie. */
 function deduction(classe: string): string {
@@ -61,7 +58,7 @@ export function FicheEleve({ eleve, couleurParDefaut, ecoles, onEnregistrer, onA
   const ajouterMatiere = () => {
     const nom = autre.trim();
     if (!nom) return;
-    const connue = [...MATIERES, ...e.matieres].find((m) => memeMatiere(m, nom));
+    const connue = [...MATIERES_COURANTES, ...e.matieres].find((m) => memeMatiere(m, nom));
     const choisie = connue ?? nom;
     if (!e.matieres.includes(choisie)) maj({ matieres: [...e.matieres, choisie] });
     setAutre('');
@@ -126,7 +123,7 @@ export function FicheEleve({ eleve, couleurParDefaut, ecoles, onEnregistrer, onA
 
       <div className="field">
         <span className="field-label">Matières suivies</span>
-        <Chips options={[...MATIERES, ...e.matieres.filter((m) => !MATIERES.includes(m))]} valeurs={e.matieres} onChange={(matieres) => maj({ matieres })} />
+        <Chips options={[...MATIERES_COURANTES, ...e.matieres.filter((m) => !MATIERES_COURANTES.includes(m))]} valeurs={e.matieres} onChange={(matieres) => maj({ matieres })} />
         <div className="ajout-libre">
           <Input value={autre} placeholder="Une autre matière (ex. : Éducation physique)" aria-label="Autre matière"
             onChange={(ev) => setAutre(ev.target.value)}

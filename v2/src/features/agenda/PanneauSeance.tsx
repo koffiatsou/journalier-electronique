@@ -14,11 +14,12 @@ interface Props {
   eleves: Eleve[];
   seance: Seance | undefined;
   onOuvrir: (o: Occurrence) => void;
+  onSupprimer: (o: Occurrence) => void;
   onFermer: () => void;
 }
 
-/** Panneau d'une séance réalisée sans planification : on la retrouve ici, on l'ouvre pour la relire ou la modifier (rien à planifier). */
-export function PanneauSeance({ occurrence, periodes, heures, eleves, seance, onOuvrir, onFermer }: Props) {
+/** Panneau d'une séance réalisée sans planification : on la retrouve ici, on l'ouvre pour la relire, la modifier ou la supprimer (rien à planifier). */
+export function PanneauSeance({ occurrence, periodes, heures, eleves, seance, onOuvrir, onSupprimer, onFermer }: Props) {
   const racine = useRef<HTMLElement>(null);
   const recouvre = useTiroir(racine, { actif: true, onFermer });
   const eleve = eleves.find((e) => e.id === occurrence.activite.eleveId);
@@ -39,6 +40,7 @@ export function PanneauSeance({ occurrence, periodes, heures, eleves, seance, on
       <p className="liste-detail">Séance enregistrée sans planification : elle vient du Journalier et apparaît ici automatiquement.</p>
       <div className="actions">
         <Button variante="primaire" onClick={() => onOuvrir(occurrence)}>Ouvrir la séance</Button>
+        <Button variante="discret" onClick={() => onSupprimer(occurrence)}>Supprimer</Button>
       </div>
     </section>
   );

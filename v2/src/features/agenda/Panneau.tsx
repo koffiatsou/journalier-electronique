@@ -29,6 +29,8 @@ interface Props {
   onAnnuler: (o: Occurrence) => void;
   onRealiser: (o: Occurrence) => void;
   onSupprimer: (o: Occurrence, portee: Portee) => void;
+  /** Matière ajoutée ou changée pour un élève du dossier : à garder dans ses matières. */
+  onMatiere: (eleveId: string, matiere: string) => void;
   /** Nouvelle activité seulement : brouillon retrouvé (proposé, jamais appliqué sans accord), garde de la saisie, effacement. */
   brouillon?: BrouillonFormulaire<ChampsActivite> | null;
   onSaisie?: (c: ChampsActivite) => void;
@@ -38,7 +40,7 @@ interface Props {
 const TYPES = Object.keys(TYPES_LIBELLES) as TypeActivite[];
 
 /** Panneau d'une activité : création et modification, sans fenêtre modale. */
-export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFermer, onEncoder, onDupliquer, onAnnuler, onRealiser, onSupprimer, brouillon = null, onSaisie, onEffacerBrouillon }: Props) {
+export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFermer, onEncoder, onDupliquer, onAnnuler, onRealiser, onSupprimer, onMatiere, brouillon = null, onSaisie, onEffacerBrouillon }: Props) {
   const a: Activite | null = occurrence?.activite ?? null;
   const base = useMemo<Activite>(() => a ?? creer({ type: 'eleve', date: nouveau?.date ?? '', debut: nouveau?.debut ?? 0, fin: nouveau?.fin ?? 0 }), [a, nouveau]);
   const [type, setType] = useState<TypeActivite>(base.type);
@@ -131,6 +133,8 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
       const act = creer({ ...champs });
       onChanger({ enregistrer: [act], supprimer: [] });
     }
+    const matiereChangee = matiere.trim() !== (base.matiere ?? '') || eleveId !== (base.eleveId ?? '');
+    if (type === 'eleve' && eleveId && matiereChangee) onMatiere(eleveId, matiere);
     onEffacerBrouillon?.();
     onFermer();
   };
