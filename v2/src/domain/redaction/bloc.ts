@@ -171,10 +171,18 @@ export interface ContexteBloc {
   precedentes?: readonly Seance[];
 }
 
-/** Case « Cours » : la matière, suivie de « (professeur absent) » quand l'élève a été vu en individuel à sa place. */
+/**
+ * Case « Cours » : la matière, suivie entre parenthèses du cours qu'elle remplace et de « professeur absent »
+ * quand l'élève a été vu en individuel à sa place.
+ */
 function coursAffiche(faits: Faits): string {
-  if (!faits.profAbsent || faits.presence !== 'present') return faits.matiere;
-  return faits.matiere ? `${faits.matiere} (professeur absent)` : 'Professeur absent';
+  const profAbsent = faits.profAbsent && faits.presence === 'present';
+  if (!faits.matiere) return profAbsent ? 'Professeur absent' : '';
+  const precisions = [
+    faits.coursRemplace && faits.coursRemplace !== faits.matiere ? `remplace ${faits.coursRemplace}` : '',
+    profAbsent ? 'professeur absent' : ''
+  ].filter(Boolean);
+  return precisions.length ? `${faits.matiere} (${precisions.join(', ')})` : faits.matiere;
 }
 
 /** « Serein et propice aux apprentissages. » puis la précision de l'agent ; null quand rien n'est renseigné. */

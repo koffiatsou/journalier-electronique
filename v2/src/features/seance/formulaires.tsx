@@ -82,7 +82,7 @@ export function FormulaireCreneau({ s, maj, eleves, ecoles = [], erreurs = {} }:
           {(id, champ) => (
             <Select id={id} {...champ} value={s.eleveId} onChange={(e) => {
               const el = eleves.find((x) => x.id === e.target.value);
-              maj({ eleveId: e.target.value, matiere: '', ...defautsSeance(el) });
+              maj({ eleveId: e.target.value, matiere: '', coursRemplace: '', ...defautsSeance(el) });
             }}>
               <option value="">Choisir un élève</option>
               {elevesProposes(eleves, s.eleveId).map((e) => <option key={e.id} value={e.id}>{nomAffiche(e)}</option>)}
@@ -112,6 +112,9 @@ export function FormulaireCreneau({ s, maj, eleves, ecoles = [], erreurs = {} }:
           {(id, champ) => (
             <ChampSuggestions id={id} {...champ} value={s.matiere} placeholder="Choisir ou écrire" suggestions={matieres} pastille onChange={(matiere) => maj({ matiere })} />
           )}
+        </Field>
+        <Field label="Cours remplacé" optionnel aide="Si ce cours en remplace un autre, notez celui qui était prévu : le Journalier l’indique.">
+          {(id) => <Input id={id} value={s.coursRemplace ?? ''} placeholder="Ex. : Mathématiques" onChange={(e) => maj({ coursRemplace: e.target.value })} />}
         </Field>
         <Field label="Enseignant du cours" optionnel aide="Laissez vide : le nom du dossier de l’élève sera gardé. Écrivez un nom pour un remplacement.">
           {(id) => <Input id={id} value={s.enseignant ?? ''} placeholder={enseignantDuDossier(eleve, s.matiere) || 'Nom de l’enseignant'} onChange={(e) => maj({ enseignant: e.target.value })} />}

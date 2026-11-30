@@ -118,7 +118,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
     const el = eleves.find((e) => e.id === o.activite.eleveId);
     magasin.preparerSeance({
       eleveId: o.activite.eleveId ?? '', date: o.date, periodeDebut: PERIODES_AGENDA[o.debut]!.label, periodeFin: PERIODES_AGENDA[o.fin]!.label,
-      matiere: o.activite.matiere ?? '', ...defautsSeance(el)
+      matiere: o.activite.matiere ?? '', ...(o.activite.matierePrevue ? { coursRemplace: o.activite.matierePrevue } : {}), ...defautsSeance(el)
     });
     globalThis.location.hash = '/seance';
   };

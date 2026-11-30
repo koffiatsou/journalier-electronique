@@ -18,6 +18,7 @@ export function versFaits(s: Seance, titulaire = ''): Faits {
     eleveId: s.eleveId,
     date: nettoyer(s.date),
     matiere: nettoyer(s.matiere),
+    coursRemplace: nettoyer(s.coursRemplace ?? ''),
     titulaire: nettoyer(titulaire),
     presence: s.presence,
     profAbsent: s.profAbsent === true,

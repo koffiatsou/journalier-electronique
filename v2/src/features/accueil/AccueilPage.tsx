@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { exempleDemo } from '../../data/demo.ts';
 import { aEncoder, basculerMemo, creerMemo, deplacements, journeeDu, lignesSuite, memosDuCreneau, remettreMemo, retirerMemo, viderFaits } from '../../domain/accueil/index.ts';
 import type { Creneau, Deplacement, Memo } from '../../domain/accueil/index.ts';
-import { PERIODES_AGENDA, ajouterJours, jourComplet, seanceDuCreneau } from '../../domain/agenda/index.ts';
+import { libelleCours, PERIODES_AGENDA, ajouterJours, jourComplet, seanceDuCreneau } from '../../domain/agenda/index.ts';
 import type { Occurrence } from '../../domain/agenda/index.ts';
 import { defautsSeance } from '../../domain/referentiel/index.ts';
 import { dateFR } from '../../domain/redaction/langue.ts';
@@ -89,7 +89,7 @@ export function Accueil({ magasin, synchro, onAller }: PropsAccueil) {
     const el = eleves.find((e) => e.id === o.activite.eleveId);
     magasin.preparerSeance({
       eleveId: o.activite.eleveId ?? '', date: o.date, periodeDebut: PERIODES_AGENDA[o.debut]!.label, periodeFin: PERIODES_AGENDA[o.fin]!.label,
-      matiere: o.activite.matiere ?? '', ...defautsSeance(el)
+      matiere: o.activite.matiere ?? '', ...(o.activite.matierePrevue ? { coursRemplace: o.activite.matierePrevue } : {}), ...defautsSeance(el)
     });
     onAller('seance');
   };
@@ -150,7 +150,7 @@ export function Accueil({ magasin, synchro, onAller }: PropsAccueil) {
                 {retard.map((o) => (
                   <li key={o.cle}>
                     <span className="num">{dateFR(o.date)}</span>
-                    <span>{nomEleve(o.activite.eleveId ?? '')}{o.activite.matiere ? ` — ${o.activite.matiere}` : ''}</span>
+                    <span>{nomEleve(o.activite.eleveId ?? '')}{o.activite.matiere ? ` — ${libelleCours(o.activite)}` : ''}</span>
                     <Button onClick={() => encoder(o)}>Encoder</Button>
                   </li>
                 ))}
@@ -181,7 +181,7 @@ export function Accueil({ magasin, synchro, onAller }: PropsAccueil) {
                     const aDetail = rappel.length > 0 || siens.length > 0;
                     const ouvert = aDetail && ouvertCle === o.cle;
                     const quandSeance = c.suite ? `Dernière séance : ${dateFR(c.suite.date)}${c.suite.matiere ? ` · ${c.suite.matiere}` : ''}` : '';
-                    const sousLigne = [o.activite.matiere, o.activite.lieu, c.suite && !rappel.length ? `dernière séance le ${dateFR(c.suite.date)}` : ''].filter(Boolean).join(' · ') || (o.activite.type === 'eleve' ? '' : 'Hors accompagnement d’élève');
+                    const sousLigne = [libelleCours(o.activite), o.activite.lieu, c.suite && !rappel.length ? `dernière séance le ${dateFR(c.suite.date)}` : ''].filter(Boolean).join(' · ') || (o.activite.type === 'eleve' ? '' : 'Hors accompagnement d’élève');
                     const tete = (
                       <>
                         <span className="creneau-heure">

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { heuresLibresDe, infosJour, jourComplet, jourMois, libelle, libelleHeures, memeMois, natureJour, semainesDuMois, teinteDe } from '../../domain/agenda/index.ts';
+import { heuresLibresDe, infosJour, jourComplet, jourMois, libelle, libelleCours, libelleHeures, memeMois, natureJour, semainesDuMois, teinteDe } from '../../domain/agenda/index.ts';
 import type { Occurrence, Periode } from '../../domain/agenda/index.ts';
 import type { Eleve } from '../../domain/types.ts';
 
@@ -79,6 +79,7 @@ export function Mois({ jour, periodes, alertes, occurrences, eleves, couleurs, a
                   {visibles.map((o) => {
                     const t = teinteDe(o.activite, couleurs);
                     const texte = libelle(o.activite, nomDe(o));
+                    const remplace = o.activite.matierePrevue ? `, ${libelleCours(o.activite)}` : '';
                     const libres = heuresLibresDe(o.activite);
                     const quand = libres ? libelleHeures(libres) : `${periodes[o.debut]?.label ?? ''}${o.fin > o.debut ? ` à ${periodes[o.fin]?.label ?? ''}` : ''}`;
                     const teinte = t.kind === 'couleur' ? `c-${t.index}` : `t-${t.type}`;
@@ -90,8 +91,8 @@ export function Mois({ jour, periodes, alertes, occurrences, eleves, couleurs, a
                           onDragStart={(e) => { e.dataTransfer.setData('text/plain', o.cle); e.dataTransfer.effectAllowed = 'copyMove'; }}
                           onDragEnd={() => setSurvol(null)}
                           className={`mois-evt ${teinte} ${alertes?.has(o.cle) ? 'alerte' : ''} ${o.statut === 'annule' ? 'annule' : ''} ${o.absence ? 'absence' : ''}`}
-                          aria-label={`${texte}, ${jourComplet(o.date)}, ${quand}${o.statut === 'annule' ? ', annulé' : o.absence ? ', absence : séance non tenue' : o.statut === 'realise' ? ', réalisé' : ''}${alertes?.has(o.cle) ? ', attention : chevauchement ou trajet trop court' : ''}`}
-                          title={`${texte} (${quand})`}
+                          aria-label={`${texte}${remplace}, ${jourComplet(o.date)}, ${quand}${o.statut === 'annule' ? ', annulé' : o.absence ? ', absence : séance non tenue' : o.statut === 'realise' ? ', réalisé' : ''}${alertes?.has(o.cle) ? ', attention : chevauchement ou trajet trop court' : ''}`}
+                          title={`${texte}${remplace} (${quand})`}
                           onClick={() => onSelection(o)}>
                           {texte}
                         </button>

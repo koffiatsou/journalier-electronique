@@ -61,6 +61,15 @@
 .evt:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .evt strong { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .evt small { display: block; font-size: .75rem; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Cours remplacé : deux lignes de pastilles. Le nom et ces deux lignes doivent tenir dans une case d'une période (60 px). */
+.evt.remplacement { padding-top: 2px; padding-bottom: 2px; }
+.evt .evt-cours { display: flex; align-items: center; gap: 4px; line-height: 16px; opacity: 1; }
+/* Le cours donné passe avant les repères : ceux-ci ne prennent que la place qui reste. */
+.evt-apres { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Le repère d'étirement passerait sur la bulle du bas : la poignée reste active, son trait n'est pas dessiné. */
+.evt.remplacement .evt-poignee::after { content: none; }
+.evt-pastille { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 7px; border: 1px solid var(--c-bord); border-radius: 999px; background: var(--surface); font-weight: 700; line-height: 14px; }
+.evt-pastille.prevu { background: transparent; border-style: dashed; font-weight: 400; }
 .evt[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--c-bord), var(--shadow-2); z-index: 4; }
 .evt.t-libre { background: var(--surface); border: 1px dashed var(--c-bord); border-left: 4px solid var(--c-bord); }
 .evt.annule { background: repeating-linear-gradient(135deg, var(--c-fond) 0 6px, transparent 6px 12px); }
