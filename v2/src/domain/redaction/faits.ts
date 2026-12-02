@@ -1,5 +1,6 @@
 import { CLIMAT_LIBELLES, MOTIFS_ABSENCE_ELEVE, MOTIFS_SUSPENSION, estVigilance, natureAide } from '../types.ts';
 import type { Seance } from '../types.ts';
+import { referenceManuel } from '../eleves/manuels.ts';
 import { minusculePremiere, nettoyer } from './langue.ts';
 import type { Faits } from './types.ts';
 
@@ -26,8 +27,15 @@ function motifPresence(s: Seance): string {
   return '';
 }
 
+/** Ajoute la référence du manuel entre parenthèses (« Les rotations (Croc’Math 2e, p. 42-43) ») ; seule si le texte est vide. */
+function avecManuel(texte: string, reference: string): string {
+  if (!reference) return texte;
+  return texte ? `${texte} (${reference})` : reference;
+}
+
 /** Séance → faits : nettoie les textes, retire ce qui est vide. Aucune rédaction ici. */
 export function versFaits(s: Seance, titulaire = ''): Faits {
+  const reference = nettoyer(referenceManuel(s.manuel, s.pagesManuel));
   return {
     id: s.id,
     eleveId: s.eleveId,
@@ -41,8 +49,9 @@ export function versFaits(s: Seance, titulaire = ''): Faits {
     interventions: sansVide(s.interventions),
     climat: s.climat ? (CLIMAT_LIBELLES[s.climat] ?? '') : '',
     precisionClimat: nettoyer(s.precisionClimat ?? ''),
-    objectifLecon: objectifPropre(s.presence, nettoyer(s.objectifLecon)),
-    contenuClasse: nettoyer(s.contenuClasse),
+    // Pages du manuel : après le contenu vu en classe (co-intervention), sinon après l'objectif de la leçon.
+    objectifLecon: avecManuel(objectifPropre(s.presence, nettoyer(s.objectifLecon)), s.presence === 'absent_eleve_coteach' ? '' : reference),
+    contenuClasse: avecManuel(nettoyer(s.contenuClasse), s.presence === 'absent_eleve_coteach' ? reference : ''),
     monObjectif: nettoyer(s.monObjectif),
     observations: s.observations.map((o) => ({ texte: nettoyer(o.texte), niveau: o.niveau, vigilance: estVigilance(o) })).filter((o) => o.texte),
     remarque: nettoyer(s.remarque),

@@ -46,7 +46,9 @@
 
 /* Fiche : ajout d'une matière libre */
 .enseignants-liste { display: grid; gap: var(--sp-2); justify-items: start; }
-.enseignant-ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: var(--sp-2); width: 100%; }
+.enseignant-ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: start; gap: var(--sp-2); width: 100%; }
+/* Le manuel (lot P4) passe sous la matière et l'enseignant, sur toute la largeur : ses pastilles ne serrent pas la ligne. */
+.enseignant-manuel { grid-column: 1 / -1; min-width: 0; }
 @media (max-width: 640px) { .enseignant-ligne { grid-template-columns: 1fr; } }
 .ajout-libre { display: flex; gap: var(--sp-2); margin-top: var(--sp-3); }
 .ajout-libre .input { flex: 1; min-width: 0; }

@@ -180,6 +180,10 @@ export interface Seance {
   precisionMission?: string;
   /** Réattribution : l'élève vu à la place (identifiant). Jamais écrit hors de l'application. */
   reattribueA?: string;
+  /** Manuel du cours, noté dans la séance à l'enregistrement quand des pages sont saisies (l'historique ne bouge plus ensuite). */
+  manuel?: string;
+  /** Pages du manuel vues pendant la séance (« 42-43 ») : le Journalier écrit « (Croc’Math 2e, p. 42-43) ». */
+  pagesManuel?: string;
   interventions: string[];
   /** Facultatif : absent tant que l'agent ne l'a pas renseigné (les séances déjà enregistrées n'en ont pas). */
   climat?: ClimatClasse;
@@ -218,7 +222,10 @@ export interface Seance {
 /** Enseignant qui donne une matière à l'élève (différent du titulaire de classe). */
 export interface EnseignantCours {
   matiere: string;
+  /** Peut être vide quand seul le manuel est connu : le titulaire de classe est alors repris. */
   nom: string;
+  /** Manuel utilisé dans ce cours (« Croc’Math 2e » ou texte libre) : la séance propose alors la case « Page(s) ». */
+  manuel?: string;
 }
 
 export interface Eleve {

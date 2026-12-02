@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import type { Eleve, Seance } from '../../domain/types.ts';
-import { enseignantDeSeance } from '../../domain/eleves/index.ts';
+import { enseignantDeSeance, fixerManuel } from '../../domain/eleves/index.ts';
 import { construireBloc } from '../../domain/redaction/index.ts';
 import { IconeFeuille } from '../../ui/icons.tsx';
 import { useTiroir } from '../../ui/useTiroir.ts';
@@ -44,7 +44,8 @@ interface Props {
 /** Feuille du Journalier, mise à jour pendant la saisie : ce que contiendra le document Word. */
 export function Apercu({ seance, eleve, precedentes, tiroirOuvert, onFermer }: Props) {
   const bloc = useMemo(
-    () => construireBloc(seance, { titulaire: enseignantDeSeance(seance, eleve), precedentes }),
+    // Le manuel du dossier est montré comme il sera noté à l'enregistrement.
+    () => construireBloc(fixerManuel(seance, eleve), { titulaire: enseignantDeSeance(seance, eleve), precedentes }),
     [seance, eleve, precedentes]
   );
   const dernier = useMemo(() => rappel(seance, precedentes), [seance, precedentes]);

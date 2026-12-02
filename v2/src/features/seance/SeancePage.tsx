@@ -5,7 +5,7 @@ import { useMagasin } from '../../state/store.ts';
 import { Button } from '../../ui/Button.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import type { Aller } from '../../app/useRoute.ts';
-import { fixerEnseignant, nomAffiche } from '../../domain/eleves/index.ts';
+import { fixerEnseignant, fixerManuel, nomAffiche } from '../../domain/eleves/index.ts';
 import { sansPointNote, seanceEnDoublon } from '../../domain/journalier/index.ts';
 import { contenuSaisi } from '../../domain/brouillons/index.ts';
 import type { BrouillonSeance } from '../../domain/brouillons/index.ts';
@@ -193,7 +193,7 @@ export function SeancePage({ magasin, onAller }: { magasin: Magasin; onAller: Al
     setDoublon(null);
     // Une matière ajoutée ou changée ici est gardée au dossier ; une ancienne, retirée du dossier depuis, n'y revient pas.
     const avant = seances.find((x) => x.id === s.id);
-    await magasin.enregistrerSeance(fixerEnseignant(s, eleve));
+    await magasin.enregistrerSeance(fixerManuel(fixerEnseignant(s, eleve), eleve));
     if (s.matiere !== avant?.matiere || s.eleveId !== avant?.eleveId) await magasin.retenirMatiere(s.eleveId, s.matiere);
     await magasin.effacerBrouillonSeance();
     // Élève absent, un autre élève vu à la place : sa séance est préparée au même créneau.
