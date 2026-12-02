@@ -65,7 +65,8 @@ await page.evaluate(() => { location.hash = '#/journalier'; });
 await page.getByRole('heading', { name: 'Journalier', level: 1 }).waitFor();
 await page.getByRole('button', { name: 'Voir' }).first().click();
 await page.locator('main').getByText(/Élève absent \(/).first().waitFor({ timeout: 10000 });
-const journalier = await page.locator('main').innerText();
+// Le texte de la page, sans les listes de choix (le sélecteur « Élève » nomme tous les élèves).
+const journalier = await page.locator('main').evaluate((m) => { const copie = m.cloneNode(true); copie.querySelectorAll('select').forEach((x) => x.remove()); return copie.textContent ?? ''; });
 ok(/Élève absent \(rendez-vous PMS \/ médical\) — séance non tenue\./.test(journalier), 'le Journalier écrit « Élève absent (rendez-vous PMS / médical) »');
 ok(!/Bêta|réattribu/i.test(journalier), 'le Journalier n’écrit jamais l’élève vu à la place');
 
