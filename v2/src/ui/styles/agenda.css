@@ -130,6 +130,10 @@
 .note-jour-form { display: grid; gap: var(--sp-3); }
 .note-jour-dates { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); align-items: start; }
 @media (max-width: 459px) { .note-jour-dates { grid-template-columns: 1fr; } }
+/* ───────── « Je suis absent(e) » ───────── */
+.absence-creneaux p { margin: 0; }
+.absence-creneaux ul { margin: var(--sp-1) 0 var(--sp-2); padding-left: var(--sp-5); max-height: 40dvh; overflow: auto; overscroll-behavior: contain; }
+.note-jour-greve { margin: 0; }
 @media print { .note-jour { border-color: currentColor; background: none; } }
 .agenda-note { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-s); font-size: .875rem; color: var(--ink-2); }
 

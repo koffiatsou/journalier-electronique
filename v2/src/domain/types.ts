@@ -63,6 +63,21 @@ export const PRESENCE_LIBELLES: Record<Presence, { titre: string; aide: string }
   }
 };
 
+/** Motif de l'absence de l'agent du pôle (présence `absent_agent`). */
+export type MotifAbsenceAgent = 'formation' | 'sensibilisation' | 'maladie' | 'greve' | 'autre';
+
+/**
+ * Libellés des motifs, dans l'ordre affiché. Le motif reste DANS l'application (séance, agenda) : il n'est jamais écrit
+ * dans le Journalier, le fichier Word, le texte copié ni le PIA (décision du 02/12/2026 : « Maladie » est une donnée de santé de l'agent).
+ */
+export const MOTIFS_ABSENCE_AGENT: Readonly<Record<MotifAbsenceAgent, string>> = {
+  formation: 'Formation',
+  sensibilisation: 'Sensibilisation / partage d’expertise',
+  maladie: 'Maladie',
+  greve: 'Grève',
+  autre: 'Autre'
+};
+
 export type Transfert = 'observed' | 'later' | 'not_observed';
 
 export interface Observation {
@@ -106,6 +121,10 @@ export interface Seance {
   presence: Presence;
   /** Professeur absent mais élève vu en individuel : la séance a lieu (présence « normale »), l'absence du professeur est seulement notée. */
   profAbsent?: boolean;
+  /** Motif de l'absence de l'agent (présence `absent_agent`) ; jamais écrit hors de l'application (voir `MOTIFS_ABSENCE_AGENT`). */
+  motifAbsenceAgent?: MotifAbsenceAgent;
+  /** Précision du motif, obligatoire pour « Autre » ; même règle : reste dans l'application. */
+  precisionAbsenceAgent?: string;
   interventions: string[];
   /** Facultatif : absent tant que l'agent ne l'a pas renseigné (les séances déjà enregistrées n'en ont pas). */
   climat?: ClimatClasse;
