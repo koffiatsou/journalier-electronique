@@ -122,6 +122,15 @@
 .grille-entete .jour-vacances, .mois-case.jour-vacances { background: repeating-linear-gradient(135deg, transparent 0 8px, color-mix(in srgb, var(--line-strong) 40%, transparent) 8px 9px), var(--surface-2); }
 .colonne.jour-ferie { background: repeating-linear-gradient(45deg, transparent 0 14px, color-mix(in srgb, var(--ferie-trait) 20%, transparent) 14px 17px), var(--ferie-colonne); }
 .colonne.jour-vacances { background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--line-strong) 24%, transparent) 10px 11px); }
+/* ───────── Notes de journée (bandeau en haut du jour) ───────── */
+.notes-jour { display: grid; gap: 2px; margin-top: 4px; }
+.note-jour { display: block; width: 100%; min-height: 24px; padding: 2px 6px; border: 1px solid color-mix(in srgb, var(--attention) 45%, transparent); border-radius: var(--r-s); background: var(--attention-soft); color: var(--ink); font: inherit; font-size: .75rem; font-weight: 600; line-height: 1.3; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; transition: background-color var(--t-ui) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .note-jour:hover { background: color-mix(in srgb, var(--attention-soft) 70%, var(--attention)); } }
+.mois-case .note-jour { position: relative; z-index: 1; } /* au-dessus du bouton « ouvrir ce jour » qui couvre la case */
+.note-jour-form { display: grid; gap: var(--sp-3); }
+.note-jour-dates { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); align-items: start; }
+@media (max-width: 459px) { .note-jour-dates { grid-template-columns: 1fr; } }
+@media print { .note-jour { border-color: currentColor; background: none; } }
 .agenda-note { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-s); font-size: .875rem; color: var(--ink-2); }
 
 /* ───────── Vue Mois ───────── */
@@ -164,7 +173,7 @@
   .mois-case { min-height: 76px; padding: 2px 3px 4px; }
   .mois-entete > div { padding: 6px 2px; font-size: .75rem; }
   .mois-evts { flex-direction: row; flex-wrap: wrap; gap: 3px; padding-left: 3px; }
-  .mois-case .marque-jour { display: none; }
+  .mois-case .marque-jour, .mois-case .notes-jour { display: none; } /* téléphone : la note se lit dans la vue Jour */
   .agenda-barre .bascule button { padding: 8px 10px; }
 }
 

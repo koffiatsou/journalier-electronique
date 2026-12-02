@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { libelleCours, TYPES_LIBELLES, disposer, enMinutes, heuresLibresDe, heuresOccurrence, infosJour, jourMois, libelle, libelleHeures, natureJour, nomJour, teinteDe } from '../../domain/agenda/index.ts';
-import type { Ecole, Occurrence, Periode } from '../../domain/agenda/index.ts';
+import type { Ecole, NoteJour, Occurrence, Periode } from '../../domain/agenda/index.ts';
 import { PastillesCours } from './PastillesCours.tsx';
 import type { Eleve } from '../../domain/types.ts';
 import { geometrie, PH, yDeMinutes } from './geometrie.ts';
@@ -26,6 +26,10 @@ interface Props {
   /** Création d'une activité : une période (clic) ou plusieurs (glisser sur les cases vides). */
   onCreer: (date: string, debut: number, fin: number) => void;
   onGeste: (o: Occurrence, mode: ModeGeste, cible: Cible) => void;
+  /** Notes de journée qui couvrent une date (déjà filtrées par l'école affichée). */
+  notesDe: (date: string) => NoteJour[];
+  /** Ouvre une note de journée pour la modifier. */
+  onNote: (note: NoteJour) => void;
 }
 
 interface Geste { o: Occurrence; mode: ModeGeste; cible: Cible }
@@ -44,7 +48,19 @@ function caseSous(x: number, y: number): Cible | null {
   return null;
 }
 
-export function Grille({ jours, periodes, occurrences, eleves, couleurs, aujourdhui, selection, ecoleDe, plusieurs, alertes, onSelection, onCreer, onGeste }: Props) {
+/** Bandeaux des notes de journée en haut d'un jour : un toucher ouvre la note. */
+export function NotesDuJour({ notes, onNote }: { notes: readonly NoteJour[]; onNote: (note: NoteJour) => void }) {
+  if (!notes.length) return null;
+  return (
+    <span className="notes-jour">
+      {notes.map((n) => (
+        <button key={n.id} type="button" className="note-jour" title={n.texte} aria-label={`Note de journée : ${n.texte}. Modifier`} onClick={() => onNote(n)}>{n.texte}</button>
+      ))}
+    </span>
+  );
+}
+
+export function Grille({ jours, periodes, occurrences, eleves, couleurs, aujourdhui, selection, ecoleDe, plusieurs, alertes, onSelection, onCreer, onGeste, notesDe, onNote }: Props) {
   const geo = useMemo(() => geometrie(periodes), [periodes]);
   const disp = useMemo(() => disposer(occurrences), [occurrences]);
   // Une activité à heures libres peut finir après la dernière période : la grille se prolonge pour la montrer en entier.
@@ -181,6 +197,7 @@ export function Grille({ jours, periodes, occurrences, eleves, couleurs, aujourd
               {nomJour(j).slice(0, 3)}.<strong>{Number(j.slice(8))}</strong>
               <span className="sr-only"> {jourMois(j)}</span>
               {infos.libelle ? <small className="marque-jour">{infos.libelle}</small> : null}
+              <NotesDuJour notes={notesDe(j)} onNote={onNote} />
             </div>
           );
         })}

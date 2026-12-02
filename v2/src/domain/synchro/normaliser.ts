@@ -4,6 +4,7 @@ import { normaliserSemaineType } from '../agenda/semainetype.ts';
 import { normaliserEleve } from '../eleves/eleves.ts';
 import { normaliserPia } from '../pia/pia.ts';
 import { normaliserMemos } from '../accueil/memos.ts';
+import { REGLAGE_NOTES_JOUR, normaliserNotesJour } from '../agenda/notesJour.ts';
 import { REGLAGES_SYNCHRONISES } from './cles.ts';
 import type { TypeObjet } from './cles.ts';
 import { respecte, schemaActivite, schemaEleve, schemaSeance } from './schemas.ts';
@@ -41,6 +42,7 @@ export function normaliserObjet(type: TypeObjet, donnees: unknown): unknown | nu
       }
       if (o.id === 'agenda-ecoles') return ecolesValides(o.valeur) ? { id: o.id, valeur: normaliserEcoles(o.valeur) } : null;
       if (o.id === 'memos') return Array.isArray(o.valeur) ? { id: o.id, valeur: normaliserMemos(o.valeur) } : null;
+      if (o.id === REGLAGE_NOTES_JOUR) return Array.isArray(o.valeur) ? { id: o.id, valeur: normaliserNotesJour(o.valeur) } : null;
       if (o.valeur === null) return { id: o.id, valeur: null };
       const semaine = normaliserSemaineType(o.valeur);
       return semaine ? { id: o.id, valeur: semaine } : null;

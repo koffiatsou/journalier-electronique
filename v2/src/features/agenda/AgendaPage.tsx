@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   PERIODES_AGENDA, ajouterJours, ajouterMois, annuler, avertissementsEcoles, avertissementsVacances, calendrierConnu, couleursEleves, deplacer, dupliquer, ecoleDeOccurrence,
   ecoleParDefaut, heuresDe, horairesReference, indexJour, jourMois, libelleHeures, lundiDe, marquerRealisee, nomJour,
-  occurrencesAgenda as calculer, redimensionner, seanceDuCreneau, seancesDuCours, semaine, semainesDuMois, supprimer, titreMois, titreSemaine, versISO
+  notesDuJour, occurrencesAgenda as calculer, poserNoteJour, redimensionner, retirerNoteJour, seanceDuCreneau, seancesDuCours, semaine, semainesDuMois, supprimer, titreMois, titreSemaine, versISO
 } from '../../domain/agenda/index.ts';
 import type { Changement, Occurrence, Portee } from '../../domain/agenda/index.ts';
 import { nomAffiche } from '../../domain/eleves/index.ts';
@@ -14,6 +14,8 @@ import { useToast } from '../../ui/Toast.tsx';
 import { Grille } from './Grille.tsx';
 import { HorairesDialog } from './HorairesDialog.tsx';
 import { Mois } from './Mois.tsx';
+import { NoteJourDialog } from './NoteJourDialog.tsx';
+import type { DemandeNoteJour, SaisieNoteJour } from './NoteJourDialog.tsx';
 import { SemaineTypeDialog } from './SemaineTypeDialog.tsx';
 import { SuppressionCoursDialog } from './SuppressionCoursDialog.tsx';
 import type { Cible, ModeGeste } from './Grille.tsx';
@@ -49,6 +51,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   const ecoles = useMagasin(magasin, (e) => e.ecoles);
   const trajet = useMagasin(magasin, (e) => e.trajet);
   const semaineType = useMagasin(magasin, (e) => e.semaineType);
+  const notesJour = useMagasin(magasin, (e) => e.notesJour);
   const { annoncer } = useToast();
   const brouillonActivite = useMagasin(magasin, (s) => s.brouillonActivite);
   const etroit = useMedia(ETROIT);
@@ -62,6 +65,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   const [filtre, setFiltre] = useState<string | null>(null);
   const [filtreEcole, setFiltreEcole] = useState('');
   const [aSupprimer, setASupprimer] = useState<{ occ: Occurrence; portee: Portee } | null>(null);
+  const [noteOuverte, setNoteOuverte] = useState<DemandeNoteJour | null>(null);
 
   // Sur téléphone, la semaine est trop large : on affiche le jour.
   const vueEffective = etroit && vue === 'semaine' ? 'jour' : vue;
@@ -85,6 +89,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
     ...avertissementsVacances(toutes, (o) => { const e = eleves.find((x) => x.id === o.activite.eleveId); return e ? nomAffiche(e) : undefined; })
   ], [toutes, eleves, ecoles, trajet]);
   const alertes = useMemo(() => new Set(avertissements.flatMap((a) => a.cles)), [avertissements]);
+  const notesDe = (date: string) => notesDuJour(notesJour, date, ecoleFiltree?.id);
   const occSelection = selection ? toutes.find((o) => o.cle === selection) ?? null : null;
   const panneauOuvert = Boolean(occSelection || brouillon);
   const aujourdhui = versISO(new Date());
@@ -128,6 +133,22 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
     if (!s) return;
     magasin.preparerSeance(s);
     globalThis.location.hash = '/seance';
+  };
+
+  /** Les notes sont relues dans le magasin au moment d'écrire : une copie tenue par l'écran effacerait un changement reçu entre-temps. */
+  const enregistrerNote = (saisie: SaisieNoteJour) => {
+    const liste = poserNoteJour(magasin.lire().notesJour, saisie);
+    if (!liste) return;
+    setNoteOuverte(null);
+    void magasin.enregistrerNotesJour(liste)
+      .then(() => annoncer('Note de journée enregistrée'))
+      .catch((e: unknown) => annoncer(`La note n’a pas pu être enregistrée : ${e instanceof Error ? e.message : String(e)}`));
+  };
+  const supprimerNote = (id: string) => {
+    setNoteOuverte(null);
+    void magasin.enregistrerNotesJour(retirerNoteJour(magasin.lire().notesJour, id))
+      .then(() => annoncer('Note de journée supprimée'))
+      .catch((e: unknown) => annoncer(`La note n’a pas pu être supprimée : ${e instanceof Error ? e.message : String(e)}`));
   };
 
   /** Suppression en deux temps : le bouton ouvre une confirmation (même geste que dans le Journalier), jamais de suppression d'un seul toucher. */
@@ -183,6 +204,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
           </label>
         ) : null}
         <div className="agenda-outils">
+          <Button variante="discret" onClick={() => setNoteOuverte({ date: jourCourant })}>Note du jour</Button>
           <Button variante="discret" onClick={() => setHorairesOuverts(true)}>Horaires</Button>
           <Button variante="discret" onClick={() => setSemaineTypeOuverte(true)}>Semaine type</Button>
           <Button variante="discret" onClick={() => globalThis.print()}>Imprimer</Button>
@@ -237,6 +259,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
             onSelection={(o) => { setBrouillon(null); setSelection(o.cle); }}
             onJour={(date) => { fermer(); setFocus(date); setVue('jour'); }}
             onCreer={(date) => { setSelection(null); setBrouillon({ date, debut: 0, fin: 0 }); }}
+            notesDe={notesDe} onNote={(note) => setNoteOuverte({ note, date: note.du })}
             onDeplacer={(o, date, copier) => (o.seanceId ? undefined : copier
               ? appliquer(dupliquer(o, date, o.debut), 'Activité dupliquée')
               : appliquer(deplacer(o, date, o.debut), 'Activité déplacée'))} />
@@ -245,7 +268,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
             selection={occSelection?.cle ?? null} ecoleDe={ecoleDe} plusieurs={plusieurs} alertes={alertes}
             onSelection={(o) => { setBrouillon(null); setSelection(o.cle); }}
             onCreer={(date, debut, fin) => { setSelection(null); setBrouillon({ date, debut, fin }); }}
-            onGeste={geste} />
+            onGeste={geste} notesDe={notesDe} onNote={(note) => setNoteOuverte({ note, date: note.du })} />
         )}
         {occSelection?.seanceId ? (
           <PanneauSeance key={occSelection.cle} occurrence={occSelection} periodes={horaires} heures={plusieurs ? libelleHeures(heuresDe(ecoleDe(occSelection), occSelection.debut, occSelection.fin)) : undefined} eleves={eleves} seance={seances.find((x) => x.id === occSelection.seanceId)} onOuvrir={ouvrirSeance} onSupprimer={(o) => demanderSuppression(o, 'occurrence')} onFermer={fermer} />
@@ -276,6 +299,8 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
         eleves={eleves} activites={activites} seances={seances} onFermer={() => setSemaineTypeOuverte(false)}
         onEnregistrer={(m) => { void magasin.enregistrerSemaineType(m).then(() => annoncer(m ? 'Semaine type enregistrée' : 'Semaine type supprimée')); }}
         onAppliquer={(c, n) => appliquer(c, `${n} activité${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''}`)} />
+
+      <NoteJourDialog demande={noteOuverte} ecoles={ecoles} onEnregistrer={enregistrerNote} onSupprimer={(n) => supprimerNote(n.id)} onFermer={() => setNoteOuverte(null)} />
 
       <SuppressionCoursDialog demande={aSupprimer} eleves={eleves} seances={seancesLiees} serieEntiere={serieEntiere}
         onConfirmer={() => { void confirmerSuppression(); }} onAnnuler={() => setASupprimer(null)} />
