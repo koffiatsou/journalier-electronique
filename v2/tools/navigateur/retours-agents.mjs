@@ -27,9 +27,10 @@ await page.getByLabel('Élève accompagné').selectOption({ label: 'Élève Alph
 await page.getByLabel('Matière').fill('Mathématiques');
 
 // 1. Présence : « professeur absent, élève vu en individuel » est une séance tenue.
-const radios = await page.getByRole('radio').evaluateAll((l) => l.map((r) => r.closest('label')?.textContent?.trim()));
-ok(radios.includes('Professeur absent — élève vu en individuel'), `la présence propose « Professeur absent — élève vu en individuel » (${radios.slice(0, 3).join(' | ')})`);
-await page.getByRole('radio', { name: 'Professeur absent — élève vu en individuel' }).check();
+await page.getByRole('radio', { name: 'Professeur absent', exact: true }).check();
+const radios = await page.locator('fieldset', { hasText: 'Précisez' }).getByRole('radio').evaluateAll((l) => l.map((r) => r.closest('label')?.textContent?.trim()));
+ok(radios.join('|') === 'Cours annulé|Élève vu en individuel', `« Professeur absent » se précise : ${radios.join(' | ')}`);
+await page.getByRole('radio', { name: 'Élève vu en individuel' }).check();
 ok(await page.getByLabel(/Objectif de la leçon/).isVisible(), 'les champs de la séance restent disponibles (ce n’est pas une absence)');
 
 // 2. Types d'accompagnement précisés, avec lexique.

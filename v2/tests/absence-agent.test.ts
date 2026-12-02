@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { creneauxAbsence, erreurMotifAgent, occurrencesAgenda, seancesAbsenceAgent } from '../src/domain/agenda/index.ts';
+import { creneauxAMarquer, erreurMotifAgent, occurrencesAgenda, seancesMarquees } from '../src/domain/agenda/index.ts';
 import type { Activite } from '../src/domain/agenda/index.ts';
 import { construireJournalier, lireZip } from '../src/domain/export/index.ts';
 import { proposerAmenagements, rapprocher } from '../src/domain/pia/index.ts';
@@ -82,15 +82,15 @@ describe('« Je suis absent(e) » : marquer ses créneaux', () => {
 
   it('garde les créneaux d’élèves non annulés, sans jamais toucher une séance déjà encodée', () => {
     const occ = occurrencesAgenda(activites, '2026-11-23', '2026-11-24', [deja, horsAgenda]);
-    const { aMarquer, dejaEncodes } = creneauxAbsence(occ, [deja, horsAgenda]);
+    const { aMarquer, dejaEncodes } = creneauxAMarquer(occ, [deja, horsAgenda]);
     assert.deepEqual(aMarquer.map((o) => o.activite.id), ['a-libre', 'a-mardi']);
     assert.equal(dejaEncodes.length, 2, 'le créneau encodé et la séance sans planification');
   });
 
   it('crée une séance « Agent du pôle absent » par créneau, avec le cours, l’enseignant et le motif', () => {
     const occ = occurrencesAgenda(activites, '2026-11-23', '2026-11-24', [deja]);
-    const { aMarquer } = creneauxAbsence(occ, [deja]);
-    const nouvelles = seancesAbsenceAgent(aMarquer, [eleve], { motif: 'greve' }, seanceVide);
+    const { aMarquer } = creneauxAMarquer(occ, [deja]);
+    const nouvelles = seancesMarquees(aMarquer, [eleve], { presence: 'absent_agent', motif: 'greve' }, seanceVide);
     assert.equal(nouvelles.length, 2);
     const [lundi, mardi] = nouvelles;
     assert.equal(lundi!.presence, 'absent_agent');
@@ -102,7 +102,7 @@ describe('« Je suis absent(e) » : marquer ses créneaux', () => {
     assert.deepEqual([mardi!.date, mardi!.periodeDebut, mardi!.matiere, mardi!.coursRemplace], ['2026-11-24', '1e H', 'Histoire', 'Mathématiques']);
     assert.notEqual(lundi!.id, mardi!.id);
     const apres = occurrencesAgenda(activites, '2026-11-23', '2026-11-24', [deja, ...nouvelles]);
-    assert.deepEqual(creneauxAbsence(apres, [deja, ...nouvelles]).aMarquer, [], 'refaire le geste ne crée aucun doublon');
+    assert.deepEqual(creneauxAMarquer(apres, [deja, ...nouvelles]).aMarquer, [], 'refaire le geste ne crée aucun doublon');
     assert.ok(apres.filter((o) => ['a-libre', 'a-mardi'].includes(o.activite.id)).every((o) => o.absence), 'l’agenda montre l’absence');
   });
 });

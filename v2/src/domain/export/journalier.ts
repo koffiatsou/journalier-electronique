@@ -175,7 +175,7 @@ const chronologie = (a: Seance, b: Seance): number => a.date.localeCompare(b.dat
 
 export function preparerBlocs(seances: readonly Seance[], eleve: Eleve, deidentifie: boolean): Bloc[] {
   const tri = [...seances].sort(chronologie);
-  const blocs = tri.map((s, i) => construireBloc(s, { titulaire: enseignantDeSeance(s, eleve), precedentes: tri.slice(0, i) }));
+  const blocs = tri.map((s, i) => construireBloc(s, { titulaire: enseignantDeSeance(s, eleve), precedentes: tri.slice(0, i), sansMotif: deidentifie }));
   if (!deidentifie) return blocs;
   const liste = noms(eleve);
   const nettoyer = (t: string): string => deIdentifier(t, liste);

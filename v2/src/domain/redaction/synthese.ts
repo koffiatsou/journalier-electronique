@@ -139,6 +139,7 @@ export function synthese(seances: readonly Seance[]): Synthese {
   if (st.absent_eleve) morceaux.push(`${st.absent_eleve} absence${pl(st.absent_eleve)} de l’élève`);
   if (st.absent_eleve_coteach) morceaux.push(`${st.absent_eleve_coteach} intervention${pl(st.absent_eleve_coteach)} en classe en l’absence de l’élève`);
   if (st.absent_agent) morceaux.push(`${st.absent_agent} absence${pl(st.absent_agent)} de l’agent du pôle`);
+  if (st.cours_suspendu) morceaux.push(`${st.cours_suspendu} cours suspendu${pl(st.cours_suspendu)} par l’école`);
   return {
     matieres,
     seances: presentes.length,

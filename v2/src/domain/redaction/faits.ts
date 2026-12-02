@@ -1,4 +1,4 @@
-import { CLIMAT_LIBELLES, estVigilance, natureAide } from '../types.ts';
+import { CLIMAT_LIBELLES, MOTIFS_SUSPENSION, estVigilance, natureAide } from '../types.ts';
 import type { Seance } from '../types.ts';
 import { nettoyer } from './langue.ts';
 import type { Faits } from './types.ts';
@@ -9,6 +9,16 @@ const sansVide = (liste: readonly string[]): string[] => liste.map(nettoyer).fil
 function objectifPropre(presence: Seance['presence'], texte: string): string {
   if (presence === 'absent_eleve_coteach' && /^(co-intervention|intervention en co-intervention|co-enseignement|intervention en co-enseignement)/i.test(texte)) return '';
   return texte;
+}
+
+/**
+ * Motif écrit au Journalier : celui d'un cours suspendu (« conseil de classe », ou la précision de « Autre »).
+ * Le motif de l'absence de l'agent n'est volontairement jamais lu ici : il ne doit pas sortir de l'application.
+ */
+function motifPresence(s: Seance): string {
+  if (s.presence !== 'cours_suspendu' || !s.motifSuspension) return '';
+  if (s.motifSuspension === 'autre') return nettoyer(s.precisionSuspension ?? '');
+  return MOTIFS_SUSPENSION[s.motifSuspension].toLocaleLowerCase('fr');
 }
 
 /** Séance → faits : nettoie les textes, retire ce qui est vide. Aucune rédaction ici. */
@@ -22,6 +32,7 @@ export function versFaits(s: Seance, titulaire = ''): Faits {
     titulaire: nettoyer(titulaire),
     presence: s.presence,
     profAbsent: s.profAbsent === true,
+    motifPresence: motifPresence(s),
     interventions: sansVide(s.interventions),
     climat: s.climat ? (CLIMAT_LIBELLES[s.climat] ?? '') : '',
     precisionClimat: nettoyer(s.precisionClimat ?? ''),

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   PERIODES_AGENDA, ajouterJours, ajouterMois, annuler, avertissementsEcoles, avertissementsVacances, calendrierConnu, couleursEleves, deplacer, dupliquer, ecoleDeOccurrence,
   ecoleParDefaut, heuresDe, horairesReference, indexJour, jourMois, libelleHeures, lundiDe, marquerRealisee, nomJour,
-  notesDuJour, occurrencesAgenda as calculer, seancesAbsenceAgent, poserNoteJour, redimensionner, retirerNoteJour, seanceDuCreneau, seancesDuCours, semaine, semainesDuMois, supprimer, titreMois, titreSemaine, versISO
+  notesDuJour, occurrencesAgenda as calculer, seancesMarquees, poserNoteJour, redimensionner, retirerNoteJour, seanceDuCreneau, seancesDuCours, semaine, semainesDuMois, supprimer, titreMois, titreSemaine, versISO
 } from '../../domain/agenda/index.ts';
 import type { Changement, Occurrence, Portee } from '../../domain/agenda/index.ts';
 import { nomAffiche } from '../../domain/eleves/index.ts';
@@ -14,8 +14,8 @@ import { Button } from '../../ui/Button.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { Grille } from './Grille.tsx';
 import { HorairesDialog } from './HorairesDialog.tsx';
-import { AbsenceAgentDialog } from './AbsenceAgentDialog.tsx';
-import type { ChoixAbsenceAgent, DemandeAbsenceAgent } from './AbsenceAgentDialog.tsx';
+import { MarquerCreneauxDialog } from './MarquerCreneauxDialog.tsx';
+import type { ChoixMarquage, DemandeMarquage } from './MarquerCreneauxDialog.tsx';
 import { Mois } from './Mois.tsx';
 import { NoteJourDialog } from './NoteJourDialog.tsx';
 import type { DemandeNoteJour, SaisieNoteJour } from './NoteJourDialog.tsx';
@@ -69,7 +69,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   const [filtreEcole, setFiltreEcole] = useState('');
   const [aSupprimer, setASupprimer] = useState<{ occ: Occurrence; portee: Portee } | null>(null);
   const [noteOuverte, setNoteOuverte] = useState<DemandeNoteJour | null>(null);
-  const [absence, setAbsence] = useState<DemandeAbsenceAgent | null>(null);
+  const [marquage, setMarquage] = useState<DemandeMarquage | null>(null);
 
   // Sur téléphone, la semaine est trop large : on affiche le jour.
   const vueEffective = etroit && vue === 'semaine' ? 'jour' : vue;
@@ -156,14 +156,15 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   };
 
   /** « Je suis absent(e) » : une séance « Agent du pôle absent » par créneau d'élève, avec le motif choisi. */
-  const marquerAbsence = async (choix: ChoixAbsenceAgent) => {
-    setAbsence(null);
-    const nouvelles = seancesAbsenceAgent(choix.aMarquer, eleves, { ...(choix.motif ? { motif: choix.motif } : {}), ...(choix.precision ? { precision: choix.precision } : {}) }, seanceVide);
+  const marquerCreneaux = async (choix: ChoixMarquage) => {
+    setMarquage(null);
+    const nouvelles = seancesMarquees(choix.aMarquer, eleves, choix.marquage, seanceVide);
+    const quoi = choix.marquage.presence === 'absent_agent' ? '« Agent du pôle absent »' : '« Cours suspendu »';
     try {
       for (const s of nouvelles) await magasin.enregistrerSeance(s);
-      annoncer(nouvelles.length === 1 ? '1 créneau marqué « Agent du pôle absent »' : `${nouvelles.length} créneaux marqués « Agent du pôle absent »`);
+      annoncer(nouvelles.length === 1 ? `1 créneau marqué ${quoi}` : `${nouvelles.length} créneaux marqués ${quoi}`);
     } catch (e) {
-      annoncer(`L’absence n’a pas pu être enregistrée : ${e instanceof Error ? e.message : String(e)}`);
+      annoncer(`Les créneaux n’ont pas pu être marqués : ${e instanceof Error ? e.message : String(e)}`);
     }
   };
 
@@ -221,7 +222,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
         ) : null}
         <div className="agenda-outils">
           <Button variante="discret" onClick={() => setNoteOuverte({ date: jourCourant })}>Note du jour</Button>
-          <Button variante="discret" onClick={() => setAbsence({ du: jourCourant, au: jourCourant })}>Je suis absent(e)</Button>
+          <Button variante="discret" onClick={() => setMarquage({ genre: 'absent_agent', du: jourCourant, au: jourCourant })}>Je suis absent(e)</Button>
           <Button variante="discret" onClick={() => setHorairesOuverts(true)}>Horaires</Button>
           <Button variante="discret" onClick={() => setSemaineTypeOuverte(true)}>Semaine type</Button>
           <Button variante="discret" onClick={() => globalThis.print()}>Imprimer</Button>
@@ -318,10 +319,10 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
         onAppliquer={(c, n) => appliquer(c, `${n} activité${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''}`)} />
 
       <NoteJourDialog demande={noteOuverte} ecoles={ecoles} onEnregistrer={enregistrerNote} onSupprimer={(n) => supprimerNote(n.id)} onFermer={() => setNoteOuverte(null)}
-        onAbsence={(n) => { setNoteOuverte(null); setAbsence({ du: n.du, au: n.au, motif: 'greve' }); }} />
+        onMarquer={(d) => { setNoteOuverte(null); setMarquage(d); }} />
 
-      <AbsenceAgentDialog demande={absence} activites={activites} seances={seances} eleves={eleves}
-        onConfirmer={(c) => { void marquerAbsence(c); }} onFermer={() => setAbsence(null)} />
+      <MarquerCreneauxDialog demande={marquage} activites={activites} seances={seances} eleves={eleves} ecoles={ecoles}
+        onConfirmer={(c) => { void marquerCreneaux(c); }} onFermer={() => setMarquage(null)} />
 
       <SuppressionCoursDialog demande={aSupprimer} eleves={eleves} seances={seancesLiees} serieEntiere={serieEntiere}
         onConfirmer={() => { void confirmerSuppression(); }} onAnnuler={() => setASupprimer(null)} />

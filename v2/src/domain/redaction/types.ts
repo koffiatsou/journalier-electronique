@@ -11,6 +11,8 @@ export interface Faits {
   titulaire: string;
   presence: Presence;
   profAbsent: boolean;
+  /** Motif à écrire au Journalier pour cette présence (cours suspendu), en minuscules ; vide sinon. Jamais le motif de l'agent. */
+  motifPresence: string;
   interventions: string[];
   /** Libellé du climat de classe (vide si non renseigné) et sa précision. */
   climat: string;

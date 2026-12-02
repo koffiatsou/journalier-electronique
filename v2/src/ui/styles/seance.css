@@ -75,7 +75,11 @@
 .presence-choix:active { transform: scale(0.97); }
 .presence-choix:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 .presence-choix[data-actif="true"] { background: var(--peda-soft); border-color: var(--peda); color: var(--peda-ink); }
-.presence-choix[data-actif="true"][data-presence="absent_eleve"], .presence-choix[data-actif="true"][data-presence="absent_prof"], .presence-choix[data-actif="true"][data-presence="absent_agent"] { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+/* Première question : la situation ; deuxième : la présence enregistrée. Une absence se voit en rouge, un cours suspendu en orange. */
+.presence-choix[data-actif="true"]:is([data-presence="eleve"], [data-presence="prof"], [data-presence="agent"], [data-presence="absent_eleve"], [data-presence="absent_prof"], [data-presence="absent_agent"]) { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.presence-choix[data-actif="true"]:is([data-presence="suspendu"], [data-presence="cours_suspendu"]) { background: var(--attention-soft); border-color: var(--attention); color: var(--ink); }
+.presence-deux-temps { display: grid; gap: var(--sp-3); }
+.presence-question { font-size: 0.88rem; font-weight: 600; color: var(--ink-2); margin-bottom: var(--sp-2); flex-basis: 100%; }
 
 /* observations */
 .rubrique { display: grid; gap: var(--sp-2); }
