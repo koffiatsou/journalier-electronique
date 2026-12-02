@@ -31,6 +31,7 @@ LANG=C.UTF-8 node tools/navigateur/agenda-5.mjs     # idem pour l'agenda : mois,
 LANG=C.UTF-8 node tools/navigateur/agenda-6.mjs     # idem : glisser pour créer, semaine type, impression
 LANG=C.UTF-8 node tools/navigateur/suppression-cours-matieres.mjs # supprimer un cours de l'agenda (séance comprise), matière saisie gardée au dossier
 LANG=C.UTF-8 node tools/navigateur/cours-remplace.mjs # cours remplacé : agenda, séance, Journalier
+LANG=C.UTF-8 node tools/navigateur/notes-jour.mjs # note de journée : créer, plusieurs jours, une école, modifier, supprimer
 LANG=C.UTF-8 node tools/navigateur/theme.mjs     # bouton de thème Automatique / Clair / Sombre
 LANG=C.UTF-8 node tools/navigateur/accueil.mjs     # accueil : ma journée, séances à encoder, mémos (conservés après rechargement), état de la synchro, téléphone (lot A)
 LANG=C.UTF-8 node tools/navigateur/accueil-suite.mjs # de bout en bout : objectif, observation, aide et « Suite » saisis dans l'écran Séance sont repris sur l'accueil (lot A)
@@ -76,6 +77,7 @@ Un lot de travail par conversation : voir `docs/plan-de-travail.md` (liste des l
 | Agenda : les séances réalisées (même non planifiées) apparaissent dans l'agenda | disponible (lot 9c) |
 | Agenda : supprimer un cours, même avec sa séance encodée ; une matière saisie rejoint les matières de l'élève | disponible (30/11/2026) ; **à essayer par l'utilisateur** |
 | Agenda : noter un cours remplacé, repris dans la séance et le Journalier | disponible (30/11/2026) ; **à essayer par l'utilisateur** |
+| Agenda : note de journée (grève, journée pédagogique…) pour toutes les écoles ou une seule | disponible (02/12/2026, lot P1) ; **à essayer par l'utilisateur** |
 | Agenda : horaires par école (plusieurs écoles, heures réelles sur les cases, avertissement de chevauchement ou de trajet, heures réelles dans Outlook) | disponible (lot 10) ; **à essayer avec les vraies écoles par l'utilisateur** |
 | Finition visuelle (palette « Encre et papier », menu adapté à la tablette en portrait, logo, icônes) | **lot F terminé** (palette, cadre, logo, icônes ; tous les écrans relus) ; reste le retour de l'utilisateur sur sa tablette |
 | Finitions techniques : accessibilité (lien « Aller au contenu », titre et focus à chaque écran, cibles, mouvement réduit), vérification des données par schémas (zod), parcours navigateur dans la CI | **lot Q terminé** ; reste : première exécution du contrôle GitHub, essai au lecteur d'écran |

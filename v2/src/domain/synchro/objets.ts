@@ -49,9 +49,16 @@ export function etiquette(type: TypeObjet, donnees: unknown, eleves: readonly El
       return `Agenda : ${texte(o.titre) || TYPES_LIBELLES[t] || 'activité'} (${dateFR(texte(o.date))})`;
     }
     case 'pia': return `PIA de ${nomEleve(texte(o.eleveId), eleves)} (${texte(o.annee)})`;
-    case 'reglage': return texte(o.id) === 'agenda-semaine-type' ? 'Semaine type de l’agenda' : texte(o.id) === 'memos' ? 'Mes mémos' : 'Horaires de l’agenda';
+    case 'reglage': return LIBELLES_REGLAGES[texte(o.id)] ?? 'Horaires de l’agenda';
   }
 }
+
+/** Nom affiché d'un réglage synchronisé (les horaires et les écoles se disent « Horaires de l’agenda »). */
+const LIBELLES_REGLAGES: Readonly<Record<string, string>> = {
+  'agenda-semaine-type': 'Semaine type de l’agenda',
+  memos: 'Mes mémos',
+  'agenda-notes-jour': 'Notes de journée de l’agenda'
+};
 
 /** Moment de la dernière modification, si l'objet en porte un (aide à choisir entre deux versions). */
 export function modifieLeDe(donnees: unknown): string {

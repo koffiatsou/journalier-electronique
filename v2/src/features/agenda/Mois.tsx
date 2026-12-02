@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { heuresLibresDe, infosJour, jourComplet, jourMois, libelle, libelleCours, libelleHeures, memeMois, natureJour, semainesDuMois, teinteDe } from '../../domain/agenda/index.ts';
-import type { Occurrence, Periode } from '../../domain/agenda/index.ts';
+import type { NoteJour, Occurrence, Periode } from '../../domain/agenda/index.ts';
+import { NotesDuJour } from './Grille.tsx';
 import type { Eleve } from '../../domain/types.ts';
 
 interface Props {
@@ -22,6 +23,9 @@ interface Props {
   onCreer: (date: string) => void;
   /** Déplace (ou copie, touche Alt / Ctrl) une activité vers un autre jour, mêmes périodes. */
   onDeplacer: (o: Occurrence, date: string, copier: boolean) => void;
+  /** Notes de journée qui couvrent une date (déjà filtrées par l'école affichée). */
+  notesDe: (date: string) => NoteJour[];
+  onNote: (note: NoteJour) => void;
 }
 
 const ENTETES = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.'];
@@ -30,7 +34,7 @@ const MAX_LARGE = 3;
 const MAX_ETROIT = 4;
 
 /** Vue Mois : une case par jour de classe possible (lundi à vendredi), fériés et vacances signalés. */
-export function Mois({ jour, periodes, alertes, occurrences, eleves, couleurs, aujourdhui, selection, etroit, onSelection, onJour, onCreer, onDeplacer }: Props) {
+export function Mois({ jour, periodes, alertes, occurrences, eleves, couleurs, aujourdhui, selection, etroit, onSelection, onJour, onCreer, onDeplacer, notesDe, onNote }: Props) {
   const [survol, setSurvol] = useState<string | null>(null);
   const semaines = useMemo(() => semainesDuMois(jour), [jour]);
   const parJour = useMemo(() => {
@@ -75,6 +79,7 @@ export function Mois({ jour, periodes, alertes, occurrences, eleves, couleurs, a
                 </button>
                 {etroit ? null : <button type="button" className="mois-ajout" aria-label={`Nouvelle activité le ${jourComplet(j)}`} title="Nouvelle activité" onClick={() => onCreer(j)}>+</button>}
                 {infos.libelle ? <small className="marque-jour">{infos.libelle}</small> : null}
+                <NotesDuJour notes={notesDe(j)} onNote={onNote} />
                 <ul className="mois-evts">
                   {visibles.map((o) => {
                     const t = teinteDe(o.activite, couleurs);

@@ -7,6 +7,8 @@ import { REGLAGE_ECOLES, ecolesParDefaut, elevesApresChangement, normaliserEcole
 import type { Ecole, ErreurEcole } from '../domain/agenda/ecoles.ts';
 import { REGLAGE_SEMAINE_TYPE, normaliserSemaineType } from '../domain/agenda/semainetype.ts';
 import type { SemaineType } from '../domain/agenda/semainetype.ts';
+import { REGLAGE_NOTES_JOUR, normaliserNotesJour } from '../domain/agenda/notesJour.ts';
+import type { NoteJour } from '../domain/agenda/notesJour.ts';
 import type { ErreurHoraire } from '../domain/agenda/horaires.ts';
 import type { Periode } from '../domain/agenda/types.ts';
 import { avecMatiere, effetSuppression, normaliserEleve } from '../domain/eleves/index.ts';
@@ -54,6 +56,8 @@ export interface Etat {
   semaineType: SemaineType | null;
   /** Mémos de l'accueil. */
   memos: Memo[];
+  /** Notes de journée de l'agenda (« Grève », « Journée pédagogique »…). */
+  notesJour: NoteJour[];
   statutPia: StatutPia;
   /** Éléments enregistrés sur cet appareil mais illisibles (abîmés) : mis de côté, jamais supprimés tout seuls. */
   illisibles: number;
@@ -69,7 +73,7 @@ export interface Etat {
 }
 
 const initial: Etat = {
-  pret: false, erreur: null, eleves: [], seances: [], activites: [], pias: [], horaires: horairesParDefaut(), ecoles: ecolesParDefaut().ecoles, trajet: ecolesParDefaut().trajet, semaineType: null, memos: [], statutPia: { etat: 'repos', le: '', message: '' }, illisibles: 0, preparation: null, brouillonSeance: null, brouillonEleve: null, brouillonActivite: null, erreurBrouillon: null
+  pret: false, erreur: null, eleves: [], seances: [], activites: [], pias: [], horaires: horairesParDefaut(), ecoles: ecolesParDefaut().ecoles, trajet: ecolesParDefaut().trajet, semaineType: null, memos: [], notesJour: [], statutPia: { etat: 'repos', le: '', message: '' }, illisibles: 0, preparation: null, brouillonSeance: null, brouillonEleve: null, brouillonActivite: null, erreurBrouillon: null
 };
 
 /** Ancien nom du réglage « horaires des périodes » (une seule école) : encore relu tant que `agenda-ecoles` n'existe pas. */
@@ -175,6 +179,7 @@ export function creerMagasin(depot: Depot) {
           ...ecolesDepuis(reglages),
           semaineType: normaliserSemaineType(reglages.find((r) => r.id === REGLAGE_SEMAINE_TYPE)?.valeur),
           memos: normaliserMemos(reglages.find((r) => r.id === REGLAGE_MEMOS)?.valeur),
+          notesJour: normaliserNotesJour(reglages.find((r) => r.id === REGLAGE_NOTES_JOUR)?.valeur),
           brouillonSeance: normaliserBrouillonSeance(reglages.find((r) => r.id === REGLAGE_BROUILLON_SEANCE)?.valeur),
           brouillonEleve: normaliserBrouillonEleve(reglages.find((r) => r.id === REGLAGE_BROUILLON_ELEVE)?.valeur),
           brouillonActivite: normaliserBrouillonActivite(reglages.find((r) => r.id === REGLAGE_BROUILLON_ACTIVITE)?.valeur),
@@ -258,6 +263,7 @@ export function creerMagasin(depot: Depot) {
       let ecolesRecues = false;
       let semaineType = etat.semaineType;
       let memos = etat.memos;
+      let notesJour = etat.notesJour;
       for (const o of ecrire) {
         if (o.type === 'eleve') { const e = normaliserEleve(o.donnees as Eleve); await depot.enregistrerEleve(e); eleves.push(e); }
         else if (o.type === 'seance') { const x = o.donnees as Seance; await depot.enregistrerSeance(x); seances.push(x); }
@@ -269,6 +275,7 @@ export function creerMagasin(depot: Depot) {
           if (r.id === REGLAGE_HORAIRES || r.id === REGLAGE_ECOLES) ecolesRecues = true;
           else if (r.id === REGLAGE_SEMAINE_TYPE) semaineType = normaliserSemaineType(r.valeur);
           else if (r.id === REGLAGE_MEMOS) memos = normaliserMemos(r.valeur);
+          else if (r.id === REGLAGE_NOTES_JOUR) notesJour = normaliserNotesJour(r.valeur);
         }
       }
       const ids = (l: readonly { id: string }[]) => new Set(l.map((x) => x.id));
@@ -279,7 +286,7 @@ export function creerMagasin(depot: Depot) {
         seances: [...etat.seances.filter((x) => !is.has(x.id)), ...seances],
         activites: [...etat.activites.filter((x) => !ia.has(x.id)), ...activites],
         pias: [...etat.pias.filter((x) => !ip.has(x.id)), ...pias],
-        ...ecolesLues, semaineType, memos
+        ...ecolesLues, semaineType, memos, notesJour
       });
     },
 
@@ -422,6 +429,19 @@ export function creerMagasin(depot: Depot) {
         await depot.enregistrerReglage({ id: REGLAGE_MEMOS, valeur: liste });
       } catch (e) {
         maj({ memos: avant });
+        throw e;
+      }
+    },
+
+    /** Enregistre la liste des notes de journée de l'agenda (remplace la précédente ; même principe que les mémos). */
+    async enregistrerNotesJour(notes: readonly NoteJour[]) {
+      const avant = etat.notesJour;
+      const liste = normaliserNotesJour(notes);
+      maj({ notesJour: liste });
+      try {
+        await depot.enregistrerReglage({ id: REGLAGE_NOTES_JOUR, valeur: liste });
+      } catch (e) {
+        maj({ notesJour: avant });
         throw e;
       }
     },
