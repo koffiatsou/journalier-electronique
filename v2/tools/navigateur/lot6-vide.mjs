@@ -22,7 +22,7 @@ const remplir = async (date, absent) => {
   await page.getByLabel('Élève accompagné').selectOption({ label: 'Élève Bêta' });
   await page.getByLabel('Date', { exact: true }).fill(date);
   await page.getByLabel('Matière').fill('Sciences');
-  if (absent) await page.locator('input[name="presence"][value="absent_eleve"]').check({ force: true });
+  if (absent) await page.locator('input[name="situation"][value="eleve"]').check({ force: true });
   await page.getByRole('button', { name: 'Enregistrer la séance' }).click();
 };
 

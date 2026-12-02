@@ -32,7 +32,8 @@ export type Presence =
   | 'absent_eleve'
   | 'absent_eleve_coteach'
   | 'absent_prof'
-  | 'absent_agent';
+  | 'absent_agent'
+  | 'cours_suspendu';
 
 /** Choix de présence « Professeur absent, élève vu en individuel » : une séance tenue (présence normale) avec `profAbsent`. */
 export const PRESENCE_PROF_ABSENT_VU = {
@@ -60,6 +61,10 @@ export const PRESENCE_LIBELLES: Record<Presence, { titre: string; aide: string }
   absent_agent: {
     titre: 'Agent du pôle absent',
     aide: 'Votre absence est tracée sans impact sur le taux de présence de l’élève.'
+  },
+  cours_suspendu: {
+    titre: 'Cours suspendu',
+    aide: 'Le cours n’a pas lieu (journée pédagogique, sortie, conseil de classe…) : créneau tracé sans impact sur le taux de présence de l’élève.'
   }
 };
 
@@ -75,6 +80,20 @@ export const MOTIFS_ABSENCE_AGENT: Readonly<Record<MotifAbsenceAgent, string>> =
   sensibilisation: 'Sensibilisation / partage d’expertise',
   maladie: 'Maladie',
   greve: 'Grève',
+  autre: 'Autre'
+};
+
+/** Motif d'un cours suspendu ou annulé par l'école (présence `cours_suspendu`). */
+export type MotifSuspension = 'journee_pedagogique' | 'sortie_scolaire' | 'conseil_classe' | 'autre';
+
+/**
+ * Libellés des motifs de suspension, dans l'ordre affiché. Ce motif ne concerne la vie de personne : il est écrit dans le
+ * Journalier (« Cours suspendu (conseil de classe) »), mais jamais dans l'export dé-identifié (décision du 02/12/2026).
+ */
+export const MOTIFS_SUSPENSION: Readonly<Record<MotifSuspension, string>> = {
+  journee_pedagogique: 'Journée pédagogique',
+  sortie_scolaire: 'Sortie scolaire',
+  conseil_classe: 'Conseil de classe',
   autre: 'Autre'
 };
 
@@ -125,6 +144,10 @@ export interface Seance {
   motifAbsenceAgent?: MotifAbsenceAgent;
   /** Précision du motif, obligatoire pour « Autre » ; même règle : reste dans l'application. */
   precisionAbsenceAgent?: string;
+  /** Motif d'un cours suspendu (présence `cours_suspendu`) : écrit au Journalier, jamais dans l'export dé-identifié. */
+  motifSuspension?: MotifSuspension;
+  /** Précision du motif de suspension, obligatoire pour « Autre ». */
+  precisionSuspension?: string;
   interventions: string[];
   /** Facultatif : absent tant que l'agent ne l'a pas renseigné (les séances déjà enregistrées n'en ont pas). */
   climat?: ClimatClasse;

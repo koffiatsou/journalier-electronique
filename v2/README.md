@@ -33,6 +33,7 @@ LANG=C.UTF-8 node tools/navigateur/suppression-cours-matieres.mjs # supprimer un
 LANG=C.UTF-8 node tools/navigateur/cours-remplace.mjs # cours remplacé : agenda, séance, Journalier
 LANG=C.UTF-8 node tools/navigateur/notes-jour.mjs # note de journée : créer, plusieurs jours, une école, modifier, supprimer
 LANG=C.UTF-8 node tools/navigateur/absence-agent.mjs # absence de l'agent : motif, « Je suis absent(e) », note « Grève », motif jamais au Journalier
+LANG=C.UTF-8 node tools/navigateur/presence-deux-temps.mjs # présence en deux temps, cours suspendu depuis une note, motif au Journalier
 LANG=C.UTF-8 node tools/navigateur/contraste-ferie.mjs # vue mois : un jour férié hors du mois reste lisible (clair et sombre)
 LANG=C.UTF-8 node tools/navigateur/theme.mjs     # bouton de thème Automatique / Clair / Sombre
 LANG=C.UTF-8 node tools/navigateur/accueil.mjs     # accueil : ma journée, séances à encoder, mémos (conservés après rechargement), état de la synchro, téléphone (lot A)
@@ -81,6 +82,7 @@ Un lot de travail par conversation : voir `docs/plan-de-travail.md` (liste des l
 | Agenda : noter un cours remplacé, repris dans la séance et le Journalier | disponible (30/11/2026) ; **à essayer par l'utilisateur** |
 | Agenda : note de journée (grève, journée pédagogique…) pour toutes les écoles ou une seule | disponible (02/12/2026, lot P1) ; **à essayer par l'utilisateur** |
 | Absence de l'agent : motif (reste dans l'application) et « Je suis absent(e) » sur un ou plusieurs jours | disponible (02/12/2026, lot P2) ; **à essayer par l'utilisateur** |
+| Présence en deux temps ; cours suspendu avec motif (au Journalier, jamais dans l'export sans nom) | disponible (02/12/2026, lot P3a) ; **à essayer par l'utilisateur** |
 | Agenda : horaires par école (plusieurs écoles, heures réelles sur les cases, avertissement de chevauchement ou de trajet, heures réelles dans Outlook) | disponible (lot 10) ; **à essayer avec les vraies écoles par l'utilisateur** |
 | Finition visuelle (palette « Encre et papier », menu adapté à la tablette en portrait, logo, icônes) | **lot F terminé** (palette, cadre, logo, icônes ; tous les écrans relus) ; reste le retour de l'utilisateur sur sa tablette |
 | Finitions techniques : accessibilité (lien « Aller au contenu », titre et focus à chaque écran, cibles, mouvement réduit), vérification des données par schémas (zod), parcours navigateur dans la CI | **lot Q terminé** ; reste : première exécution du contrôle GitHub, essai au lecteur d'écran |

@@ -23,8 +23,18 @@ export const TEXTE_ABSENCE = {
   absent_eleve: 'Élève absent — séance non tenue.',
   absent_prof: 'Professeur absent — cours annulé.',
   absent_eleve_coteach: 'Élève absent — co-intervention.',
-  absent_agent: 'Agent du pôle absent — séance non assurée.'
+  absent_agent: 'Agent du pôle absent — séance non assurée.',
+  cours_suspendu: 'Cours suspendu — séance non tenue.'
 } as const;
+
+/**
+ * Ligne d'une séance non tenue. Le motif d'un cours suspendu s'écrit entre parenthèses (« Cours suspendu (conseil de classe) »),
+ * sauf `sansMotif` (export dé-identifié). Le motif de l'absence de l'agent n'est jamais dans les faits : il ne peut pas sortir.
+ */
+function texteAbsence(faits: Faits, sansMotif: boolean): string {
+  if (faits.presence === 'cours_suspendu' && faits.motifPresence && !sansMotif) return `Cours suspendu (${faits.motifPresence}) — séance non tenue.`;
+  return TEXTE_ABSENCE[faits.presence as Exclude<Faits['presence'], 'present'>];
+}
 
 type AvecNiveau = { texte: string; niveau: number | null };
 
@@ -169,6 +179,8 @@ export interface ContexteBloc {
   titulaire?: string;
   /** Séances antérieures du même élève, pour l'évolution. */
   precedentes?: readonly Seance[];
+  /** Export dé-identifié : les motifs de présence (cours suspendu…) ne sont pas écrits. */
+  sansMotif?: boolean;
 }
 
 /**
@@ -204,7 +216,7 @@ export function construireBloc(seance: Seance, contexte: ContexteBloc = {}): Blo
   };
 
   if (faits.presence !== 'present' && faits.presence !== 'absent_eleve_coteach') {
-    bloc.ortho.push({ label: null, texte: TEXTE_ABSENCE[faits.presence] });
+    bloc.ortho.push({ label: null, texte: texteAbsence(faits, contexte.sansMotif === true) });
     return bloc;
   }
 

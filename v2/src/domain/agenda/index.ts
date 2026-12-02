@@ -10,4 +10,4 @@ export * from './horaireLibre.ts';
 export * from './remplacement.ts';
 export * from './vacances.ts';
 export * from './notesJour.ts';
-export * from './absenceAgent.ts';
+export * from './marquerCreneaux.ts';

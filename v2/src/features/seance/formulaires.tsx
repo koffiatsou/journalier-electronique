@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
   ACTIONS_SUITE_SUGGEREES, AIDES_SUGGEREES, COLLABORATIONS_SUGGEREES, EFFETS_LIBELLES,
-  FILIERES_LIBELLES, interventionsAffichees, modalitesAffichees, NIVEAUX_LIBELLES, NIVEAUX_VIGILANCE, NIVEAU_MIN, OBSERVATIONS_SUGGEREES, PERIODES_DEFAUT, MOTIFS_ABSENCE_AGENT, PRESENCE_LIBELLES, PRESENCE_PROF_ABSENT_VU, SITUATION_AIDE_LIBELLES, VIGILANCES_SUGGEREES, estVigilance
+  FILIERES_LIBELLES, interventionsAffichees, modalitesAffichees, NIVEAUX_LIBELLES, NIVEAUX_VIGILANCE, NIVEAU_MIN, OBSERVATIONS_SUGGEREES, PERIODES_DEFAUT, MOTIFS_ABSENCE_AGENT, MOTIFS_SUSPENSION, PRESENCE_LIBELLES, PRESENCE_PROF_ABSENT_VU, SITUATION_AIDE_LIBELLES, VIGILANCES_SUGGEREES, estVigilance
 } from '../../domain/types.ts';
 import { CLIMAT_LIBELLES } from '../../domain/types.ts';
-import type { Aide, ClimatClasse, Eleve, Effet, MotifAbsenceAgent, Niveau, Observation, Presence, Seance, SituationAide } from '../../domain/types.ts';
+import type { Aide, ClimatClasse, Eleve, Effet, MotifAbsenceAgent, MotifSuspension, Niveau, Observation, Presence, Seance, SituationAide } from '../../domain/types.ts';
 import { LEXIQUE_ACCOMPAGNEMENTS, LEXIQUE_AIDES, LEXIQUE_NIVEAUX } from '../../domain/lexique.ts';
 import { Button } from '../../ui/Button.tsx';
 import { BoutonLexique } from '../../ui/Lexique.tsx';
@@ -34,16 +34,102 @@ const niveau = (n: number): Niveau => n as Niveau;
 const effet = (n: number): Effet => n as Effet;
 
 /* ───────── 1. Créneau et partie pédagogique ───────── */
-/** Les choix de présence, dans l'ordre affiché : « professeur absent, élève vu » est une séance tenue, juste après la présence normale. */
-const CHOIX_PRESENCE: { cle: string; presence: Presence; profAbsent: boolean; titre: string; aide: string }[] = [
-  ...(Object.keys(PRESENCE_LIBELLES) as Presence[]).flatMap((p) => {
-    const normal = { cle: p, presence: p, profAbsent: false, ...PRESENCE_LIBELLES[p] };
-    return p === 'present' ? [normal, { cle: 'present-prof-absent', presence: p, profAbsent: true, ...PRESENCE_PROF_ABSENT_VU }] : [normal];
-  })
+/*
+ * Présence en deux temps (lot P3a) : « Que s'est-il passé ? », puis une précision seulement si besoin.
+ * Les valeurs enregistrées ne changent pas : « Professeur absent, élève vu en individuel » reste une séance tenue
+ * (`present` + `profAbsent`), jamais une nouvelle valeur de présence.
+ */
+type Situation = 'normale' | 'eleve' | 'prof' | 'suspendu' | 'agent';
+
+const SITUATIONS: readonly { cle: Situation; titre: string }[] = [
+  { cle: 'normale', titre: 'Séance normale' },
+  { cle: 'eleve', titre: 'Élève absent' },
+  { cle: 'prof', titre: 'Professeur absent' },
+  { cle: 'suspendu', titre: 'Cours suspendu / annulé' },
+  { cle: 'agent', titre: 'Je suis absent(e)' }
 ];
+
+/** Une précision de la deuxième question : la présence enregistrée et son libellé court. */
+interface Precision { cle: string; presence: Presence; profAbsent: boolean; titre: string; aide: string }
+
+/** Les précisions proposées pour chaque situation ; la première est choisie d'office. */
+const PRECISIONS: Readonly<Record<Situation, readonly Precision[]>> = {
+  normale: [{ cle: 'present', presence: 'present', profAbsent: false, titre: 'Séance normale', aide: PRESENCE_LIBELLES.present.aide }],
+  eleve: [
+    { cle: 'absent_eleve', presence: 'absent_eleve', profAbsent: false, titre: 'Séance non tenue', aide: PRESENCE_LIBELLES.absent_eleve.aide },
+    { cle: 'absent_eleve_coteach', presence: 'absent_eleve_coteach', profAbsent: false, titre: 'Co-intervention (je reste en classe)', aide: PRESENCE_LIBELLES.absent_eleve_coteach.aide }
+  ],
+  prof: [
+    { cle: 'absent_prof', presence: 'absent_prof', profAbsent: false, titre: 'Cours annulé', aide: PRESENCE_LIBELLES.absent_prof.aide },
+    { cle: 'present-prof-absent', presence: 'present', profAbsent: true, titre: 'Élève vu en individuel', aide: PRESENCE_PROF_ABSENT_VU.aide }
+  ],
+  suspendu: [{ cle: 'cours_suspendu', presence: 'cours_suspendu', profAbsent: false, titre: 'Cours suspendu', aide: PRESENCE_LIBELLES.cours_suspendu.aide }],
+  agent: [{ cle: 'absent_agent', presence: 'absent_agent', profAbsent: false, titre: 'Agent du pôle absent', aide: PRESENCE_LIBELLES.absent_agent.aide }]
+};
+
+/** La situation d'une séance, d'après sa présence enregistrée. */
+function situationDe(s: Pick<Seance, 'presence' | 'profAbsent'>): Situation {
+  if (s.presence === 'present') return s.profAbsent ? 'prof' : 'normale';
+  if (s.presence === 'absent_eleve' || s.presence === 'absent_eleve_coteach') return 'eleve';
+  if (s.presence === 'absent_prof') return 'prof';
+  if (s.presence === 'cours_suspendu') return 'suspendu';
+  return 'agent';
+}
+
+/** Changer de présence efface les motifs qui ne la concernent plus : ils ne doivent jamais rester cachés dans la séance. */
+function changementDePresence(p: Precision): Partial<Seance> {
+  return {
+    presence: p.presence,
+    profAbsent: p.profAbsent,
+    ...(p.presence === 'absent_agent' ? {} : SANS_MOTIF_AGENT),
+    ...(p.presence === 'cours_suspendu' ? {} : SANS_MOTIF_SUSPENSION)
+  };
+}
+
+/** Pastilles d'un choix unique (radio) : la présence d'une séance, en deux questions. */
+function ChoixRadio<T extends { cle: string; titre: string }>({ nom, legende, choix, actif, teinte, onChoisir }: {
+  nom: string; legende: string; choix: readonly T[]; actif: string; teinte: (c: T) => string; onChoisir: (c: T) => void;
+}) {
+  return (
+    <fieldset className="presence">
+      <legend className="presence-question">{legende}</legend>
+      {choix.map((c) => (
+        <label key={c.cle} className="presence-choix" data-actif={actif === c.cle} data-presence={teinte(c)}>
+          <input type="radio" name={nom} value={c.cle} checked={actif === c.cle} onChange={() => onChoisir(c)} />
+          <span>{c.titre}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
 
 /** Quitter « Agent du pôle absent » efface le motif : il ne doit jamais rester caché dans une séance tenue. */
 const SANS_MOTIF_AGENT: Partial<Seance> = { motifAbsenceAgent: undefined, precisionAbsenceAgent: undefined };
+/** Même règle pour le motif d'un cours suspendu. */
+const SANS_MOTIF_SUSPENSION: Partial<Seance> = { motifSuspension: undefined, precisionSuspension: undefined };
+
+/** Motif d'un cours suspendu : pastilles, précision obligatoire pour « Autre ». Écrit au Journalier, jamais dans l'export sans nom. */
+function MotifSuspensionChamp({ s, maj, erreur }: PropsFormulaire & { erreur?: string | undefined }) {
+  const cles = Object.keys(MOTIFS_SUSPENSION) as MotifSuspension[];
+  const choisi = s.motifSuspension ? MOTIFS_SUSPENSION[s.motifSuspension] : undefined;
+  const choisir = (libelle: string | undefined) => {
+    const cle = cles.find((k) => MOTIFS_SUSPENSION[k] === libelle);
+    maj(cle ? { motifSuspension: cle, ...(cle === 'autre' ? {} : { precisionSuspension: undefined }) } : SANS_MOTIF_SUSPENSION);
+  };
+  return (
+    <div className="motif-absence">
+      <Groupe titre="Pourquoi le cours n’a pas lieu" mention="facultatif">
+        <p className="field-hint">Le Journalier l’écrit : « Cours suspendu (conseil de classe) ». L’export sans nom ne l’écrit pas.</p>
+        <Chips options={cles.map((k) => MOTIFS_SUSPENSION[k])} valeurs={choisi ? [choisi] : []} unique onChange={(v) => choisir(v[0])} />
+      </Groupe>
+      {s.motifSuspension === 'autre' ? (
+        <Field label="Précisez le motif" obligatoire {...(erreur ? { erreur } : {})}>
+          {(id, champ) => <Input id={id} {...champ} value={s.precisionSuspension ?? ''} onChange={(e) => maj({ precisionSuspension: e.target.value })} />}
+        </Field>
+      ) : null}
+    </div>
+  );
+}
 
 /** Motif de l'absence de l'agent : pastilles (un toucher), précision obligatoire pour « Autre ». Reste dans l'application. */
 function MotifAbsenceAgentChamp({ s, maj, erreur }: PropsFormulaire & { erreur?: string | undefined }) {
@@ -88,20 +174,23 @@ export function FormulaireCreneau({ s, maj, eleves, ecoles = [], erreurs = {} }:
     const cle = (Object.keys(CLIMAT_LIBELLES) as ClimatClasse[]).find((k) => CLIMAT_LIBELLES[k] === libelle);
     maj(cle ? { climat: cle } : { climat: undefined, precisionClimat: '' });
   };
-  const choisi = CHOIX_PRESENCE.find((c) => c.presence === s.presence && c.profAbsent === (s.profAbsent === true)) ?? CHOIX_PRESENCE[0]!;
+  const situation = situationDe(s);
+  const precisions = PRECISIONS[situation];
+  const precision = precisions.find((p) => p.presence === s.presence && p.profAbsent === (s.profAbsent === true)) ?? precisions[0]!;
 
   return (
     <>
-      <fieldset className="presence" aria-label="Statut de présence">
-        {CHOIX_PRESENCE.map((c) => (
-          <label key={c.cle} className="presence-choix" data-actif={choisi.cle === c.cle} data-presence={c.presence}>
-            <input type="radio" name="presence" value={c.cle} checked={choisi.cle === c.cle} onChange={() => maj({ presence: c.presence, profAbsent: c.profAbsent, ...(c.presence === 'absent_agent' ? {} : SANS_MOTIF_AGENT) })} />
-            <span>{c.titre}</span>
-          </label>
-        ))}
-        <p className="field-hint presence-aide">{choisi.aide}</p>
-      </fieldset>
+      <div className="presence-deux-temps">
+        <ChoixRadio nom="situation" legende="Que s’est-il passé ?" choix={SITUATIONS} actif={situation}
+          teinte={(c) => c.cle} onChoisir={(c) => { if (c.cle !== situation) maj(changementDePresence(PRECISIONS[c.cle][0]!)); }} />
+        {precisions.length > 1 ? (
+          <ChoixRadio nom="presence" legende="Précisez" choix={precisions} actif={precision.cle}
+            teinte={(p) => p.presence} onChoisir={(p) => maj(changementDePresence(p))} />
+        ) : null}
+        <p className="field-hint presence-aide">{precision.aide}</p>
+      </div>
       {s.presence === 'absent_agent' ? <MotifAbsenceAgentChamp s={s} maj={maj} erreur={erreurs.motifAgent} /> : null}
+      {s.presence === 'cours_suspendu' ? <MotifSuspensionChamp s={s} maj={maj} erreur={erreurs.motifSuspension} /> : null}
 
       <hr className="separateur" />
       <div className="champs champs-3">
