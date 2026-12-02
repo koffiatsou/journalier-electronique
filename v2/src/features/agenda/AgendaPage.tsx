@@ -2,17 +2,20 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   PERIODES_AGENDA, ajouterJours, ajouterMois, annuler, avertissementsEcoles, avertissementsVacances, calendrierConnu, couleursEleves, deplacer, dupliquer, ecoleDeOccurrence,
   ecoleParDefaut, heuresDe, horairesReference, indexJour, jourMois, libelleHeures, lundiDe, marquerRealisee, nomJour,
-  notesDuJour, occurrencesAgenda as calculer, poserNoteJour, redimensionner, retirerNoteJour, seanceDuCreneau, seancesDuCours, semaine, semainesDuMois, supprimer, titreMois, titreSemaine, versISO
+  notesDuJour, occurrencesAgenda as calculer, seancesAbsenceAgent, poserNoteJour, redimensionner, retirerNoteJour, seanceDuCreneau, seancesDuCours, semaine, semainesDuMois, supprimer, titreMois, titreSemaine, versISO
 } from '../../domain/agenda/index.ts';
 import type { Changement, Occurrence, Portee } from '../../domain/agenda/index.ts';
 import { nomAffiche } from '../../domain/eleves/index.ts';
 import { defautsSeance } from '../../domain/referentiel/index.ts';
+import { seanceVide } from '../seance/brouillon.ts';
 import type { Magasin } from '../../state/store.ts';
 import { useMagasin } from '../../state/store.ts';
 import { Button } from '../../ui/Button.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { Grille } from './Grille.tsx';
 import { HorairesDialog } from './HorairesDialog.tsx';
+import { AbsenceAgentDialog } from './AbsenceAgentDialog.tsx';
+import type { ChoixAbsenceAgent, DemandeAbsenceAgent } from './AbsenceAgentDialog.tsx';
 import { Mois } from './Mois.tsx';
 import { NoteJourDialog } from './NoteJourDialog.tsx';
 import type { DemandeNoteJour, SaisieNoteJour } from './NoteJourDialog.tsx';
@@ -66,6 +69,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   const [filtreEcole, setFiltreEcole] = useState('');
   const [aSupprimer, setASupprimer] = useState<{ occ: Occurrence; portee: Portee } | null>(null);
   const [noteOuverte, setNoteOuverte] = useState<DemandeNoteJour | null>(null);
+  const [absence, setAbsence] = useState<DemandeAbsenceAgent | null>(null);
 
   // Sur téléphone, la semaine est trop large : on affiche le jour.
   const vueEffective = etroit && vue === 'semaine' ? 'jour' : vue;
@@ -151,6 +155,18 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
       .catch((e: unknown) => annoncer(`La note n’a pas pu être supprimée : ${e instanceof Error ? e.message : String(e)}`));
   };
 
+  /** « Je suis absent(e) » : une séance « Agent du pôle absent » par créneau d'élève, avec le motif choisi. */
+  const marquerAbsence = async (choix: ChoixAbsenceAgent) => {
+    setAbsence(null);
+    const nouvelles = seancesAbsenceAgent(choix.aMarquer, eleves, { ...(choix.motif ? { motif: choix.motif } : {}), ...(choix.precision ? { precision: choix.precision } : {}) }, seanceVide);
+    try {
+      for (const s of nouvelles) await magasin.enregistrerSeance(s);
+      annoncer(nouvelles.length === 1 ? '1 créneau marqué « Agent du pôle absent »' : `${nouvelles.length} créneaux marqués « Agent du pôle absent »`);
+    } catch (e) {
+      annoncer(`L’absence n’a pas pu être enregistrée : ${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+
   /** Suppression en deux temps : le bouton ouvre une confirmation (même geste que dans le Journalier), jamais de suppression d'un seul toucher. */
   const demanderSuppression = (o: Occurrence, portee: Portee) => setASupprimer({ occ: o, portee });
   /** Série entière : les séances encodées restent au Journalier ; un seul geste n'efface jamais des semaines de travail. */
@@ -205,6 +221,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
         ) : null}
         <div className="agenda-outils">
           <Button variante="discret" onClick={() => setNoteOuverte({ date: jourCourant })}>Note du jour</Button>
+          <Button variante="discret" onClick={() => setAbsence({ du: jourCourant, au: jourCourant })}>Je suis absent(e)</Button>
           <Button variante="discret" onClick={() => setHorairesOuverts(true)}>Horaires</Button>
           <Button variante="discret" onClick={() => setSemaineTypeOuverte(true)}>Semaine type</Button>
           <Button variante="discret" onClick={() => globalThis.print()}>Imprimer</Button>
@@ -300,7 +317,11 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
         onEnregistrer={(m) => { void magasin.enregistrerSemaineType(m).then(() => annoncer(m ? 'Semaine type enregistrée' : 'Semaine type supprimée')); }}
         onAppliquer={(c, n) => appliquer(c, `${n} activité${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''}`)} />
 
-      <NoteJourDialog demande={noteOuverte} ecoles={ecoles} onEnregistrer={enregistrerNote} onSupprimer={(n) => supprimerNote(n.id)} onFermer={() => setNoteOuverte(null)} />
+      <NoteJourDialog demande={noteOuverte} ecoles={ecoles} onEnregistrer={enregistrerNote} onSupprimer={(n) => supprimerNote(n.id)} onFermer={() => setNoteOuverte(null)}
+        onAbsence={(n) => { setNoteOuverte(null); setAbsence({ du: n.du, au: n.au, motif: 'greve' }); }} />
+
+      <AbsenceAgentDialog demande={absence} activites={activites} seances={seances} eleves={eleves}
+        onConfirmer={(c) => { void marquerAbsence(c); }} onFermer={() => setAbsence(null)} />
 
       <SuppressionCoursDialog demande={aSupprimer} eleves={eleves} seances={seancesLiees} serieEntiere={serieEntiere}
         onConfirmer={() => { void confirmerSuppression(); }} onAnnuler={() => setASupprimer(null)} />

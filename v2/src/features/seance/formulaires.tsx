@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
   ACTIONS_SUITE_SUGGEREES, AIDES_SUGGEREES, COLLABORATIONS_SUGGEREES, EFFETS_LIBELLES,
-  FILIERES_LIBELLES, interventionsAffichees, modalitesAffichees, NIVEAUX_LIBELLES, NIVEAUX_VIGILANCE, NIVEAU_MIN, OBSERVATIONS_SUGGEREES, PERIODES_DEFAUT, PRESENCE_LIBELLES, PRESENCE_PROF_ABSENT_VU, SITUATION_AIDE_LIBELLES, VIGILANCES_SUGGEREES, estVigilance
+  FILIERES_LIBELLES, interventionsAffichees, modalitesAffichees, NIVEAUX_LIBELLES, NIVEAUX_VIGILANCE, NIVEAU_MIN, OBSERVATIONS_SUGGEREES, PERIODES_DEFAUT, MOTIFS_ABSENCE_AGENT, PRESENCE_LIBELLES, PRESENCE_PROF_ABSENT_VU, SITUATION_AIDE_LIBELLES, VIGILANCES_SUGGEREES, estVigilance
 } from '../../domain/types.ts';
 import { CLIMAT_LIBELLES } from '../../domain/types.ts';
-import type { Aide, ClimatClasse, Eleve, Effet, Niveau, Observation, Presence, Seance, SituationAide } from '../../domain/types.ts';
+import type { Aide, ClimatClasse, Eleve, Effet, MotifAbsenceAgent, Niveau, Observation, Presence, Seance, SituationAide } from '../../domain/types.ts';
 import { LEXIQUE_ACCOMPAGNEMENTS, LEXIQUE_AIDES, LEXIQUE_NIVEAUX } from '../../domain/lexique.ts';
 import { Button } from '../../ui/Button.tsx';
 import { BoutonLexique } from '../../ui/Lexique.tsx';
@@ -42,6 +42,32 @@ const CHOIX_PRESENCE: { cle: string; presence: Presence; profAbsent: boolean; ti
   })
 ];
 
+/** Quitter « Agent du pôle absent » efface le motif : il ne doit jamais rester caché dans une séance tenue. */
+const SANS_MOTIF_AGENT: Partial<Seance> = { motifAbsenceAgent: undefined, precisionAbsenceAgent: undefined };
+
+/** Motif de l'absence de l'agent : pastilles (un toucher), précision obligatoire pour « Autre ». Reste dans l'application. */
+function MotifAbsenceAgentChamp({ s, maj, erreur }: PropsFormulaire & { erreur?: string | undefined }) {
+  const cles = Object.keys(MOTIFS_ABSENCE_AGENT) as MotifAbsenceAgent[];
+  const choisi = s.motifAbsenceAgent ? MOTIFS_ABSENCE_AGENT[s.motifAbsenceAgent] : undefined;
+  const choisir = (libelle: string | undefined) => {
+    const cle = cles.find((k) => MOTIFS_ABSENCE_AGENT[k] === libelle);
+    maj(cle ? { motifAbsenceAgent: cle, ...(cle === 'autre' ? {} : { precisionAbsenceAgent: undefined }) } : SANS_MOTIF_AGENT);
+  };
+  return (
+    <div className="motif-absence">
+      <Groupe titre="Motif de votre absence" mention="facultatif">
+        <p className="field-hint">Il reste dans l’application : il n’apparaît ni dans le Journalier, ni dans le Word, ni dans le PIA.</p>
+        <Chips options={cles.map((k) => MOTIFS_ABSENCE_AGENT[k])} valeurs={choisi ? [choisi] : []} unique onChange={(v) => choisir(v[0])} />
+      </Groupe>
+      {s.motifAbsenceAgent === 'autre' ? (
+        <Field label="Précisez le motif" obligatoire {...(erreur ? { erreur } : {})}>
+          {(id, champ) => <Input id={id} {...champ} value={s.precisionAbsenceAgent ?? ''} onChange={(e) => maj({ precisionAbsenceAgent: e.target.value })} />}
+        </Field>
+      ) : null}
+    </div>
+  );
+}
+
 /** Choix du climat de classe, dans l'ordre d'affichage. */
 const CLIMATS: readonly string[] = Object.values(CLIMAT_LIBELLES);
 
@@ -69,12 +95,13 @@ export function FormulaireCreneau({ s, maj, eleves, ecoles = [], erreurs = {} }:
       <fieldset className="presence" aria-label="Statut de présence">
         {CHOIX_PRESENCE.map((c) => (
           <label key={c.cle} className="presence-choix" data-actif={choisi.cle === c.cle} data-presence={c.presence}>
-            <input type="radio" name="presence" value={c.cle} checked={choisi.cle === c.cle} onChange={() => maj({ presence: c.presence, profAbsent: c.profAbsent })} />
+            <input type="radio" name="presence" value={c.cle} checked={choisi.cle === c.cle} onChange={() => maj({ presence: c.presence, profAbsent: c.profAbsent, ...(c.presence === 'absent_agent' ? {} : SANS_MOTIF_AGENT) })} />
             <span>{c.titre}</span>
           </label>
         ))}
         <p className="field-hint presence-aide">{choisi.aide}</p>
       </fieldset>
+      {s.presence === 'absent_agent' ? <MotifAbsenceAgentChamp s={s} maj={maj} erreur={erreurs.motifAgent} /> : null}
 
       <hr className="separateur" />
       <div className="champs champs-3">

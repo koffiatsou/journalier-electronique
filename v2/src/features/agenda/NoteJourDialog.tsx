@@ -25,8 +25,13 @@ interface Props {
   ecoles: readonly Ecole[];
   onEnregistrer: (saisie: SaisieNoteJour) => void;
   onSupprimer: (note: NoteJour) => void;
+  /** Depuis une note « Grève » déjà enregistrée : marquer ses propres créneaux de ces jours-là (agent en grève). */
+  onAbsence: (note: NoteJour) => void;
   onFermer: () => void;
 }
+
+/** Une note qui parle de grève : on propose alors à l'agent de marquer ses créneaux. */
+const parleDeGreve = (texte: string): boolean => /gr[eè]ve/i.test(texte);
 
 /** Saisie de départ : la note ouverte, sinon une note vide sur le jour choisi. */
 function saisieDe(d: DemandeNoteJour): SaisieNoteJour {
@@ -35,7 +40,7 @@ function saisieDe(d: DemandeNoteJour): SaisieNoteJour {
 }
 
 /** Fenêtre « Note de journée » : un texte (ou un raccourci), un ou plusieurs jours, toutes les écoles ou une seule. */
-export function NoteJourDialog({ demande, ecoles, onEnregistrer, onSupprimer, onFermer }: Props) {
+export function NoteJourDialog({ demande, ecoles, onEnregistrer, onSupprimer, onAbsence, onFermer }: Props) {
   const [saisie, setSaisie] = useState<SaisieNoteJour>({ texte: '', du: '', au: '' });
   const [essai, setEssai] = useState(false);
   useEffect(() => {
@@ -78,6 +83,11 @@ export function NoteJourDialog({ demande, ecoles, onEnregistrer, onSupprimer, on
                 </Select>
               )}
             </Field>
+          ) : null}
+          {demande.note && parleDeGreve(demande.note.texte) ? (
+            <p className="note-jour-greve">
+              <Button onClick={() => onAbsence(demande.note!)}>Je suis en grève : marquer mes créneaux</Button>
+            </p>
           ) : null}
           <div className="fiche-actions">
             <Button type="submit" variante="primaire">Enregistrer</Button>

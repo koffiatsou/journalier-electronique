@@ -1,3 +1,4 @@
+import { erreurMotifAgent } from '../../domain/agenda/absenceAgent.ts';
 import type { Presence, Seance } from '../../domain/types.ts';
 import { SITUATION_AIDE_LIBELLES } from '../../domain/types.ts';
 
@@ -65,13 +66,15 @@ export function niveauxManquants(s: Seance): string[] {
 export interface Verification { ok: boolean; raisons: string[] }
 
 /** Champs de l'étape 1 qui empêchent d'enregistrer, avec le message à écrire sous chacun. */
-export type ErreursChamps = Partial<Record<'eleve' | 'date' | 'matiere', string>>;
+export type ErreursChamps = Partial<Record<'eleve' | 'date' | 'matiere' | 'motifAgent', string>>;
 
 export function champsEnErreur(s: Seance): ErreursChamps {
   const erreurs: ErreursChamps = {};
   if (!s.eleveId) erreurs.eleve = 'Choisissez l’élève accompagné.';
   if (!s.date) erreurs.date = 'Indiquez la date.';
   if (s.presence !== 'absent_agent' && !s.matiere.trim()) erreurs.matiere = 'Indiquez la matière.';
+  const motif = s.presence === 'absent_agent' ? erreurMotifAgent(s.motifAbsenceAgent, s.precisionAbsenceAgent) : undefined;
+  if (motif) erreurs.motifAgent = motif;
   return erreurs;
 }
 
