@@ -32,6 +32,7 @@ LANG=C.UTF-8 node tools/navigateur/agenda-6.mjs     # idem : glisser pour créer
 LANG=C.UTF-8 node tools/navigateur/suppression-cours-matieres.mjs # supprimer un cours de l'agenda (séance comprise), matière saisie gardée au dossier
 LANG=C.UTF-8 node tools/navigateur/cours-remplace.mjs # cours remplacé : agenda, séance, Journalier
 LANG=C.UTF-8 node tools/navigateur/notes-jour.mjs # note de journée : créer, plusieurs jours, une école, modifier, supprimer
+LANG=C.UTF-8 node tools/navigateur/contraste-ferie.mjs # vue mois : un jour férié hors du mois reste lisible (clair et sombre)
 LANG=C.UTF-8 node tools/navigateur/theme.mjs     # bouton de thème Automatique / Clair / Sombre
 LANG=C.UTF-8 node tools/navigateur/accueil.mjs     # accueil : ma journée, séances à encoder, mémos (conservés après rechargement), état de la synchro, téléphone (lot A)
 LANG=C.UTF-8 node tools/navigateur/accueil-suite.mjs # de bout en bout : objectif, observation, aide et « Suite » saisis dans l'écran Séance sont repris sur l'accueil (lot A)
