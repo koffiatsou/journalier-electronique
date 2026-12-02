@@ -3,13 +3,14 @@ import { NB_COULEURS, NOMS_COULEURS, ecoleParDefaut, rattachement } from '../../
 import type { Ecole } from '../../domain/agenda/index.ts';
 import { eleveSaisi } from '../../domain/brouillons/index.ts';
 import type { BrouillonFormulaire } from '../../domain/brouillons/index.ts';
-import { LANGUES_MODERNES, MATIERES_COURANTES, languesDe } from '../../domain/eleves/index.ts';
+import { LANGUES_MODERNES, MATIERES_COURANTES, elevesAvecManuelsDeLaClasse, languesDe, manuelsProposes, nomAffiche, reprendreManuels } from '../../domain/eleves/index.ts';
 import { analyserClasse } from '../../domain/referentiel/index.ts';
 import { sansAccents } from '../../domain/referentiel/texte.ts';
 import { FILIERES_LIBELLES } from '../../domain/types.ts';
 import type { EnseignantCours, Eleve, Filiere } from '../../domain/types.ts';
 import { Button } from '../../ui/Button.tsx';
 import { BrouillonRetrouve } from '../../ui/BrouillonRetrouve.tsx';
+import { ChampSuggestions } from '../../ui/ChampSuggestions.tsx';
 import { Chips } from '../../ui/Chip.tsx';
 import { Field, Input, Select } from '../../ui/Field.tsx';
 import { ChoixAvatar } from './ChoixAvatar.tsx';
@@ -25,6 +26,8 @@ const memeMatiere = (a: string, b: string): boolean => sansAccents(a).trim() ===
 
 interface Props {
   eleve: Eleve;
+  /** Les autres dossiers : ceux de la même classe proposent leurs manuels (« Reprendre les manuels de … »). */
+  eleves?: readonly Eleve[];
   /** Couleur de l'élève dans l'agenda quand elle n'est pas encore choisie (déduite de son identifiant). */
   couleurParDefaut: number;
   /** Écoles de l'agenda : s'il y en a plusieurs, l'école de l'élève se choisit dans la liste. */
@@ -37,7 +40,7 @@ interface Props {
   onEffacerBrouillon?: () => void;
 }
 
-export function FicheEleve({ eleve, couleurParDefaut, ecoles, onEnregistrer, onAnnuler, brouillon = null, onSaisie, onEffacerBrouillon }: Props) {
+export function FicheEleve({ eleve, eleves = [], couleurParDefaut, ecoles, onEnregistrer, onAnnuler, brouillon = null, onSaisie, onEffacerBrouillon }: Props) {
   const [e, setE] = useState(eleve);
   const [proposition, setProposition] = useState(brouillon);
   const ouverture = useRef(true);
@@ -152,11 +155,18 @@ export function FicheEleve({ eleve, couleurParDefaut, ecoles, onEnregistrer, onA
               <Input value={x.nom} placeholder="Nom de l’enseignant" aria-label={`Enseignant de la matière ${i + 1}`}
                 onChange={(ev) => majEnseignant(i, { nom: ev.target.value })} />
               <Button type="button" aria-label={`Retirer la ligne ${i + 1}`} onClick={() => maj({ enseignants: enseignants.filter((_, k) => k !== i) })}>Retirer</Button>
+              <div className="enseignant-manuel">
+                <ChampSuggestions value={x.manuel ?? ''} placeholder="Manuel du cours (facultatif)" aria-label={`Manuel de la matière ${i + 1}`}
+                  suggestions={[...manuelsProposes(x.matiere)]} onChange={(manuel) => majEnseignant(i, { manuel })} />
+              </div>
             </div>
           ))}
           <Button type="button" onClick={() => maj({ enseignants: [...enseignants, { matiere: '', nom: '' }] })}>Ajouter un cours</Button>
+          {elevesAvecManuelsDeLaClasse(e, eleves).map((autre) => (
+            <Button key={autre.id} type="button" onClick={() => maj({ enseignants: reprendreManuels(enseignants, autre) })}>Reprendre les manuels de {nomAffiche(autre)}</Button>
+          ))}
         </div>
-        <p className="field-hint">Le nom s’écrit dans la colonne « Titulaire » du Journalier pour cette matière. Sans ligne pour une matière, on reprend le titulaire de classe.</p>
+        <p className="field-hint">Le nom s’écrit dans la colonne « Titulaire » du Journalier pour cette matière. Sans ligne pour une matière, on reprend le titulaire de classe. Avec un manuel, la séance propose la case « Page(s) ».</p>
       </div>
 
       <div className="field">

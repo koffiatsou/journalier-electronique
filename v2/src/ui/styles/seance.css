@@ -243,3 +243,7 @@
   .barre-action { transition: opacity var(--t-ui) ease-out, visibility 0s linear 0s; }
   :root[data-barre-cachee] .barre-action { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--t-ui) ease-out, visibility 0s linear var(--t-ui); }
 }
+
+/* Pages du manuel (lot P4) : la case et, sous elle, la section retrouvée dans le chapitrage. */
+.pages-manuel { display: grid; gap: var(--sp-2); max-width: 32rem; }
+.pages-manuel-place { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }

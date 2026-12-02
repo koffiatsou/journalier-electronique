@@ -34,3 +34,12 @@ async function lire(jeu: Jeu): Promise<EntreeReferentiel[]> {
     case 'langues': return (await import('../../data/referentiel/langues.json')).default as EntreeReferentiel[];
   }
 }
+
+/**
+ * Chapitrage d'un manuel connu, chargé à la demande (jamais dans le bundle principal) ; `null` si l'application ne le connaît pas.
+ * Seul Croc’Math a aujourd'hui un chapitrage avec les pages.
+ */
+export async function chapitrageDuManuel(nomManuel: string): Promise<ManuelBrut | null> {
+  if (!/^croc['’]math/i.test(nomManuel.trim())) return null;
+  return (await import('../../data/referentiel/manuel-croc-math.json')).default as ManuelBrut;
+}

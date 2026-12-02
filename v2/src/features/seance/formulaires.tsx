@@ -21,6 +21,7 @@ import { indexDe } from '../../domain/referentiel/charger.ts';
 import { ListeColonnes } from '../../ui/ListeColonnes.tsx';
 import type { ErreursChamps } from './brouillon.ts';
 import { ChoixPresence } from './presence.tsx';
+import { PagesManuel } from './PagesManuel.tsx';
 import { Point, TEINTES_EFFET, TEINTES_NIVEAU, TEINTES_VIGILANCE } from '../../ui/Point.tsx';
 
 export interface PropsFormulaire {
@@ -128,6 +129,7 @@ export function FormulaireCreneau({ s, maj, eleves, ecoles = [], erreurs = {} }:
               {(id) => <Input id={id} value={s.objectifLecon} placeholder="Ce que l’élève est censé apprendre" onChange={(e) => maj({ objectifLecon: e.target.value })} />}
             </Field>
           )}
+          <PagesManuel s={s} maj={maj} eleve={eleve} />
           <Field label="Mon objectif">
             {(id) => <Input id={id} value={s.monObjectif} placeholder="Ce que vous visez durant cette séance" onChange={(e) => maj({ monObjectif: e.target.value })} />}
           </Field>

@@ -69,3 +69,35 @@ export function entreesDuManuel(manuel: ManuelBrut): EntreeReferentiel[] {
   }
   return lignes;
 }
+
+/** Au-delà de ce nombre de pages après la dernière section d'une année, une page n'est plus rattachée à rien (fin du volume). */
+const PAGES_APRES_DERNIERE_SECTION = 25;
+
+/** Où se trouve une page du manuel : le chapitre et la section qui la contiennent. */
+export interface PlaceDansLeManuel {
+  chapitre: string;
+  section: string;
+}
+
+/** Nom comparé sans distinguer l'apostrophe droite de la courbe ni les majuscules (« Croc'Math 2e » = « Croc’Math 2e »). */
+const nomCompare = (s: string): string => s.replace(/['’]/g, '’').trim().toLowerCase();
+
+/**
+ * La section qui contient une page : la dernière section qui commence à cette page ou avant, dans l'année nommée par
+ * `nomManuel` (« Croc’Math 2e »). `null` si le manuel ou l'année ne correspond pas, ou si la page est hors des sections.
+ */
+export function placeDeLaPage(manuel: ManuelBrut, nomManuel: string, page: number): PlaceDansLeManuel | null {
+  const annee = manuel.annees.find((a) => nomCompare(`${manuel.manuel} ${a.classe}`) === nomCompare(nomManuel));
+  if (!annee || !Number.isInteger(page) || page <= 0) return null;
+  let place: PlaceDansLeManuel | null = null;
+  let derniere = 0;
+  for (const chapitre of annee.chapitres) {
+    for (const section of chapitre.sections) {
+      if (section.page <= page && section.page >= derniere) {
+        place = { chapitre: chapitre.titre, section: section.titre };
+        derniere = section.page;
+      }
+    }
+  }
+  return place && page - derniere <= PAGES_APRES_DERNIERE_SECTION ? place : null;
+}

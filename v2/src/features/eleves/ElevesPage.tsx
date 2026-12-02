@@ -155,7 +155,7 @@ export function ElevesPage({ magasin, onAller, nouveau = false, eleveInitial = '
         {entete}
         <section className="liste-carte fiche-carte">
           <div className="liste-entete"><h2>{eleves.some((x) => x.id === eleve.id) ? 'Modifier le dossier' : 'Nouvel élève'}</h2></div>
-          <FicheEleve eleve={eleve} ecoles={ecoles} couleurParDefaut={couleurs.get(eleve.id) ?? 0} onEnregistrer={(e) => { void enregistrer(e, retour); }} onAnnuler={() => setVue(retour)}
+          <FicheEleve eleve={eleve} eleves={eleves} ecoles={ecoles} couleurParDefaut={couleurs.get(eleve.id) ?? 0} onEnregistrer={(e) => { void enregistrer(e, retour); }} onAnnuler={() => setVue(retour)}
             {...(eleves.some((x) => x.id === eleve.id) ? {} : { brouillon: brouillonEleve, onSaisie: (e: Eleve) => magasin.enregistrerBrouillonEleve(e), onEffacerBrouillon: () => { void magasin.effacerBrouillonEleve(); } })} />
         </section>
       </div>
@@ -205,7 +205,7 @@ export function ElevesPage({ magasin, onAller, nouveau = false, eleveInitial = '
           <dl className="dossier-infos">
             {ouvert.ecole ? <><dt>École</dt><dd>{ouvert.ecole}</dd></> : null}
             {ouvert.titulaire ? <><dt>Titulaire(s)</dt><dd>{ouvert.titulaire}</dd></> : null}
-            {ouvert.enseignants?.length ? <><dt>Enseignants</dt><dd>{ouvert.enseignants.map((x) => `${x.matiere} : ${x.nom}`).join(' · ')}</dd></> : null}
+            {ouvert.enseignants?.length ? <><dt>Enseignants</dt><dd>{ouvert.enseignants.map((x) => `${x.matiere} : ${[x.nom, x.manuel ? `manuel ${x.manuel}` : ''].filter(Boolean).join(', ')}`).join(' · ')}</dd></> : null}
             {ouvert.niveau ? <><dt>Année</dt><dd>{ouvert.niveau}</dd></> : null}
             {fil && ouvert.filiere ? <><dt>Niveau d’étude</dt><dd>{FILIERES_LIBELLES[fil]}</dd></> : null}
             <dt>Matières</dt><dd>{ouvert.matieres.length ? ouvert.matieres.join(', ') : 'Aucune précisée'}</dd>

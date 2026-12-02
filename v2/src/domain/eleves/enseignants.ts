@@ -3,18 +3,25 @@ import type { EnseignantCours, Eleve, Seance } from '../types.ts';
 
 const cle = (matiere: string): string => sansAccents(matiere).trim();
 
-/** Relit la liste d'un dossier : espaces retirés, lignes incomplètes écartées, une seule ligne par matière (la première). */
+/** Texte d'un champ lu tel quel : chaîne sans espaces autour, sinon vide. */
+const texte = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
+
+/**
+ * Relit la liste d'un dossier : espaces retirés, lignes sans enseignant NI manuel écartées, une seule ligne par matière (la première).
+ * Une ligne peut ne porter que le manuel (enseignant inconnu) : le titulaire de classe reste alors le nom repris.
+ */
 export function normaliserEnseignants(brut: unknown): EnseignantCours[] {
   if (!Array.isArray(brut)) return [];
   const vus = new Set<string>();
   const liste: EnseignantCours[] = [];
   for (const x of brut) {
     const o = (x ?? {}) as Record<string, unknown>;
-    const matiere = typeof o.matiere === 'string' ? o.matiere.trim() : '';
-    const nom = typeof o.nom === 'string' ? o.nom.trim() : '';
-    if (!matiere || !nom || vus.has(cle(matiere))) continue;
+    const matiere = texte(o.matiere);
+    const nom = texte(o.nom);
+    const manuel = texte(o.manuel);
+    if (!matiere || (!nom && !manuel) || vus.has(cle(matiere))) continue;
     vus.add(cle(matiere));
-    liste.push({ matiere, nom });
+    liste.push({ matiere, nom, ...(manuel ? { manuel } : {}) });
   }
   return liste;
 }
@@ -24,7 +31,7 @@ export function enseignantDuDossier(eleve: Pick<Eleve, 'titulaire' | 'enseignant
   if (!eleve) return '';
   const k = cle(matiere);
   const trouve = k ? eleve.enseignants?.find((x) => cle(x.matiere) === k) : undefined;
-  return (trouve?.nom ?? eleve.titulaire ?? '').trim();
+  return (trouve?.nom || eleve.titulaire || '').trim();
 }
 
 /**
