@@ -1,5 +1,6 @@
 import { erreurMotifAgent, erreurMotifSuspension } from '../../domain/agenda/marquerCreneaux.ts';
-import type { Presence, Seance } from '../../domain/types.ts';
+import { defautsSeance } from '../../domain/referentiel/contexte.ts';
+import type { Eleve, Presence, Seance } from '../../domain/types.ts';
 import { SITUATION_AIDE_LIBELLES } from '../../domain/types.ts';
 
 export const nouvelId = (): string =>
@@ -63,10 +64,32 @@ export function niveauxManquants(s: Seance): string[] {
   ];
 }
 
+/**
+ * Réattribution : la séance à encoder pour l'élève vu à la place, même date et même créneau.
+ * `null` quand il n'y a rien à préparer (pas de réattribution, élève inconnu, ou il a déjà sa séance sur ce créneau).
+ */
+export function seanceDeLEleveVu(s: Seance, eleves: readonly Eleve[], seances: readonly Seance[]): Seance | null {
+  if (s.presence !== 'absent_eleve' || s.missionAgent !== 'reattribution' || !s.reattribueA) return null;
+  const id = s.reattribueA;
+  const eleve = eleves.find((e) => e.id === id);
+  if (!eleve) return null;
+  if (seances.some((x) => x.eleveId === id && x.date === s.date && x.periodeDebut === s.periodeDebut)) return null;
+  return { ...seanceVide(id, s.date), periodeDebut: s.periodeDebut, periodeFin: s.periodeFin, ...defautsSeance(eleve) };
+}
+
 export interface Verification { ok: boolean; raisons: string[] }
 
 /** Champs de l'étape 1 qui empêchent d'enregistrer, avec le message à écrire sous chacun. */
-export type ErreursChamps = Partial<Record<'eleve' | 'date' | 'matiere' | 'motifAgent' | 'motifSuspension', string>>;
+export type ErreursChamps = Partial<Record<'eleve' | 'date' | 'matiere' | 'motifAgent' | 'motifSuspension' | 'motifEleve' | 'reattribution', string>>;
+
+/** Élève absent : « Autre » demande une précision, et l'élève vu à la place doit être choisi (les deux restent facultatifs sinon). */
+function erreursAbsenceEleve(s: Seance): ErreursChamps {
+  if (s.presence !== 'absent_eleve' && s.presence !== 'absent_eleve_coteach') return {};
+  const erreurs: ErreursChamps = {};
+  if (s.motifAbsenceEleve === 'autre' && !s.precisionAbsenceEleve?.trim()) erreurs.motifEleve = 'Précisez pourquoi l’élève est absent.';
+  if (s.presence === 'absent_eleve' && s.missionAgent === 'reattribution' && !s.reattribueA) erreurs.reattribution = 'Choisissez l’élève vu à la place.';
+  return erreurs;
+}
 
 export function champsEnErreur(s: Seance): ErreursChamps {
   const erreurs: ErreursChamps = {};
@@ -77,7 +100,7 @@ export function champsEnErreur(s: Seance): ErreursChamps {
   if (motif) erreurs.motifAgent = motif;
   const suspension = s.presence === 'cours_suspendu' ? erreurMotifSuspension(s.motifSuspension, s.precisionSuspension) : undefined;
   if (suspension) erreurs.motifSuspension = suspension;
-  return erreurs;
+  return { ...erreurs, ...erreursAbsenceEleve(s) };
 }
 
 export function verifier(s: Seance): Verification {

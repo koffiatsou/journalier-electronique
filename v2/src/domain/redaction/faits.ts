@@ -1,6 +1,6 @@
-import { CLIMAT_LIBELLES, MOTIFS_SUSPENSION, estVigilance, natureAide } from '../types.ts';
+import { CLIMAT_LIBELLES, MOTIFS_ABSENCE_ELEVE, MOTIFS_SUSPENSION, estVigilance, natureAide } from '../types.ts';
 import type { Seance } from '../types.ts';
-import { nettoyer } from './langue.ts';
+import { minusculePremiere, nettoyer } from './langue.ts';
 import type { Faits } from './types.ts';
 
 const sansVide = (liste: readonly string[]): string[] => liste.map(nettoyer).filter(Boolean);
@@ -12,13 +12,18 @@ function objectifPropre(presence: Seance['presence'], texte: string): string {
 }
 
 /**
- * Motif écrit au Journalier : celui d'un cours suspendu (« conseil de classe », ou la précision de « Autre »).
- * Le motif de l'absence de l'agent n'est volontairement jamais lu ici : il ne doit pas sortir de l'application.
+ * Motif écrit au Journalier : celui d'un cours suspendu (« conseil de classe ») ou de l'absence de l'élève (« maladie »),
+ * ou la précision de « Autre ». Le motif de l'absence de l'agent et la mission de l'agent (autre mission, élève vu à la place)
+ * ne sont volontairement jamais lus ici : ils ne doivent pas sortir de l'application.
  */
 function motifPresence(s: Seance): string {
-  if (s.presence !== 'cours_suspendu' || !s.motifSuspension) return '';
-  if (s.motifSuspension === 'autre') return nettoyer(s.precisionSuspension ?? '');
-  return MOTIFS_SUSPENSION[s.motifSuspension].toLocaleLowerCase('fr');
+  if (s.presence === 'cours_suspendu' && s.motifSuspension) {
+    return s.motifSuspension === 'autre' ? nettoyer(s.precisionSuspension ?? '') : minusculePremiere(MOTIFS_SUSPENSION[s.motifSuspension]);
+  }
+  if ((s.presence === 'absent_eleve' || s.presence === 'absent_eleve_coteach') && s.motifAbsenceEleve) {
+    return s.motifAbsenceEleve === 'autre' ? nettoyer(s.precisionAbsenceEleve ?? '') : minusculePremiere(MOTIFS_ABSENCE_ELEVE[s.motifAbsenceEleve]);
+  }
+  return '';
 }
 
 /** Séance → faits : nettoie les textes, retire ce qui est vide. Aucune rédaction ici. */

@@ -32,7 +32,7 @@ const attendre = async (table, condition) => {
 };
 const CREE = '2026-11-01T10:00:00Z';
 const activite = (id, date, debut, matiere) => ({ id, type: 'eleve', eleveId: 'demo-alpha', titre: '', matiere, lieu: '', note: '', date, debut, fin: debut, repetition: 'aucune', creeLe: CREE, modifieLe: CREE });
-const precisions = async () => page.locator('fieldset', { hasText: 'Précisez' }).getByRole('radio').evaluateAll((l) => l.map((r) => r.closest('label')?.textContent?.trim()));
+const precisions = async () => page.locator('fieldset', { hasText: /Précisez|Et vous \?/ }).getByRole('radio').evaluateAll((l) => l.map((r) => r.closest('label')?.textContent?.trim()));
 
 await aller(page, URL_APP);
 await ajouterElevesFictifs(page);
@@ -50,7 +50,7 @@ const fautes = await auditerEcran(page, 'présence en deux temps');
 if (fautes.length) afficher(fautes);
 ok(fautes.length === 0, 'présence en deux temps : aucun défaut d’accessibilité');
 await page.getByRole('radio', { name: 'Élève absent' }).check();
-ok((await precisions()).join('|') === 'Séance non tenue|Co-intervention (je reste en classe)', 'élève absent : séance non tenue ou co-intervention');
+ok((await precisions()).join('|') === 'Séance non tenue|Co-intervention (je reste en classe)|Autre mission|Réattribué à un autre élève', `élève absent : « Et vous ? » (${(await precisions()).join(' | ')})`);
 ok(await page.getByRole('radio', { name: 'Séance non tenue' }).isChecked(), 'la première précision est choisie d’office');
 await page.getByRole('radio', { name: 'Cours suspendu / annulé' }).check();
 await page.locator('.motif-absence').getByRole('button', { name: 'Conseil de classe' }).waitFor();

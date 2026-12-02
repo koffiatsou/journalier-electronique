@@ -97,6 +97,28 @@ export const MOTIFS_SUSPENSION: Readonly<Record<MotifSuspension, string>> = {
   autre: 'Autre'
 };
 
+/** Motif de l'absence de l'élève (présences `absent_eleve` et `absent_eleve_coteach`). */
+export type MotifAbsenceEleve = 'maladie' | 'medical' | 'activite_scolaire' | 'non_justifiee' | 'autre';
+
+/**
+ * Libellés des motifs d'absence de l'élève, dans l'ordre affiché. Le Journalier fait partie du dossier de l'élève : il écrit
+ * « Élève absent (rendez-vous PMS / médical) », mais jamais dans l'export dé-identifié (décision du 02/12/2026).
+ */
+export const MOTIFS_ABSENCE_ELEVE: Readonly<Record<MotifAbsenceEleve, string>> = {
+  maladie: 'Maladie',
+  medical: 'Rendez-vous PMS / médical',
+  activite_scolaire: 'Activité scolaire',
+  non_justifiee: 'Non justifiée',
+  autre: 'Autre'
+};
+
+/**
+ * Ce que l'agent a fait du créneau quand l'élève est absent et que la séance n'est pas tenue : une autre mission
+ * (tout ce qui n'est pas l'accompagnement d'un élève) ou un autre élève en IPT vu à la place. Reste dans l'application :
+ * jamais dans le Journalier (le nom d'un autre élève n'a rien à faire dans ce dossier) ni dans aucun document.
+ */
+export type MissionAgent = 'autre_mission' | 'reattribution';
+
 export type Transfert = 'observed' | 'later' | 'not_observed';
 
 export interface Observation {
@@ -148,6 +170,16 @@ export interface Seance {
   motifSuspension?: MotifSuspension;
   /** Précision du motif de suspension, obligatoire pour « Autre ». */
   precisionSuspension?: string;
+  /** Motif de l'absence de l'élève : écrit au Journalier, jamais dans l'export dé-identifié (voir `MOTIFS_ABSENCE_ELEVE`). */
+  motifAbsenceEleve?: MotifAbsenceEleve;
+  /** Précision du motif « Autre » de l'absence de l'élève. */
+  precisionAbsenceEleve?: string;
+  /** Élève absent, séance non tenue : ce que l'agent a fait du créneau. Jamais écrit hors de l'application (voir `MissionAgent`). */
+  missionAgent?: MissionAgent;
+  /** Précision facultative d'une autre mission. */
+  precisionMission?: string;
+  /** Réattribution : l'élève vu à la place (identifiant). Jamais écrit hors de l'application. */
+  reattribueA?: string;
   interventions: string[];
   /** Facultatif : absent tant que l'agent ne l'a pas renseigné (les séances déjà enregistrées n'en ont pas). */
   climat?: ClimatClasse;

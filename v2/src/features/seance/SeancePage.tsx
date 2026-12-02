@@ -16,7 +16,7 @@ import { ConfirmerAbandon } from '../../ui/ConfirmerAbandon.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { annulerCorrection, attendreFinRepli, programmerCorrection } from './defilement.ts';
 import { BarreEtapes } from './BarreEtapes.tsx';
-import { aCompetenceSaisie, champsEnErreur, etatsEtapes, INDEX_COMPETENCE, progression, resumesEtapes, seanceVide, verifier } from './brouillon.ts';
+import { aCompetenceSaisie, champsEnErreur, etatsEtapes, INDEX_COMPETENCE, progression, resumesEtapes, seanceDeLEleveVu, seanceVide, verifier } from './brouillon.ts';
 import { competenceMasqueeEnregistree, retenirCompetenceMasquee } from '../../ui/competenceMasquee.ts';
 import {
   FormulaireAides, FormulaireCompetence, FormulaireCreneau, FormulaireFonctionnement, FormulaireSuite, GROUPES_FONCTIONNEMENT
@@ -196,14 +196,17 @@ export function SeancePage({ magasin, onAller }: { magasin: Magasin; onAller: Al
     await magasin.enregistrerSeance(fixerEnseignant(s, eleve));
     if (s.matiere !== avant?.matiere || s.eleveId !== avant?.eleveId) await magasin.retenirMatiere(s.eleveId, s.matiere);
     await magasin.effacerBrouillonSeance();
+    // Élève absent, un autre élève vu à la place : sa séance est préparée au même créneau.
+    const suivante = seanceDeLEleveVu(s, eleves, seances);
+    const nomSuivant = suivante ? nomAffiche(eleves.find((e) => e.id === suivante.eleveId) ?? { prenom: '', nom: '' }) : '';
     if (edition) {
-      annoncer('Séance modifiée');
+      annoncer('Séance modifiée', suivante ? { libelle: `Encoder la séance de ${nomSuivant}`, faire: () => { magasin.preparerSeance(suivante); onAller('seance'); } } : undefined);
       onAller('journalier', { eleve: s.eleveId });
       return;
     }
     const eleveId = s.eleveId;
-    annoncer('Séance enregistrée', { libelle: 'Voir dans le Journalier', faire: () => onAller('journalier', { eleve: eleveId }) });
-    setS(seanceVide(s.eleveId, s.date));
+    annoncer(suivante ? `Séance enregistrée. Séance de ${nomSuivant} à encoder, même créneau.` : 'Séance enregistrée', { libelle: 'Voir dans le Journalier', faire: () => onAller('journalier', { eleve: eleveId }) });
+    setS(suivante ?? seanceVide(s.eleveId, s.date));
     setModifie(false);
     setOuvert(0);
     window.scrollTo({ top: 0 });
