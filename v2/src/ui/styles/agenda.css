@@ -94,6 +94,9 @@
 .panneau .en-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .panneau .actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .panneau .encoder-haut .btn { flex: 1; }
+/* « Annuler ou supprimer ? » : chaque choix, puis ce qu'il laisse dans l'agenda et au Journalier. */
+.choix-annuler { display: grid; gap: var(--sp-1); justify-items: start; }
+.choix-annuler p { margin: 0; }
 .panneau .barre-fixe { position: sticky; bottom: 0; z-index: 1; background: var(--surface); border-top: 1px solid var(--line); margin-inline: calc(-1 * var(--sp-4)); padding: var(--sp-2) var(--sp-4); }
 .panneau .horaire-libre { display: flex; gap: var(--sp-2); align-items: center; font-size: .9rem; }
 .panneau .portee { background: var(--attention-soft); border-radius: var(--r-s); padding: var(--sp-2) var(--sp-3); display: grid; gap: var(--sp-1); font-size: .875rem; }

@@ -31,6 +31,11 @@ const ouvrirAgenda = async () => {
   await page.getByRole('heading', { name: 'Agenda', level: 1 }).waitFor();
 };
 const confirmation = page.getByRole('dialog', { name: 'Supprimer cette activité ?' });
+/** Le panneau demande d'abord « Annuler ou supprimer ? » (bouton en haut du panneau), puis la confirmation s'ouvre. */
+const choisir = async (nom) => {
+  await page.locator('.panneau').getByRole('button', { name: 'Annuler ou supprimer…' }).click();
+  await page.getByRole('dialog', { name: 'Annuler ou supprimer ?' }).getByRole('button', { name: nom, exact: true }).click();
+};
 /** La suppression est écrite en arrière-plan : on attend que la base ait le nombre voulu de lignes. */
 const attendreNombre = async (table, n) => {
   for (let i = 0; i < 50 && (await lireBase(page, table)).length !== n; i += 1) await page.waitForTimeout(100);
@@ -48,7 +53,7 @@ await ouvrirAgenda();
 
 /* 1. Cours prévu et encodé */
 await page.locator('.evt[aria-label*="lundi 26"]').click();
-await page.locator('.panneau').getByRole('button', { name: /^Supprimer/ }).click();
+await choisir('Supprimer');
 await confirmation.waitFor();
 const texte = await confirmation.innerText();
 ok(/La séance encodée sera aussi supprimée du Journalier/.test(texte) && /2e H, Mathématiques/.test(texte), 'la confirmation nomme la séance qui sera effacée');
@@ -56,7 +61,7 @@ ok(await confirmation.getByRole('button', { name: 'Annuler' }).evaluate((b) => b
 await page.screenshot({ path: `${SORTIE}/suppression-confirmation.png` });
 await confirmation.getByRole('button', { name: 'Annuler' }).click();
 ok((await lireBase(page, 'seances')).length === 2 && (await lireBase(page, 'activites')).length === 1, '« Annuler » n’efface rien');
-await page.locator('.panneau').getByRole('button', { name: /^Supprimer/ }).click();
+await choisir('Supprimer');
 await confirmation.getByRole('button', { name: 'Supprimer', exact: true }).click();
 ok(await attendreNombre('activites', 0) === 0 && await attendreNombre('seances', 1) === 1, 'l’activité et sa séance sont effacées de la base');
 await recharger(page);
@@ -76,8 +81,7 @@ await ecrireBase(page, 'seances', seance('s-serie', {}));
 await recharger(page);
 await ouvrirAgenda();
 await page.locator('.evt[aria-label*="lundi 26"]').click();
-await page.getByRole('radio', { name: 'toute la série' }).check();
-await page.locator('.panneau').getByRole('button', { name: 'Supprimer la série' }).click();
+await choisir('Supprimer toute la série');
 ok(/restent dans le Journalier/.test(await confirmation.innerText()), 'série : la confirmation dit que les séances restent');
 await confirmation.getByRole('button', { name: 'Supprimer', exact: true }).click();
 ok(await attendreNombre('activites', 0) === 0 && (await lireBase(page, 'seances')).length === 1, 'série effacée, séance gardée');

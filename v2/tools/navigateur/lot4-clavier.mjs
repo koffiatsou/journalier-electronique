@@ -78,9 +78,11 @@ for (const largeur of [834, 1280]) {
     ok(await page.evaluate(() => !document.querySelector('.grille')?.closest('[inert]')), `B4 [${largeur}] agenda : la grille reste utilisable`);
   }
   // Échap dans la confirmation de suppression : seule la fenêtre se ferme.
-  const supprimer = panneau.getByRole('button', { name: /^Supprimer/ });
+  // « Annuler ou supprimer… » (en haut du panneau) demande d'abord le choix, puis la confirmation s'ouvre.
+  const supprimer = panneau.getByRole('button', { name: 'Annuler ou supprimer…' });
   if (await supprimer.count()) {
     await supprimer.first().click();
+    await page.getByRole('dialog', { name: 'Annuler ou supprimer ?' }).getByRole('button', { name: /^Supprimer/ }).first().click();
     await attendre(page, 400);
     const dialogue = page.getByRole('dialog', { name: 'Supprimer cette activité ?' });
     ok(await dialogue.isVisible(), `B5 [${largeur}] agenda : la confirmation de suppression s’ouvre`);
