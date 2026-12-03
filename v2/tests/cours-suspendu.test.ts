@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { creneauxAMarquer, erreurMotifSuspension, occurrencesAgenda, seancesMarquees } from '../src/domain/agenda/index.ts';
-import type { Activite } from '../src/domain/agenda/index.ts';
+import { creneauxAMarquer, creneauxDesJours, erreurMotifSuspension, occurrencesAgenda, seancesMarquees } from '../src/domain/agenda/index.ts';
+import type { Activite, Ecole } from '../src/domain/agenda/index.ts';
 import { construireJournalier, lireZip } from '../src/domain/export/index.ts';
 import { blocEnTexte, construireBloc, synthese } from '../src/domain/redaction/index.ts';
 import type { Eleve } from '../src/domain/types.ts';
@@ -69,5 +69,30 @@ describe('« Cours suspendus » : marquer les créneaux', () => {
     assert.equal(s!.motifSuspension, 'journee_pedagogique');
     assert.equal(s!.motifAbsenceAgent, undefined);
     assert.equal(s!.matiere, 'Mathématiques');
+  });
+});
+
+describe('« Cours suspendus » : créneaux annulés et école de la note', () => {
+  const cours = (id: string, date: string, extra: Partial<Activite> = {}): Activite => ({
+    id, type: 'eleve', eleveId: 'alpha', titre: '', matiere: 'Mathématiques', lieu: '', note: '', date, debut: 1, fin: 1, repetition: 'aucune', creeLe: CREE, modifieLe: CREE, ...extra
+  });
+  const annule = cours('a-annule', '2026-11-30', { etats: { '2026-11-30': 'annule' } });
+  const prevu = cours('a-prevu', '2026-12-01');
+
+  it('un cours annulé dans l’agenda n’est jamais marqué, mais il est compté pour dire pourquoi', () => {
+    const c = creneauxAMarquer(occurrencesAgenda([annule, prevu], '2026-11-30', '2026-12-01', []), []);
+    assert.deepEqual(c.aMarquer.map((o) => o.activite.id), ['a-prevu']);
+    assert.deepEqual(c.annules.map((o) => o.activite.id), ['a-annule']);
+    assert.equal(c.dejaEncodes.length, 0);
+  });
+
+  it('creneauxDesJours : rien avec des dates qui ne vont pas ; l’école de la note restreint les créneaux', () => {
+    const ecoles: Ecole[] = [{ id: 'e1', nom: 'École d’essai', periodes: [] }, { id: 'e2', nom: 'Athénée fictif', periodes: [] }];
+    const base = { activites: [annule, prevu], seances: [], eleves: [eleve], ecoles };
+    assert.equal(creneauxDesJours({ ...base, du: '2026-12-01', au: '2026-11-30' }).aMarquer.length, 0, 'dernier jour avant le premier');
+    assert.equal(creneauxDesJours({ ...base, du: '', au: '' }).aMarquer.length, 0, 'sans dates');
+    assert.equal(creneauxDesJours({ ...base, du: '2026-11-30', au: '2026-12-01' }).aMarquer.length, 1, 'sans école : toutes');
+    assert.equal(creneauxDesJours({ ...base, du: '2026-11-30', au: '2026-12-01', ecoleId: 'e1' }).aMarquer.length, 1, 'l’école de l’élève');
+    assert.equal(creneauxDesJours({ ...base, du: '2026-11-30', au: '2026-12-01', ecoleId: 'e2' }).aMarquer.length, 0, 'une autre école');
   });
 });

@@ -1,9 +1,11 @@
 import { fixerEnseignant } from '../eleves/enseignants.ts';
 import { defautsSeance } from '../referentiel/contexte.ts';
 import type { Eleve, MotifAbsenceAgent, MotifSuspension, Seance } from '../types.ts';
-import { seanceDuCreneau } from './planning.ts';
+import { ecoleDeOccurrence } from './ecoles.ts';
+import type { Ecole } from './ecoles.ts';
+import { occurrencesAgenda, seanceDuCreneau } from './planning.ts';
 import { PERIODES_AGENDA } from './types.ts';
-import type { Occurrence } from './types.ts';
+import type { Activite, Occurrence } from './types.ts';
 
 /*
  * Marquer d'un coup des créneaux d'élèves d'un ou plusieurs jours :
@@ -25,21 +27,52 @@ export function erreurMotifSuspension(motif: MotifSuspension | undefined, precis
   return autreSansPrecision(motif, precision) ? 'Précisez pourquoi le cours est suspendu.' : undefined;
 }
 
-/** Les créneaux d'élèves visés : ceux à marquer, et ceux qui ont déjà une séance (laissés tels quels, jamais en double). */
+/**
+ * Les créneaux d'élèves visés : ceux à marquer, ceux qui ont déjà une séance (laissés tels quels, jamais en double)
+ * et ceux annulés dans l'agenda (jamais marqués : on les compte pour dire pourquoi il n'y a rien à marquer).
+ */
 export interface CreneauxAMarquer {
   aMarquer: Occurrence[];
   dejaEncodes: Occurrence[];
+  annules: Occurrence[];
 }
 
+/** Aucun créneau : des dates invalides, ou des jours sans cours d'élève. */
+export const AUCUN_CRENEAU: CreneauxAMarquer = { aMarquer: [], dejaEncodes: [], annules: [] };
+
 /**
- * Trie les créneaux d'élèves (activités annulées exclues) entre « à marquer » et « déjà encodés ».
+ * Trie les créneaux d'élèves entre « à marquer », « déjà encodés » et « annulés ».
  * `garder` restreint les créneaux (par exemple à l'école d'une note de journée).
  */
 export function creneauxAMarquer(occurrences: readonly Occurrence[], seances: readonly Seance[], garder: (o: Occurrence) => boolean = () => true): CreneauxAMarquer {
-  const eleves = occurrences.filter((o) => o.activite.type === 'eleve' && o.activite.eleveId && o.statut !== 'annule' && garder(o));
+  const eleves = occurrences.filter((o) => o.activite.type === 'eleve' && o.activite.eleveId && garder(o));
+  const actifs = eleves.filter((o) => o.statut !== 'annule');
   const encode = (o: Occurrence): boolean => Boolean(o.seanceId) || seanceDuCreneau(o.activite, o.date, o.debut, o.fin, seances) !== undefined;
   const ordre = (a: Occurrence, b: Occurrence) => a.date.localeCompare(b.date) || a.debut - b.debut;
-  return { aMarquer: eleves.filter((o) => !encode(o)).sort(ordre), dejaEncodes: eleves.filter(encode).sort(ordre) };
+  return {
+    aMarquer: actifs.filter((o) => !encode(o)).sort(ordre),
+    dejaEncodes: actifs.filter(encode).sort(ordre),
+    annules: eleves.filter((o) => o.statut === 'annule').sort(ordre)
+  };
+}
+
+/** Ce qu'il faut pour trouver les créneaux de quelques jours : l'agenda, les séances, et l'école visée (sans école : toutes). */
+export interface JoursAMarquer {
+  activites: readonly Activite[];
+  seances: readonly Seance[];
+  eleves: readonly Eleve[];
+  ecoles: readonly Ecole[];
+  du: string;
+  au: string;
+  ecoleId?: string | undefined;
+}
+
+/** Les créneaux d'élèves du `du` au `au` (inclus), limités à l'école demandée ; aucun si les dates ne vont pas. */
+export function creneauxDesJours(j: JoursAMarquer): CreneauxAMarquer {
+  if (!j.du || !j.au || j.au < j.du) return AUCUN_CRENEAU;
+  const ecoleId = j.ecoleId;
+  const garder = ecoleId ? (o: Occurrence) => ecoleDeOccurrence(o, j.eleves, j.ecoles).id === ecoleId : undefined;
+  return creneauxAMarquer(occurrencesAgenda(j.activites, j.du, j.au, j.seances), j.seances, garder);
 }
 
 /** Ce que chaque séance marquée reçoit : la présence, et le motif avec sa précision quand ils disent quelque chose. */
