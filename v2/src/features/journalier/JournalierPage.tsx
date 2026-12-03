@@ -19,6 +19,7 @@ import { Dialog } from '../../ui/Dialog.tsx';
 import { appreciationsEnregistrees, couleursEnregistrees, retenirAppreciations, retenirCouleurs } from '../../ui/couleursExport.ts';
 import type { ReglageCouleurs } from '../../domain/export/couleurs.ts';
 import { CouleursExport } from './CouleursExport.tsx';
+import { ImportWord } from './ImportWord.tsx';
 import { Field, Input, Select } from '../../ui/Field.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 
@@ -82,7 +83,7 @@ function ApercuSeance({ seance, eleve, precedentes }: { seance: Seance; eleve: E
   );
 }
 
-export function JournalierPage({ magasin, onAller, eleveInitial }: { magasin: Magasin; onAller: Aller; eleveInitial: string | null }) {
+export function JournalierPage({ magasin, onAller, eleveInitial, essai }: { magasin: Magasin; onAller: Aller; eleveInitial: string | null; essai: boolean }) {
   const eleves = useMagasin(magasin, (e) => e.eleves);
   const seances = useMagasin(magasin, (e) => e.seances);
   const { annoncer } = useToast();
@@ -97,6 +98,7 @@ export function JournalierPage({ magasin, onAller, eleveInitial }: { magasin: Ma
   const [ouverte, setOuverte] = useState<string | null>(null);
   const [aSupprimer, setASupprimer] = useState<Seance | null>(null);
   const [enCours, setEnCours] = useState(false);
+  const [importOuvert, setImportOuvert] = useState(false);
   const [couleursWord, setCouleursWord] = useState(couleursEnregistrees);
   const changerCouleursWord = (r: ReglageCouleurs) => { setCouleursWord(r); retenirCouleurs(r); };
   const [appreciationsWord, setAppreciationsWord] = useState(appreciationsEnregistrees);
@@ -147,7 +149,18 @@ export function JournalierPage({ magasin, onAller, eleveInitial }: { magasin: Ma
       <header className="page-entete">
         <h1>Journalier</h1>
         <p className="page-sous-titre">Retrouvez les séances, corrigez-les si besoin et téléchargez le Journalier Word pour la période voulue.</p>
+        {!importOuvert ? <div><Button variante="discret" onClick={() => setImportOuvert(true)}>Importer un Journalier Word…</Button></div> : null}
       </header>
+
+      {importOuvert ? (
+        <ImportWord
+          magasin={magasin}
+          essai={essai}
+          onFermer={() => setImportOuvert(false)}
+          // Les séances importées sont souvent d'une année passée : on montre toute leur période, pour cet élève.
+          onImporte={(eleveId, du, au) => { setImportOuvert(false); maj({ eleveId, genre: 'dates', du, au: au > aujourdhui ? au : aujourdhui, requete: '' }); }}
+        />
+      ) : null}
 
       <section className="liste-carte journalier-filtres" aria-label="Choix des séances">
         <div className="journalier-grille">

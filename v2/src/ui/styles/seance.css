@@ -211,6 +211,25 @@
   .journalier-actions { justify-content: flex-start; margin-left: calc(-1 * var(--sp-3)); }
 }
 
+/* Import d'un Journalier Word : une ligne par séance trouvée (case, date et présence, texte repliable, remarques). */
+.import-corps { display: grid; gap: var(--sp-4); padding: var(--sp-4) var(--sp-5); }
+.import-liste { list-style: none; margin: 0; padding: 0; display: grid; border: 1px solid var(--line); border-radius: var(--r-m); }
+.import-ligne { display: grid; grid-template-columns: auto minmax(0, 320px) minmax(0, 1fr); gap: var(--sp-2) var(--sp-3); align-items: start; padding: var(--sp-3); }
+.import-ligne + .import-ligne { border-top: 1px solid var(--line); }
+.import-case { display: inline-grid; place-items: center; min-width: 24px; min-height: 40px; cursor: pointer; }
+.import-case input { width: 18px; height: 18px; margin: 0; }
+.import-champs { display: grid; grid-template-columns: 150px 1fr; gap: var(--sp-2); }
+.import-texte summary { cursor: pointer; padding: 10px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import-texte p { margin: 4px 0; font-size: 0.9rem; }
+.import-observations { white-space: pre-line; }
+.import-notes { grid-column: 2 / -1; margin: 0; }
+.import-notes:empty { display: none; }
+@media (max-width: 640px) {
+  .import-ligne { grid-template-columns: auto 1fr; }
+  .import-texte, .import-notes { grid-column: 1 / -1; }
+  .import-champs { grid-template-columns: 1fr; }
+}
+
 /* Brouillon retrouvé : proposé en haut de l'écran Séance, cadre complet (jamais de filet d'un seul côté). */
 .brouillon-retrouve {
   display: grid; gap: var(--sp-3); margin-bottom: var(--sp-4); padding: var(--sp-4);
