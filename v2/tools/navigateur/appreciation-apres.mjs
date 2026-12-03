@@ -59,6 +59,16 @@ ok(await teinte('point de vigilance, souvent') === 'vigilance-2', 'aperçu : poi
 ok(await apercu.locator('.appreciation-trait').count() >= 3, 'aperçu : un trait avant chaque appréciation');
 const couleurs = await apercu.locator('.appreciation').evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundColor));
 ok(new Set(couleurs).size >= 3, 'aperçu : les pastilles ont des couleurs différentes');
+// Le texte tient dans son cadre : la ligne a un retrait négatif (puces), qu'une pastille ne doit pas reprendre.
+const debords = await apercu.locator('.appreciation').evaluateAll((els) => els.flatMap((e) => {
+  const cadre = e.getBoundingClientRect();
+  const portee = document.createRange();
+  portee.selectNodeContents(e);
+  const mots = portee.getBoundingClientRect();
+  const dedans = mots.left >= cadre.left && mots.right <= cadre.right && mots.top >= cadre.top && mots.bottom <= cadre.bottom;
+  return dedans ? [] : [`« ${e.textContent} » (texte ${Math.round(mots.left)}–${Math.round(mots.right)}, cadre ${Math.round(cadre.left)}–${Math.round(cadre.right)})`];
+}));
+ok(debords.length === 0, `aperçu : le texte de chaque pastille tient dans son cadre${debords.length ? ` : ${debords.join(' ; ')}` : ''}`);
 await page.screenshot({ path: `${SORTIE}/appreciation-apercu.png`, fullPage: true });
 
 /* ───────── A3 : Word, sans puis avec couleur ───────── */

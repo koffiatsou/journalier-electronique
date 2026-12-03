@@ -87,7 +87,8 @@
 [data-teinte="vigilance-3"] { --t-bg: var(--vigilance-3-bg); --t-ink: var(--vigilance-3-ink); --t-line: var(--vigilance-3-line); }
 /* Appréciation en fin de ligne du Journalier (« … | tout à fait ») : la teinte vient des mêmes règles que les pastilles. */
 .appreciation-trait { display: inline-block; width: 1px; height: 1.05em; margin: 0 8px 0 2px; vertical-align: -0.2em; background: var(--line-strong); }
-.appreciation { display: inline-block; padding: 0 10px; border-radius: 999px; border: 1px solid var(--t-line, var(--line-strong)); background: var(--t-bg, var(--surface-2)); color: var(--t-ink, var(--ink-2)); font-size: 0.875em; font-weight: 600; line-height: 1.5; }
+/* text-indent: 0 : une pastille (inline-block) hériterait sinon du retrait négatif des lignes à puce et son texte sortirait du cadre. */
+.appreciation { display: inline-block; text-indent: 0; padding: 0 10px; border-radius: 999px; border: 1px solid var(--t-line, var(--line-strong)); background: var(--t-bg, var(--surface-2)); color: var(--t-ink, var(--ink-2)); font-size: 0.875em; font-weight: 600; line-height: 1.5; }
 .pastille.choisie { background: var(--t-bg); color: var(--t-ink); border-color: var(--t-line); }
 @media (hover: hover) and (pointer: fine) { .point-choix .pastille[data-teinte]:hover { background: var(--t-bg); color: var(--t-ink); border-color: var(--t-line); } }
 .pastille[aria-checked="true"] { background: var(--t-bg); color: var(--t-ink); border-color: var(--t-line); }
