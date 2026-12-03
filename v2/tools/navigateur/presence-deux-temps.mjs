@@ -62,7 +62,7 @@ await ecrireBase(page, 'reglages', { id: 'agenda-notes-jour', valeur: [{ id: 'n1
 await recharger(page);
 await page.getByRole('link', { name: 'Agenda' }).click();
 await page.locator('.grille-entete .note-jour', { hasText: 'Journée pédagogique' }).click();
-await page.getByRole('button', { name: 'Les cours n’ont pas lieu : marquer les créneaux' }).click();
+await page.getByRole('button', { name: 'Les cours n’ont pas lieu : enregistrer et marquer les créneaux' }).click();
 const fenetre = page.getByRole('dialog', { name: 'Cours suspendus' });
 await fenetre.getByText('1 créneau sera marqué').waitFor();
 ok(await fenetre.getByRole('button', { name: 'Journée pédagogique' }).getAttribute('aria-pressed') === 'true', 'le motif Journée pédagogique est déjà choisi');

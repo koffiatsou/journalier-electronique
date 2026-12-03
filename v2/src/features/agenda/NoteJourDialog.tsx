@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
-import { RACCOURCIS_NOTE_JOUR, NOTE_JOUR_TEXTE_MAXI, erreurNoteJour } from '../../domain/agenda/index.ts';
-import type { Ecole, NoteJour } from '../../domain/agenda/index.ts';
+import { useEffect, useMemo, useState } from 'react';
+import { RACCOURCIS_NOTE_JOUR, NOTE_JOUR_TEXTE_MAXI, creneauxDesJours, erreurNoteJour } from '../../domain/agenda/index.ts';
+import type { Activite, Ecole, NoteJour } from '../../domain/agenda/index.ts';
+import type { Eleve, Seance } from '../../domain/types.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Chips } from '../../ui/Chip.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { Field, Input, Select } from '../../ui/Field.tsx';
+import { RemarquesCreneaux } from './MarquerCreneauxDialog.tsx';
 import type { DemandeMarquage } from './MarquerCreneauxDialog.tsx';
 
 /** Ce que la fenêtre ouvre : une note existante, ou une nouvelle note à partir d'un jour. */
@@ -24,10 +26,17 @@ export interface SaisieNoteJour {
 interface Props {
   demande: DemandeNoteJour | null;
   ecoles: readonly Ecole[];
+  /** L'agenda et les séances : pour savoir s'il reste des créneaux d'élèves à marquer ces jours-là. */
+  activites: readonly Activite[];
+  seances: readonly Seance[];
+  eleves: readonly Eleve[];
   onEnregistrer: (saisie: SaisieNoteJour) => void;
   onSupprimer: (note: NoteJour) => void;
-  /** Depuis une note déjà enregistrée : marquer les créneaux de ces jours-là (agent en grève, ou cours suspendus). */
-  onMarquer: (demande: DemandeMarquage) => void;
+  /**
+   * Depuis une note déjà enregistrée : enregistrer la note telle qu'elle est à l'écran, puis marquer les créneaux de ces
+   * jours-là (agent en grève, ou cours suspendus). La saisie est passée pour ne jamais perdre un changement non enregistré.
+   */
+  onEnregistrerEtMarquer: (saisie: SaisieNoteJour, demande: DemandeMarquage) => void;
   onFermer: () => void;
 }
 
@@ -42,8 +51,8 @@ function motifDeLaNote(texte: string): string | undefined {
   return undefined;
 }
 
-/** Les deux propositions d'une note enregistrée : grève de l'agent, ou cours suspendus par l'école. */
-function demandesDeLaNote(note: NoteJour): DemandeMarquage[] {
+/** Les propositions d'une note (telle qu'elle est à l'écran) : grève de l'agent, ou cours suspendus par l'école. */
+function demandesDeLaNote(note: SaisieNoteJour): DemandeMarquage[] {
   const jours = { du: note.du, au: note.au };
   const cours: DemandeMarquage = { genre: 'cours_suspendu', ...jours, ...(note.ecoleId ? { ecoleId: note.ecoleId } : {}) };
   const motif = motifDeLaNote(note.texte);
@@ -59,7 +68,7 @@ function saisieDe(d: DemandeNoteJour): SaisieNoteJour {
 }
 
 /** Fenêtre « Note de journée » : un texte (ou un raccourci), un ou plusieurs jours, toutes les écoles ou une seule. */
-export function NoteJourDialog({ demande, ecoles, onEnregistrer, onSupprimer, onMarquer, onFermer }: Props) {
+export function NoteJourDialog({ demande, ecoles, activites, seances, eleves, onEnregistrer, onSupprimer, onEnregistrerEtMarquer, onFermer }: Props) {
   const [saisie, setSaisie] = useState<SaisieNoteJour>({ texte: '', du: '', au: '' });
   const [essai, setEssai] = useState(false);
   useEffect(() => {
@@ -74,7 +83,20 @@ export function NoteJourDialog({ demande, ecoles, onEnregistrer, onSupprimer, on
     setEssai(true);
     if (!erreur) onEnregistrer(saisie);
   };
+  /** Marquer passe aussi par l'enregistrement : une note incomplète affiche son erreur et rien ne s'ouvre. */
+  const enregistrerEtMarquer = (d: DemandeMarquage) => {
+    setEssai(true);
+    if (!erreur) onEnregistrerEtMarquer(saisie, d);
+  };
   const raccourci = RACCOURCIS_NOTE_JOUR.find((r) => r === saisie.texte.trim());
+  // Chaque proposition a ses créneaux (la grève vise toutes les écoles, les cours suspendus l'école de la note) ;
+  // une proposition sans rien à marquer n'est pas montrée : elle ouvrirait une fenêtre sans issue.
+  const propositions = useMemo(
+    () => demandesDeLaNote(saisie).map((d) => ({ demande: d, creneaux: creneauxDesJours({ activites, seances, eleves, ecoles, ...d }) })),
+    [saisie, activites, seances, eleves, ecoles]
+  );
+  const aMarquer = propositions.filter((p) => p.creneaux.aMarquer.length > 0);
+  const coursDeLaNote = propositions[propositions.length - 1]?.creneaux;
 
   return (
     <Dialog ouvert={demande !== null} titre={demande?.note ? 'Modifier la note de journée' : 'Note de journée'} onFermer={onFermer}>
@@ -104,11 +126,14 @@ export function NoteJourDialog({ demande, ecoles, onEnregistrer, onSupprimer, on
             </Field>
           ) : null}
           {demande.note ? (
-            <p className="note-jour-greve">
-              {demandesDeLaNote(demande.note).map((d) => (
-                <Button key={d.genre} onClick={() => onMarquer(d)}>{d.genre === 'absent_agent' ? 'Je suis en grève : marquer mes créneaux' : 'Les cours n’ont pas lieu : marquer les créneaux'}</Button>
-              ))}
-            </p>
+            <div className="note-jour-greve" aria-live="polite">
+              {aMarquer.length ? aMarquer.map(({ demande: d }) => (
+                <Button key={d.genre} onClick={() => enregistrerEtMarquer(d)}>
+                  {d.genre === 'absent_agent' ? 'Je suis en grève : enregistrer et marquer mes créneaux' : 'Les cours n’ont pas lieu : enregistrer et marquer les créneaux'}
+                </Button>
+              )) : <p className="field-hint">Aucun créneau d’élève à marquer ces jours-là.</p>}
+              {coursDeLaNote ? <RemarquesCreneaux creneaux={coursDeLaNote} /> : null}
+            </div>
           ) : null}
           <div className="fiche-actions">
             <Button type="submit" variante="primaire">Enregistrer</Button>

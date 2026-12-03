@@ -137,6 +137,8 @@
 .absence-creneaux p { margin: 0; }
 .absence-creneaux ul { margin: var(--sp-1) 0 var(--sp-2); padding-left: var(--sp-5); max-height: 40dvh; overflow: auto; overscroll-behavior: contain; }
 .note-jour-greve { margin: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+/* Les remarques (« aucun créneau », créneaux annulés) passent sous les boutons, sur toute la largeur. */
+.note-jour-greve p { margin: 0; flex-basis: 100%; }
 @media print { .note-jour { border-color: currentColor; background: none; } }
 .agenda-note { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-s); font-size: .875rem; color: var(--ink-2); }
 

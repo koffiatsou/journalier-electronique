@@ -140,13 +140,15 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   };
 
   /** Les notes sont relues dans le magasin au moment d'écrire : une copie tenue par l'écran effacerait un changement reçu entre-temps. */
-  const enregistrerNote = (saisie: SaisieNoteJour) => {
+  /** Enregistre la note et ferme sa fenêtre ; `false` si la saisie n'est pas une note valable (rien n'est enregistré). */
+  const enregistrerNote = (saisie: SaisieNoteJour): boolean => {
     const liste = poserNoteJour(magasin.lire().notesJour, saisie);
-    if (!liste) return;
+    if (!liste) return false;
     setNoteOuverte(null);
     void magasin.enregistrerNotesJour(liste)
       .then(() => annoncer('Note de journée enregistrée'))
       .catch((e: unknown) => annoncer(`La note n’a pas pu être enregistrée : ${e instanceof Error ? e.message : String(e)}`));
+    return true;
   };
   const supprimerNote = (id: string) => {
     setNoteOuverte(null);
@@ -318,8 +320,9 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
         onEnregistrer={(m) => { void magasin.enregistrerSemaineType(m).then(() => annoncer(m ? 'Semaine type enregistrée' : 'Semaine type supprimée')); }}
         onAppliquer={(c, n) => appliquer(c, `${n} activité${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''}`)} />
 
-      <NoteJourDialog demande={noteOuverte} ecoles={ecoles} onEnregistrer={enregistrerNote} onSupprimer={(n) => supprimerNote(n.id)} onFermer={() => setNoteOuverte(null)}
-        onMarquer={(d) => { setNoteOuverte(null); setMarquage(d); }} />
+      <NoteJourDialog demande={noteOuverte} ecoles={ecoles} activites={activites} seances={seances} eleves={eleves}
+        onEnregistrer={(n) => { enregistrerNote(n); }} onSupprimer={(n) => supprimerNote(n.id)} onFermer={() => setNoteOuverte(null)}
+        onEnregistrerEtMarquer={(n, d) => { if (enregistrerNote(n)) setMarquage(d); }} />
 
       <MarquerCreneauxDialog demande={marquage} activites={activites} seances={seances} eleves={eleves} ecoles={ecoles}
         onConfirmer={(c) => { void marquerCreneaux(c); }} onFermer={() => setMarquage(null)} />
