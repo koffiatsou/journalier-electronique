@@ -39,6 +39,9 @@ const effet = (n: number): Effet => n as Effet;
 /** Choix du climat de classe, dans l'ordre d'affichage. */
 const CLIMATS: readonly string[] = Object.values(CLIMAT_LIBELLES);
 
+/** Libellé d'une période absente (séance importée d'un Journalier Word, qui n'a pas d'heures de cours). */
+const PERIODE_NON_PRECISEE = 'Non précisée';
+
 export function FormulaireCreneau({ s, maj, eleves, ecoles = [], erreurs = {} }: PropsCreneau) {
   const eleve = eleves.find((e) => e.id === s.eleveId);
   // Les périodes proposées sont celles de l'école de l'élève (neuf au plus) ; on garde toujours celles déjà choisies.
@@ -81,10 +84,13 @@ export function FormulaireCreneau({ s, maj, eleves, ecoles = [], erreurs = {} }:
           {(id) => (
             <div className="periodes">
               <Select id={id} value={s.periodeDebut} aria-label="Première période" onChange={(e) => maj({ periodeDebut: e.target.value, periodeFin: e.target.value })}>
+                {/* Une séance importée d'un Journalier Word n'a pas d'heure : on le montre, sans en inventer une. */}
+                {!s.periodeDebut ? <option value="">{PERIODE_NON_PRECISEE}</option> : null}
                 {periodesProposees.map((p) => <option key={p}>{p}</option>)}
               </Select>
               <span aria-hidden="true">→</span>
               <Select value={s.periodeFin} aria-label="Dernière période" onChange={(e) => maj({ periodeFin: e.target.value })}>
+                {!s.periodeFin ? <option value="">{PERIODE_NON_PRECISEE}</option> : null}
                 {periodesProposees.map((p) => <option key={p}>{p}</option>)}
               </Select>
             </div>
