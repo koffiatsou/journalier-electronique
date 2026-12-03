@@ -69,7 +69,7 @@ await ecrireBase(page, 'reglages', { id: 'agenda-notes-jour', valeur: [{ id: 'n1
 await recharger(page);
 await page.getByRole('link', { name: 'Agenda' }).click();
 await page.locator('.grille-entete .note-jour', { hasText: 'Grève' }).click();
-await page.getByRole('button', { name: 'Je suis en grève : marquer mes créneaux' }).click();
+await page.getByRole('button', { name: 'Je suis en grève : enregistrer et marquer mes créneaux' }).click();
 await fenetre.getByText('1 créneau sera marqué').waitFor();
 ok(true, 'depuis la note : le créneau du mardi');
 ok(await fenetre.getByRole('button', { name: 'Grève' }).getAttribute('aria-pressed') === 'true', 'le motif Grève est déjà choisi');

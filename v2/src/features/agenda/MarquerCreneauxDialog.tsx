@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { PERIODES_AGENDA, creneauxAMarquer, ecoleDeOccurrence, erreurMotifAgent, erreurMotifSuspension, jourComplet, occurrencesAgenda } from '../../domain/agenda/index.ts';
-import type { Activite, Ecole, MarquageSeance, Occurrence } from '../../domain/agenda/index.ts';
+import { PERIODES_AGENDA, creneauxDesJours, erreurMotifAgent, erreurMotifSuspension, jourComplet } from '../../domain/agenda/index.ts';
+import type { Activite, CreneauxAMarquer, Ecole, MarquageSeance, Occurrence } from '../../domain/agenda/index.ts';
 import { nomAffiche } from '../../domain/eleves/index.ts';
 import { MOTIFS_ABSENCE_AGENT, MOTIFS_SUSPENSION } from '../../domain/types.ts';
 import type { Eleve, Seance } from '../../domain/types.ts';
@@ -63,6 +63,28 @@ function decrire(o: Occurrence, eleves: readonly Eleve[]): string {
   return `${jourComplet(o.date)}, ${periodes} : ${eleve ? nomAffiche(eleve) : 'élève'}${matiere}`;
 }
 
+/** Pluriel simple : « 1 créneau a… » / « 3 créneaux ont… ». */
+const selonNombre = (n: number, un: string, plusieurs: string): string => (n === 1 ? un : plusieurs.replace('{n}', String(n)));
+
+/**
+ * Ce qui ne sera pas marqué, et pourquoi : les créneaux qui ont déjà leur séance, et ceux annulés dans l'agenda
+ * (un cours annulé ne laisse aucune trace au Journalier ; rétabli puis marqué, il y est écrit « Cours suspendu »).
+ */
+export function RemarquesCreneaux({ creneaux }: { creneaux: CreneauxAMarquer }) {
+  const encodes = creneaux.dejaEncodes.length;
+  const annules = creneaux.annules.length;
+  return (
+    <>
+      {encodes ? <p className="field-hint">{selonNombre(encodes, '1 créneau a déjà sa séance : il ne change pas.', '{n} créneaux ont déjà leur séance : ils ne changent pas.')}</p> : null}
+      {annules ? (
+        <p className="field-hint">
+          {selonNombre(annules, '1 créneau est annulé dans l’agenda : il ne change pas. Rétablissez-le pour le marquer.', '{n} créneaux sont annulés dans l’agenda : ils ne changent pas. Rétablissez-les pour les marquer.')}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 /** Le marquage enregistré, avec le motif du bon genre. */
 function marquageDe(genre: GenreMarquage, motif: string | undefined, precision: string): MarquageSeance {
   const reste = { ...(precision.trim() ? { precision } : {}) };
@@ -89,11 +111,7 @@ export function MarquerCreneauxDialog({ demande, activites, seances, eleves, eco
   const textes = TEXTES[genre];
   const ecole = demande?.ecoleId ? ecoles.find((e) => e.id === demande.ecoleId) : undefined;
   const valides = Boolean(du && au && au >= du);
-  const creneaux = useMemo(() => {
-    if (!valides) return { aMarquer: [], dejaEncodes: [] };
-    const garder = ecole ? (o: Occurrence) => ecoleDeOccurrence(o, eleves, ecoles).id === ecole.id : undefined;
-    return creneauxAMarquer(occurrencesAgenda([...activites], du, au, [...seances]), seances, garder);
-  }, [valides, activites, du, au, seances, ecole, eleves, ecoles]);
+  const creneaux = useMemo(() => creneauxDesJours({ activites, seances, eleves, ecoles, du, au, ecoleId: ecole?.id }), [activites, du, au, seances, ecole, eleves, ecoles]);
   const cles = Object.keys(textes.motifs);
   const erreurMotif = textes.erreur(motif, precision);
   const raison = !valides ? 'Choisissez des dates.' : creneaux.aMarquer.length === 0 ? 'Aucun créneau d’élève à marquer ces jours-là.' : undefined;
@@ -135,10 +153,8 @@ export function MarquerCreneauxDialog({ demande, activites, seances, eleves, eco
                 <p><strong>{creneaux.aMarquer.length === 1 ? '1 créneau sera marqué' : `${creneaux.aMarquer.length} créneaux seront marqués`}</strong> :</p>
                 <ul>{creneaux.aMarquer.map((o) => <li key={o.cle}>{decrire(o, eleves)}</li>)}</ul>
               </>
-            ) : valides ? <p>Aucun créneau d’élève à marquer ces jours-là.</p> : null}
-            {creneaux.dejaEncodes.length ? (
-              <p className="field-hint">{creneaux.dejaEncodes.length === 1 ? '1 créneau a déjà sa séance : il ne change pas.' : `${creneaux.dejaEncodes.length} créneaux ont déjà leur séance : ils ne changent pas.`}</p>
             ) : null}
+            <RemarquesCreneaux creneaux={creneaux} />
           </div>
           <div className="fiche-actions">
             <Button type="submit" variante="primaire" raison={raison}>Marquer ces créneaux</Button>
