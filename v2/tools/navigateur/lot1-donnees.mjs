@@ -88,14 +88,19 @@ await page.getByRole('heading', { name: 'Agenda', level: 1 }).waitFor();
 const nbActivites = await page.locator('.evt').count();
 ok(nbActivites > 0, `agenda : des activités sont visibles (${nbActivites})`);
 await page.locator('.evt').first().click();
-await page.getByRole('button', { name: /^Supprimer/ }).click();
+// Le panneau demande d'abord « Annuler ou supprimer ? » (bouton en haut du panneau).
+const choisirSupprimer = async () => {
+  await page.getByRole('button', { name: 'Annuler ou supprimer…' }).click();
+  await page.getByRole('dialog', { name: 'Annuler ou supprimer ?' }).getByRole('button', { name: /^Supprimer/ }).first().click();
+};
+await choisirSupprimer();
 const confirmation = page.getByRole('dialog', { name: 'Supprimer cette activité ?' });
 await confirmation.waitFor();
 ok(await page.locator('.evt').count() === nbActivites, 'agenda : « Supprimer » n’efface rien tout de suite');
 ok(await page.evaluate(() => document.activeElement?.textContent?.trim()) === 'Annuler', 'agenda : le focus est sur « Annuler »');
 await confirmation.getByRole('button', { name: 'Annuler' }).click();
 ok(await page.locator('.evt').count() === nbActivites, 'agenda : « Annuler » ne supprime rien');
-await page.getByRole('button', { name: /^Supprimer/ }).click();
+await choisirSupprimer();
 await confirmation.getByRole('button', { name: 'Supprimer', exact: true }).click();
 await page.getByText('Activité supprimée').waitFor();
 ok(await page.locator('.evt').count() === nbActivites - 1, 'agenda : après confirmation, l’activité disparaît');

@@ -11,6 +11,7 @@ import type { Eleve } from '../../domain/types.ts';
 import { BrouillonRetrouve } from '../../ui/BrouillonRetrouve.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { ChampSuggestions } from '../../ui/ChampSuggestions.tsx';
+import { AnnulerOuSupprimer } from './AnnulerOuSupprimer.tsx';
 import { ChampsRemplacement } from './ChampsRemplacement.tsx';
 import { ConfirmerAbandon } from '../../ui/ConfirmerAbandon.tsx';
 import { Field, Input, Select, Textarea } from '../../ui/Field.tsx';
@@ -168,6 +169,11 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
           <Button variante="primaire" onClick={() => onEncoder(occurrence)}>{occurrence.statut === 'realise' ? 'Ouvrir la séance' : 'Encoder la séance'}</Button>
         </div>
       ) : null}
+      {occurrence ? (
+        <div className="actions">
+          <AnnulerOuSupprimer occurrence={occurrence} serie={serie && !remplacement} onAnnuler={onAnnuler} onSupprimer={onSupprimer} />
+        </div>
+      ) : null}
       {occurrence ? <p className="liste-detail">{jourComplet(occurrence.date)} · {occurrence.statut === 'annule' ? 'Annulé' : occurrence.statut === 'realise' ? 'Réalisé' : 'Prévu'}</p> : null}
 
       <div className="field">
@@ -281,8 +287,6 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
       {occurrence ? (
         <div className="actions">
           <Button onClick={() => onDupliquer(occurrence)}>Dupliquer à la semaine suivante</Button>
-          <Button onClick={() => onAnnuler(occurrence)}>{occurrence.statut === 'annule' ? 'Rétablir' : 'Annuler l’activité'}</Button>
-          <Button variante="discret" onClick={() => onSupprimer(occurrence, porteeEffective)}>Supprimer{serie ? (porteeEffective === 'serie' ? ' la série' : ' cette date') : ''}</Button>
         </div>
       ) : null}
       <ConfirmerAbandon ouvert={confirmation} perte="Les changements faits dans ce panneau ne sont pas enregistrés." onContinuer={() => setConfirmation(false)} onAbandonner={() => { onEffacerBrouillon?.(); onFermer(); }} />

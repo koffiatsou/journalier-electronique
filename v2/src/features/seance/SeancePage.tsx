@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Seance } from '../../domain/types.ts';
 import type { Magasin } from '../../state/store.ts';
 import { useMagasin } from '../../state/store.ts';
@@ -16,6 +16,7 @@ import { ConfirmerAbandon } from '../../ui/ConfirmerAbandon.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { annulerCorrection, attendreFinRepli, programmerCorrection } from './defilement.ts';
 import { BarreEtapes } from './BarreEtapes.tsx';
+import { useBarreSousClavier } from './barreClavier.ts';
 import { aCompetenceSaisie, champsEnErreur, etatsEtapes, INDEX_COMPETENCE, progression, resumesEtapes, seanceDeLEleveVu, seanceVide, verifier } from './brouillon.ts';
 import { competenceMasqueeEnregistree, retenirCompetenceMasquee } from '../../ui/competenceMasquee.ts';
 import {
@@ -36,12 +37,6 @@ const reduireMouvement = (): boolean => globalThis.matchMedia?.('(prefers-reduce
 /** « 7 nov. 2026, 10:12 » : le moment de la dernière saisie, dans la langue de l'appareil. */
 const quand = (iso: string): string => new Date(iso).toLocaleString('fr-BE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-/** Barre d'enregistrement : jamais cachée dans les premiers pixels de la page ni près du bas ; un défilement de moins de quelques pixels ne compte pas. */
-const DISTANCE_HAUT_BARRE_PX = 150;
-const DISTANCE_BAS_BARRE_PX = 240;
-const SEUIL_DEFILEMENT_BARRE_PX = 12;
-/** Durée pendant laquelle un défilement suit un changement de rubrique (repli, défilement animé, seconde visée) : il ne cache pas la barre. */
-const DUREE_DEFILEMENT_PROGRAMME_MS = 1800;
 
 export function SeancePage({ magasin, onAller }: { magasin: Magasin; onAller: Aller }) {
   const eleves = useMagasin(magasin, (e) => e.eleves);
@@ -105,49 +100,11 @@ export function SeancePage({ magasin, onAller }: { magasin: Magasin; onAller: Al
   /** Seconde visée en attente : annulée dès qu'une autre navigation commence (sinon elle tirerait la page vers une ancienne rubrique). */
   useEffect(() => annulerCorrection, []);
 
-  /**
-   * Tablette et téléphone : la barre fixe recouvre des champs au milieu de la page. Elle s'efface quand on descend et revient dès qu'on remonte,
-   * en haut de page et près du bas (là où l'on enregistre). Un attribut sur la page la cache (seance.css, écrans tactiles seulement).
-   */
-  const defilementProgrammeJusqua = useRef(0);
-  useEffect(() => {
-    const racine = document.documentElement;
-    let derniere = window.scrollY;
-    const surDefilement = () => {
-      const y = window.scrollY;
-      // Le défilement lancé par le changement de rubrique n'est pas une descente voulue : la barre reste visible.
-      if (Date.now() < defilementProgrammeJusqua.current) { derniere = y; racine.removeAttribute('data-barre-cachee'); return; }
-      const presDuBas = y + window.innerHeight >= document.documentElement.scrollHeight - DISTANCE_BAS_BARRE_PX;
-      if (y < DISTANCE_HAUT_BARRE_PX || presDuBas || y < derniere - SEUIL_DEFILEMENT_BARRE_PX) racine.removeAttribute('data-barre-cachee');
-      else if (y > derniere + SEUIL_DEFILEMENT_BARRE_PX) racine.setAttribute('data-barre-cachee', '');
-      if (Math.abs(y - derniere) > SEUIL_DEFILEMENT_BARRE_PX) derniere = y;
-    };
-    window.addEventListener('scroll', surDefilement, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', surDefilement);
-      racine.removeAttribute('data-barre-cachee');
-    };
-  }, []);
-
-  /** Pendant la saisie dans un champ, le clavier virtuel d'une tablette fait remonter la barre fixe au milieu de l'écran : un attribut sur la page la fait cacher (seance.css). */
-  useEffect(() => {
-    const racine = document.documentElement;
-    const estChampDeSaisie = (cible: EventTarget | null): boolean =>
-      cible instanceof HTMLTextAreaElement || cible instanceof HTMLSelectElement || (cible instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit'].includes(cible.type));
-    const entrer = (e: FocusEvent) => { if (estChampDeSaisie(e.target)) racine.setAttribute('data-saisie', ''); };
-    const sortir = () => racine.removeAttribute('data-saisie');
-    document.addEventListener('focusin', entrer);
-    document.addEventListener('focusout', sortir);
-    return () => {
-      document.removeEventListener('focusin', entrer);
-      document.removeEventListener('focusout', sortir);
-      sortir();
-    };
-  }, []);
+  // Barre « Enregistrer » : toujours visible, cachée seulement quand le clavier virtuel est ouvert (barreClavier.ts).
+  useBarreSousClavier();
 
   const aller = (i: number) => {
     annulerCorrection();
-    defilementProgrammeJusqua.current = Date.now() + DUREE_DEFILEMENT_PROGRAMME_MS;
     // Une rubrique ouverte AU-DESSUS de la cible se referme : on attend la fin du repli, sinon la cible bouge pendant le défilement.
     const precedente = ouvert >= 0 && ouvert < i ? document.getElementById(`etape-corps-${ouvert + 1}`) : null;
     setOuvert(i);
