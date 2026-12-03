@@ -33,8 +33,15 @@ export function ChampSuggestions({ value, onChange, suggestions, pastille = fals
 
   // Une valeur effacée ou changée ailleurs (brouillon repris, autre élève) rouvre le champ.
   useEffect(() => { if (valeur === '') setConfirmee(false); }, [valeur]);
+  /** Vrai entre le toucher sur la pastille et le retour du champ : le champ reprend alors le focus. */
+  const focusAuRetour = useRef(false);
   // Après Entrée le champ disparaît : le focus passe à la pastille pour ne pas être perdu.
-  useEffect(() => { if (libre) pastilleLibre.current?.focus(); }, [libre]);
+  // Après un toucher sur la pastille, le champ revient et reprend le curseur dans l'effet qui suit son affichage :
+  // à l'image suivante (requestAnimationFrame), React n'a pas toujours remis le champ et le focus était perdu.
+  useEffect(() => {
+    if (libre) { pastilleLibre.current?.focus(); return; }
+    if (focusAuRetour.current) { focusAuRetour.current = false; champ.current?.focus(); }
+  }, [libre]);
 
   const confirmer = () => {
     const propre = graphieConnue(value, choix);
@@ -47,8 +54,8 @@ export function ChampSuggestions({ value, onChange, suggestions, pastille = fals
     if (pastille) confirmer();
   };
   const reouvrir = () => {
+    focusAuRetour.current = true;
     setConfirmee(false);
-    requestAnimationFrame(() => champ.current?.focus());
   };
   const basculer = (c: string) => onChange(valeur === c ? '' : c);
   const poserRef = (el: HTMLInputElement | null) => {

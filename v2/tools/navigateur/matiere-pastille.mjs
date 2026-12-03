@@ -14,6 +14,12 @@ const SORTIE = process.env.SORTIE ?? `${os.tmpdir()}/journalier-navigateur`;
 mkdirSync(SORTIE, { recursive: true });
 const erreurs = [];
 const ok = (cond, msg) => { if (!cond) throw new Error(`ÉCHEC : ${msg}`); console.log(`✓ ${msg}`); };
+/** Le focus arrive après l'affichage : on l'attend (5 s au plus) au lieu de le lire à l'instant, sinon le test dépend de la vitesse de la machine. */
+const aLeFocus = (cible) => cible.evaluate((e) => e === document.activeElement || new Promise((resoudre) => {
+  const fin = Date.now() + 5000;
+  const voir = () => { if (e === document.activeElement) resoudre(true); else if (Date.now() > fin) resoudre(false); else setTimeout(voir, 20); };
+  voir();
+}));
 
 const nav = await chromium.launch();
 const ctx = await nav.newContext({ viewport: { width: 1180, height: 820 }, locale: 'fr-BE' });
@@ -37,14 +43,14 @@ const libre = page.getByRole('button', { name: 'Modifier : Éducation physique' 
 await libre.waitFor();
 ok(await libre.getAttribute('aria-pressed') === 'true', 'séance : Entrée → la matière devient une pastille cochée');
 ok(await page.getByLabel('Matière', { exact: true }).count() === 0, 'séance : le champ est remplacé par la pastille');
-ok(await libre.evaluate((e) => e === document.activeElement), 'séance : le focus est sur la pastille (rien n’est perdu)');
+ok(await aLeFocus(libre), 'séance : le focus est sur la pastille (rien n’est perdu)');
 await page.screenshot({ path: `${SORTIE}/matiere-pastille.png` });
 
 await libre.click();
 const rouvert = page.getByLabel('Matière', { exact: true });
 await rouvert.waitFor();
 ok((await rouvert.inputValue()) === 'Éducation physique', 'séance : toucher la pastille rouvre le champ avec le texte');
-ok(await rouvert.evaluate((e) => e === document.activeElement), 'séance : le curseur est dans le champ');
+ok(await aLeFocus(rouvert), 'séance : le curseur est dans le champ');
 
 await rouvert.fill('mathematiques');
 await rouvert.press('Enter');
