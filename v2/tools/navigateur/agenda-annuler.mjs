@@ -91,7 +91,9 @@ await titre.press('Control+z');
 await attendre();
 ok((await outilsEnBase()).date === '2026-12-08', 'Ctrl+Z dans le champ Titre n’annule pas le déplacement');
 await page.getByLabel('Fermer le panneau').click();
-await page.getByRole('button', { name: 'Abandonner les modifications' }).click();
+// Ctrl+Z dans le champ a pu remettre le titre d'origine : la confirmation n'apparaît que s'il reste un changement.
+const abandonner = page.getByRole('button', { name: 'Abandonner les modifications' });
+if (await abandonner.isVisible()) await abandonner.click();
 
 ok(erreurs.length === 0, `aucune erreur dans la console${erreurs.length ? ` : ${erreurs.join(' | ')}` : ''}`);
 await navigateur.close();
