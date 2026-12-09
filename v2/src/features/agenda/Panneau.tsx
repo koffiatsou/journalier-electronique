@@ -29,7 +29,9 @@ interface Props {
   onEncoder: (o: Occurrence) => void;
   /** Cours dont la séance est encodée : ouvre la fenêtre « Dupliquer pour un autre élève ». Absent : pas de séance à dupliquer. */
   onDupliquerSeance?: (() => void) | undefined;
-  onDupliquer: (o: Occurrence) => void;
+  /** Garde l'activité pour la coller ailleurs : copie (plusieurs fois) ou déplacement (une fois). */
+  onCopier: (o: Occurrence) => void;
+  onCouper: (o: Occurrence) => void;
   onAnnuler: (o: Occurrence) => void;
   onRealiser: (o: Occurrence) => void;
   onSupprimer: (o: Occurrence, portee: Portee) => void;
@@ -44,7 +46,7 @@ interface Props {
 const TYPES = Object.keys(TYPES_LIBELLES) as TypeActivite[];
 
 /** Panneau d'une activité : création et modification, sans fenêtre modale. */
-export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFermer, onEncoder, onDupliquerSeance, onDupliquer, onAnnuler, onRealiser, onSupprimer, onMatiere, brouillon = null, onSaisie, onEffacerBrouillon }: Props) {
+export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFermer, onEncoder, onDupliquerSeance, onCopier, onCouper, onAnnuler, onRealiser, onSupprimer, onMatiere, brouillon = null, onSaisie, onEffacerBrouillon }: Props) {
   const a: Activite | null = occurrence?.activite ?? null;
   const base = useMemo<Activite>(() => a ?? creer({ type: 'eleve', date: nouveau?.date ?? '', debut: nouveau?.debut ?? 0, fin: nouveau?.fin ?? 0 }), [a, nouveau]);
   const [type, setType] = useState<TypeActivite>(base.type);
@@ -289,7 +291,8 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
       </div>
       {occurrence ? (
         <div className="actions">
-          <Button onClick={() => onDupliquer(occurrence)}>Dupliquer à la semaine suivante</Button>
+          <Button onClick={() => onCopier(occurrence)}>Copier</Button>
+          <Button onClick={() => onCouper(occurrence)}>Déplacer</Button>
         </div>
       ) : null}
       <ConfirmerAbandon ouvert={confirmation} perte="Les changements faits dans ce panneau ne sont pas enregistrés." onContinuer={() => setConfirmation(false)} onAbandonner={() => { onEffacerBrouillon?.(); onFermer(); }} />

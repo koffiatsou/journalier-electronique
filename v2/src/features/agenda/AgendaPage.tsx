@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   PERIODES_AGENDA, ajouterJours, ajouterMois, annuler, avertissementsEcoles, avertissementsVacances, calendrierConnu, couleursEleves, deplacer, dupliquer, ecoleDeOccurrence,
-  ecoleParDefaut, heuresDe, horairesReference, indexJour, jourMois, libelleHeures, lundiDe, marquerRealisee, nomJour,
+  ecoleParDefaut, heuresDe, horairesReference, indexJour, jourMois, libelle, libelleHeures, lundiDe, marquerRealisee, nomJour,
   notesDuJour, occurrencesAgenda as calculer, seancesMarquees, poserNoteJour, redimensionner, retirerNoteJour, seanceDuCreneau, seancesDuCours, semaine, semainesDuMois, supprimer, titreMois, titreSemaine, versISO
 } from '../../domain/agenda/index.ts';
 import type { Changement, Occurrence, Portee } from '../../domain/agenda/index.ts';
@@ -24,13 +24,17 @@ import { SuppressionCoursDialog } from './SuppressionCoursDialog.tsx';
 import type { Cible, ModeGeste } from './Grille.tsx';
 import { Panneau } from './Panneau.tsx';
 import { PanneauSeance } from './PanneauSeance.tsx';
+import { BandeauCollage } from './BandeauCollage.tsx';
+import { usePressePapiers } from './usePressePapiers.ts';
 import { DupliquerSeanceDialog } from '../seance/DupliquerSeanceDialog.tsx';
-import type { Seance } from '../../domain/types.ts';
+import type { Eleve, Seance } from '../../domain/types.ts';
 import { peutDupliquer } from '../../domain/journalier/index.ts';
 import type { Brouillon } from './Panneau.tsx';
 
 const ETROIT = '(max-width: 759px)';
 const LARGE = '(min-width: 1100px)';
+/** Souris ou pavé tactile : l'aide sur le glisser et les raccourcis ne sert à rien au doigt. */
+const POINTEUR_FIN = '(pointer: fine)';
 
 function useMedia(requete: string): boolean {
   const [v, setV] = useState(() => globalThis.matchMedia?.(requete).matches ?? false);
@@ -48,6 +52,12 @@ function useMedia(requete: string): boolean {
 function jourDeDepart(): string {
   const t = versISO(new Date());
   return indexJour(t) > 4 ? lundiDe(ajouterJours(t, 7)) : t;
+}
+
+/** Nom affiché de l'élève d'une activité (vide pour une activité sans élève). */
+function nomEleveDe(eleves: readonly Eleve[], id: string | undefined): string | undefined {
+  const e = eleves.find((x) => x.id === id);
+  return e ? nomAffiche(e) : undefined;
 }
 
 /** Séance encodée que montre une case : la séance elle-même (sans planification) ou celle du créneau d'un cours d'élève. */
@@ -69,6 +79,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   const brouillonActivite = useMagasin(magasin, (s) => s.brouillonActivite);
   const etroit = useMedia(ETROIT);
   const large = useMedia(LARGE);
+  const pointeurFin = useMedia(POINTEUR_FIN);
   const [focus, setFocus] = useState(jourDeDepart);
   const [vue, setVue] = useState<'semaine' | 'jour' | 'mois'>('semaine');
   const [horairesOuverts, setHorairesOuverts] = useState(false);
@@ -123,6 +134,10 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   const retenirMatiere = (eleveId: string, matiere: string) => { void magasin.retenirMatiere(eleveId, matiere); };
   const naviguer = (n: number) => setFocus((f) => (mois ? ajouterMois(f, n) : ajouterJours(f, vueEffective === 'jour' ? n : n * 7)));
   const fermer = () => { setSelection(null); setBrouillon(null); };
+  const collage = usePressePapiers({ selection: occSelection, occurrences: toutes, appliquer, annoncer });
+  /** Garde l'activité du panneau et le referme : la grille reste visible pour choisir le créneau. */
+  const garderDuPanneau = (o: Occurrence, mode: 'copie' | 'coupe') => { collage.garder(o, mode); fermer(); };
+  const nomCollage = collage.pp ? libelle(collage.pp.o.activite, nomEleveDe(eleves, collage.pp.o.activite.eleveId)) : '';
 
   const geste = (o: Occurrence, mode: ModeGeste, c: Cible) => {
     if (o.seanceId) return;
@@ -286,6 +301,8 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
 
 
 
+      {collage.pp ? <BandeauCollage pp={collage.pp} nom={nomCollage} onTerminer={collage.terminer} /> : null}
+
       <div className={`agenda-corps ${panneauOuvert && large ? 'avec-panneau' : ''}`}>
         {mois ? (
           <Mois jour={focus} periodes={horaires} alertes={alertes} occurrences={visibles} eleves={eleves} couleurs={couleurs} aujourdhui={aujourdhui}
@@ -294,6 +311,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
             onJour={(date) => { fermer(); setFocus(date); setVue('jour'); }}
             onCreer={(date) => { setSelection(null); setBrouillon({ date, debut: 0, fin: 0 }); }}
             notesDe={notesDe} onNote={(note) => setNoteOuverte({ note, date: note.du })}
+            collage={collage.pp !== null} onColler={(date) => collage.collerSur({ date, debut: collage.pp?.o.debut ?? 0 })}
             onDeplacer={(o, date, copier) => (o.seanceId ? undefined : copier
               ? appliquer(dupliquer(o, date, o.debut), 'Activité dupliquée')
               : appliquer(deplacer(o, date, o.debut), 'Activité déplacée'))} />
@@ -302,7 +320,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
             selection={occSelection?.cle ?? null} ecoleDe={ecoleDe} plusieurs={plusieurs} alertes={alertes}
             onSelection={(o) => { setBrouillon(null); setSelection(o.cle); }}
             onCreer={(date, debut, fin) => { setSelection(null); setBrouillon({ date, debut, fin }); }}
-            onGeste={geste} notesDe={notesDe} onNote={(note) => setNoteOuverte({ note, date: note.du })} />
+            onGeste={geste} collage={collage.pp !== null} onColler={(date, debut) => collage.collerSur({ date, debut })} notesDe={notesDe} onNote={(note) => setNoteOuverte({ note, date: note.du })} />
         )}
         {occSelection?.seanceId ? (
           <PanneauSeance key={occSelection.cle} occurrence={occSelection} periodes={horaires} heures={plusieurs ? libelleHeures(heuresDe(ecoleDe(occSelection), occSelection.debut, occSelection.fin)) : undefined} eleves={eleves} seance={seanceSelection} onOuvrir={ouvrirSeance} onDupliquer={seanceADupliquer ? () => setADupliquer(seanceADupliquer) : undefined} onSupprimer={(o) => demanderSuppression(o, 'occurrence')} onFermer={fermer} />
@@ -310,18 +328,14 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
           <Panneau key={occSelection.cle} occurrence={occSelection} ecoles={ecoles} nouveau={null} eleves={eleves}
             onChanger={(c) => appliquer(c, 'Activité enregistrée')} onFermer={fermer} onEncoder={encoder}
             onDupliquerSeance={seanceADupliquer ? () => setADupliquer(seanceADupliquer) : undefined}
-            onDupliquer={(o) => {
-              // Une série existe déjà la semaine suivante : dupliquer y poserait un doublon exact.
-              if (o.activite.repetition === 'hebdomadaire') { annoncer('Cette activité se répète déjà chaque semaine : rien à dupliquer.'); return; }
-              appliquer(dupliquer(o, ajouterJours(o.date, 7), o.debut), 'Dupliquée à la semaine suivante'); fermer();
-            }}
+            onCopier={(o) => garderDuPanneau(o, 'copie')} onCouper={(o) => garderDuPanneau(o, 'coupe')}
             onAnnuler={(o) => { appliquer(annuler(o, o.statut !== 'annule'), o.statut === 'annule' ? 'Activité rétablie' : 'Activité annulée'); fermer(); }}
             onRealiser={(o) => { appliquer(marquerRealisee(o, o.statut !== 'realise')); fermer(); }}
             onSupprimer={demanderSuppression} onMatiere={retenirMatiere} />
         ) : brouillon ? (
           <Panneau key={`n-${brouillon.date}-${brouillon.debut}`} occurrence={null} ecoles={ecoles} nouveau={brouillon} eleves={eleves}
             onChanger={(c) => appliquer(c, 'Activité ajoutée')} onFermer={fermer} onEncoder={encoder}
-            onDupliquer={() => undefined} onAnnuler={() => undefined} onRealiser={() => undefined} onSupprimer={() => undefined} onMatiere={retenirMatiere}
+            onCopier={() => undefined} onCouper={() => undefined} onAnnuler={() => undefined} onRealiser={() => undefined} onSupprimer={() => undefined} onMatiere={retenirMatiere}
             brouillon={brouillonActivite} onSaisie={(c) => magasin.enregistrerBrouillonActivite(c)} onEffacerBrouillon={() => { void magasin.effacerBrouillonActivite(); }} />
         ) : null}
       </div>
@@ -329,6 +343,12 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
       <p className="legende-signes" aria-label="Légende des signes">
         <span>✓ séance réalisée</span> · <span>✕ absence (séance non tenue)</span> · <span>barré et hachuré : annulé</span> · <span>fond uni : jour férié</span> · <span>fond hachuré : vacances</span>
       </p>
+      {pointeurFin && !etroit ? (
+        <p className="aide-gestes">
+          Souris : glissez une case pour la déplacer ; avec Alt ou Ctrl (⌥ ou ⌘ sur Mac) pour la copier. Clavier : sélectionnez une case,
+          Ctrl+C pour la copier ou Ctrl+X pour la déplacer, puis Ctrl+V sur le créneau sous la souris (⌘ sur Mac) ; Échap pour terminer.
+        </p>
+      ) : null}
 
       <DupliquerSeanceDialog source={aDupliquer} eleves={eleves} onFermer={() => setADupliquer(null)}
         onDupliquer={(copie) => { magasin.preparerSeance(copie); globalThis.location.hash = '/seance'; }} />
