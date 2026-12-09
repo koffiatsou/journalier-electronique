@@ -15,11 +15,13 @@ interface Props {
   seance: Seance | undefined;
   onOuvrir: (o: Occurrence) => void;
   onSupprimer: (o: Occurrence) => void;
+  /** Ouvre la fenêtre « Dupliquer pour un autre élève » ; absent pour une séance qui ne se duplique pas (absence, cours suspendu). */
+  onDupliquer?: (() => void) | undefined;
   onFermer: () => void;
 }
 
 /** Panneau d'une séance réalisée sans planification : on la retrouve ici, on l'ouvre pour la relire, la modifier ou la supprimer (rien à planifier). */
-export function PanneauSeance({ occurrence, periodes, heures, eleves, seance, onOuvrir, onSupprimer, onFermer }: Props) {
+export function PanneauSeance({ occurrence, periodes, heures, eleves, seance, onOuvrir, onSupprimer, onDupliquer, onFermer }: Props) {
   const racine = useRef<HTMLElement>(null);
   const recouvre = useTiroir(racine, { actif: true, onFermer });
   const eleve = eleves.find((e) => e.id === occurrence.activite.eleveId);
@@ -40,6 +42,7 @@ export function PanneauSeance({ occurrence, periodes, heures, eleves, seance, on
       <p className="liste-detail">Séance enregistrée sans planification : elle vient du Journalier et apparaît ici automatiquement.</p>
       <div className="actions">
         <Button variante="primaire" onClick={() => onOuvrir(occurrence)}>Ouvrir la séance</Button>
+        {onDupliquer ? <Button onClick={onDupliquer}>Dupliquer pour un autre élève</Button> : null}
         <Button variante="discret" onClick={() => onSupprimer(occurrence)}>Supprimer</Button>
       </div>
     </section>

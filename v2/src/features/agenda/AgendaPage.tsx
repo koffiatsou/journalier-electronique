@@ -24,6 +24,9 @@ import { SuppressionCoursDialog } from './SuppressionCoursDialog.tsx';
 import type { Cible, ModeGeste } from './Grille.tsx';
 import { Panneau } from './Panneau.tsx';
 import { PanneauSeance } from './PanneauSeance.tsx';
+import { DupliquerSeanceDialog } from '../seance/DupliquerSeanceDialog.tsx';
+import type { Seance } from '../../domain/types.ts';
+import { peutDupliquer } from '../../domain/journalier/index.ts';
 import type { Brouillon } from './Panneau.tsx';
 
 const ETROIT = '(max-width: 759px)';
@@ -45,6 +48,13 @@ function useMedia(requete: string): boolean {
 function jourDeDepart(): string {
   const t = versISO(new Date());
   return indexJour(t) > 4 ? lundiDe(ajouterJours(t, 7)) : t;
+}
+
+/** Séance encodée que montre une case : la séance elle-même (sans planification) ou celle du créneau d'un cours d'élève. */
+function seanceDeOccurrence(o: Occurrence, seances: readonly Seance[]): Seance | undefined {
+  if (o.seanceId) return seances.find((x) => x.id === o.seanceId);
+  if (o.activite.type !== 'eleve') return undefined;
+  return seanceDuCreneau(o.activite, o.date, o.debut, o.fin, seances);
 }
 
 export function AgendaPage({ magasin }: { magasin: Magasin }) {
@@ -95,6 +105,10 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   const alertes = useMemo(() => new Set(avertissements.flatMap((a) => a.cles)), [avertissements]);
   const notesDe = (date: string) => notesDuJour(notesJour, date, ecoleFiltree?.id);
   const occSelection = selection ? toutes.find((o) => o.cle === selection) ?? null : null;
+  const seanceSelection = occSelection ? seanceDeOccurrence(occSelection, seances) : undefined;
+  const seanceADupliquer = seanceSelection && peutDupliquer(seanceSelection) ? seanceSelection : undefined;
+  /** Séance dont la fenêtre « Dupliquer pour un autre élève » est ouverte. */
+  const [aDupliquer, setADupliquer] = useState<Seance | null>(null);
   const panneauOuvert = Boolean(occSelection || brouillon);
   const aujourdhui = versISO(new Date());
 
@@ -291,10 +305,11 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
             onGeste={geste} notesDe={notesDe} onNote={(note) => setNoteOuverte({ note, date: note.du })} />
         )}
         {occSelection?.seanceId ? (
-          <PanneauSeance key={occSelection.cle} occurrence={occSelection} periodes={horaires} heures={plusieurs ? libelleHeures(heuresDe(ecoleDe(occSelection), occSelection.debut, occSelection.fin)) : undefined} eleves={eleves} seance={seances.find((x) => x.id === occSelection.seanceId)} onOuvrir={ouvrirSeance} onSupprimer={(o) => demanderSuppression(o, 'occurrence')} onFermer={fermer} />
+          <PanneauSeance key={occSelection.cle} occurrence={occSelection} periodes={horaires} heures={plusieurs ? libelleHeures(heuresDe(ecoleDe(occSelection), occSelection.debut, occSelection.fin)) : undefined} eleves={eleves} seance={seanceSelection} onOuvrir={ouvrirSeance} onDupliquer={seanceADupliquer ? () => setADupliquer(seanceADupliquer) : undefined} onSupprimer={(o) => demanderSuppression(o, 'occurrence')} onFermer={fermer} />
         ) : occSelection ? (
           <Panneau key={occSelection.cle} occurrence={occSelection} ecoles={ecoles} nouveau={null} eleves={eleves}
             onChanger={(c) => appliquer(c, 'Activité enregistrée')} onFermer={fermer} onEncoder={encoder}
+            onDupliquerSeance={seanceADupliquer ? () => setADupliquer(seanceADupliquer) : undefined}
             onDupliquer={(o) => {
               // Une série existe déjà la semaine suivante : dupliquer y poserait un doublon exact.
               if (o.activite.repetition === 'hebdomadaire') { annoncer('Cette activité se répète déjà chaque semaine : rien à dupliquer.'); return; }
@@ -314,6 +329,9 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
       <p className="legende-signes" aria-label="Légende des signes">
         <span>✓ séance réalisée</span> · <span>✕ absence (séance non tenue)</span> · <span>barré et hachuré : annulé</span> · <span>fond uni : jour férié</span> · <span>fond hachuré : vacances</span>
       </p>
+
+      <DupliquerSeanceDialog source={aDupliquer} eleves={eleves} onFermer={() => setADupliquer(null)}
+        onDupliquer={(copie) => { magasin.preparerSeance(copie); globalThis.location.hash = '/seance'; }} />
 
       <SemaineTypeDialog ouvert={semaineTypeOuverte} jour={jourCourant} aujourdhui={aujourdhui} modele={semaineType} periodes={horaires}
         eleves={eleves} activites={activites} seances={seances} onFermer={() => setSemaineTypeOuverte(false)}
