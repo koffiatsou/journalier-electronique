@@ -26,6 +26,7 @@ import { Panneau } from './Panneau.tsx';
 import { PanneauSeance } from './PanneauSeance.tsx';
 import { DupliquerSeanceDialog } from '../seance/DupliquerSeanceDialog.tsx';
 import type { Seance } from '../../domain/types.ts';
+import { peutDupliquer } from '../../domain/journalier/index.ts';
 import type { Brouillon } from './Panneau.tsx';
 
 const ETROIT = '(max-width: 759px)';
@@ -105,6 +106,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   const notesDe = (date: string) => notesDuJour(notesJour, date, ecoleFiltree?.id);
   const occSelection = selection ? toutes.find((o) => o.cle === selection) ?? null : null;
   const seanceSelection = occSelection ? seanceDeOccurrence(occSelection, seances) : undefined;
+  const seanceADupliquer = seanceSelection && peutDupliquer(seanceSelection) ? seanceSelection : undefined;
   /** Séance dont la fenêtre « Dupliquer pour un autre élève » est ouverte. */
   const [aDupliquer, setADupliquer] = useState<Seance | null>(null);
   const panneauOuvert = Boolean(occSelection || brouillon);
@@ -303,11 +305,11 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
             onGeste={geste} notesDe={notesDe} onNote={(note) => setNoteOuverte({ note, date: note.du })} />
         )}
         {occSelection?.seanceId ? (
-          <PanneauSeance key={occSelection.cle} occurrence={occSelection} periodes={horaires} heures={plusieurs ? libelleHeures(heuresDe(ecoleDe(occSelection), occSelection.debut, occSelection.fin)) : undefined} eleves={eleves} seance={seanceSelection} onOuvrir={ouvrirSeance} onDupliquer={() => setADupliquer(seanceSelection ?? null)} onSupprimer={(o) => demanderSuppression(o, 'occurrence')} onFermer={fermer} />
+          <PanneauSeance key={occSelection.cle} occurrence={occSelection} periodes={horaires} heures={plusieurs ? libelleHeures(heuresDe(ecoleDe(occSelection), occSelection.debut, occSelection.fin)) : undefined} eleves={eleves} seance={seanceSelection} onOuvrir={ouvrirSeance} onDupliquer={seanceADupliquer ? () => setADupliquer(seanceADupliquer) : undefined} onSupprimer={(o) => demanderSuppression(o, 'occurrence')} onFermer={fermer} />
         ) : occSelection ? (
           <Panneau key={occSelection.cle} occurrence={occSelection} ecoles={ecoles} nouveau={null} eleves={eleves}
             onChanger={(c) => appliquer(c, 'Activité enregistrée')} onFermer={fermer} onEncoder={encoder}
-            onDupliquerSeance={seanceSelection ? () => setADupliquer(seanceSelection) : undefined}
+            onDupliquerSeance={seanceADupliquer ? () => setADupliquer(seanceADupliquer) : undefined}
             onDupliquer={(o) => {
               // Une série existe déjà la semaine suivante : dupliquer y poserait un doublon exact.
               if (o.activite.repetition === 'hebdomadaire') { annoncer('Cette activité se répète déjà chaque semaine : rien à dupliquer.'); return; }

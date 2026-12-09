@@ -25,7 +25,7 @@ const creneau = (s: Seance): string => (s.periodeDebut === s.periodeFin ? s.peri
 
 /**
  * Fenêtre « Dupliquer pour un autre élève » : on choisit l'élève, et une nouvelle séance s'ouvre avec la partie commune
- * de la classe (créneau, cours, leçon, manuel, climat). La partie orthopédagogique reste à remplir.
+ * de la classe (créneau, cours, leçon, manuel, climat) ; seulement pour une séance tenue (`peutDupliquer`). La partie orthopédagogique reste à remplir.
  */
 export function DupliquerSeanceDialog({ source, eleves, onDupliquer, onFermer }: Props) {
   return (
@@ -54,7 +54,7 @@ function ChoixEleve({ source, eleves, onDupliquer, onFermer }: Props & { source:
   return (
     <>
       <p>Séance du {dateFR(source.date)}, {creneau(source)}{source.matiere ? ` — ${source.matiere}` : ''}{origine ? ` (${nomAffiche(origine)})` : ''}.</p>
-      <Field label="Élève" aide="La nouvelle séance reprend la date, les périodes, le cours, l’objectif de la leçon, le contenu vu en classe, le manuel et le climat de classe. La partie orthopédagogique reste à remplir.">
+      <Field label="Élève" aide="La nouvelle séance reprend la date, les périodes, le cours, l’enseignant, l’objectif de la leçon, le manuel et ses pages, et le climat de classe. La partie orthopédagogique reste à remplir.">
         {(id, champ) => (
           <Select id={id} value={eleveId} onChange={(ev) => setEleveId(ev.target.value)} {...champ}>
             {choix.memeClasse.length ? (

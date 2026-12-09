@@ -61,11 +61,13 @@ await page.screenshot({ path: `${SORTIE}/dupliquer-seance-copie.png`, fullPage: 
 // L'objectif de la leçon repris suffit au Journalier : pas de question « Aucun point noté ».
 await page.getByRole('button', { name: 'Enregistrer la séance' }).click();
 await page.locator('.seance-dupliquer').waitFor();
+await page.screenshot({ path: `${SORTIE}/dupliquer-seance-bandeau.png` });
 const toutes = await lireBase(page, 'seances');
 const copie = toutes.find((x) => x.id !== 's-origine');
 ok(toutes.length === 2 && copie?.eleveId === 'test-gamma', 'la copie est enregistrée pour l’élève choisi');
-ok(copie.contenuClasse === 'Exercices p. 12' && copie.climat === 'agite' && copie.enseignant === 'M. Fictif', 'contenu vu en classe, climat et enseignant sont repris');
+ok(copie.climat === 'agite' && copie.enseignant === 'M. Fictif', 'climat et enseignant sont repris');
 ok(copie.observations.length === 0 && copie.remarque === '' && copie.monObjectif === '', 'rien de propre à l’élève d’origine (observations, remarque, mon objectif)');
+ok(copie.contenuClasse === '', '« Contenu vu en classe » (caché pour un élève présent) n’est pas recopié');
 
 // 3. Juste après l'enregistrement : la proposition de dupliquer encore (troisième élève de la classe).
 await page.locator('.seance-dupliquer').getByRole('button', { name: 'Dupliquer pour un autre élève' }).click();
@@ -85,8 +87,20 @@ const bouton = page.getByRole('button', { name: 'Dupliquer pour un autre élève
 ok((await bouton.getAttribute('aria-disabled')) === null, 'séance ouverte sans changement : la duplication est possible');
 await page.getByLabel('Objectif de la leçon').fill('Changement non enregistré');
 ok((await bouton.getAttribute('aria-disabled')) === 'true', 'après un changement non enregistré, il faut d’abord enregistrer');
+await page.screenshot({ path: `${SORTIE}/dupliquer-seance-modification.png` });
 
-// 5. Un cours planifié dont la séance est encodée : le panneau de l'activité propose aussi la duplication ; un cours sans séance, non.
+// 5. Une séance d'absence (co-intervention) ne se duplique pas.
+await ecrireBase(page, 'seances', { ...origine, id: 's-coteach', date: '2026-10-23', periodeDebut: '6e H', periodeFin: '6e H', presence: 'absent_eleve_coteach', observations: [] });
+await recharger(page);
+await page.getByRole('link', { name: 'Agenda' }).click();
+await page.getByRole('button', { name: 'Semaine précédente' }).click();
+await page.locator('.evt', { hasText: /Alpha/ }).last().click();
+const panneauSeance = page.getByRole('region', { name: 'Séance réalisée' });
+await panneauSeance.waitFor();
+ok(/vendredi 23/.test(await panneauSeance.innerText()), 'la case ouverte est celle de la co-intervention (vendredi 23)');
+ok((await panneauSeance.getByRole('button', { name: 'Dupliquer pour un autre élève' }).count()) === 0, 'élève absent (co-intervention) : pas de duplication proposée');
+
+// 6. Un cours planifié dont la séance est encodée : le panneau de l'activité propose aussi la duplication ; un cours sans séance, non.
 await ecrireBase(page, 'activites', { id: 'act-planifie', type: 'eleve', eleveId: 'demo-alpha', titre: '', matiere: 'Mathématiques', lieu: '', note: '', date: '2026-10-21', debut: 1, fin: 2, repetition: 'aucune', creeLe: '2026-10-20T10:00:00Z', modifieLe: '2026-10-20T10:00:00Z' });
 await ecrireBase(page, 'activites', { id: 'act-a-venir', type: 'eleve', eleveId: 'demo-alpha', titre: '', matiere: 'Français', lieu: '', note: '', date: '2026-10-28', debut: 4, fin: 4, repetition: 'aucune', creeLe: '2026-10-20T10:00:00Z', modifieLe: '2026-10-20T10:00:00Z' });
 await recharger(page);

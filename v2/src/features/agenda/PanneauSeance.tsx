@@ -15,8 +15,8 @@ interface Props {
   seance: Seance | undefined;
   onOuvrir: (o: Occurrence) => void;
   onSupprimer: (o: Occurrence) => void;
-  /** Ouvre la fenêtre « Dupliquer pour un autre élève » (séance trouvée seulement). */
-  onDupliquer: () => void;
+  /** Ouvre la fenêtre « Dupliquer pour un autre élève » ; absent pour une séance qui ne se duplique pas (absence, cours suspendu). */
+  onDupliquer?: (() => void) | undefined;
   onFermer: () => void;
 }
 
@@ -42,7 +42,7 @@ export function PanneauSeance({ occurrence, periodes, heures, eleves, seance, on
       <p className="liste-detail">Séance enregistrée sans planification : elle vient du Journalier et apparaît ici automatiquement.</p>
       <div className="actions">
         <Button variante="primaire" onClick={() => onOuvrir(occurrence)}>Ouvrir la séance</Button>
-        {seance ? <Button onClick={onDupliquer}>Dupliquer pour un autre élève</Button> : null}
+        {onDupliquer ? <Button onClick={onDupliquer}>Dupliquer pour un autre élève</Button> : null}
         <Button variante="discret" onClick={() => onSupprimer(occurrence)}>Supprimer</Button>
       </div>
     </section>

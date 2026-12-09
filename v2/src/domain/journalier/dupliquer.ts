@@ -5,11 +5,13 @@ import { defautsSeance } from '../referentiel/contexte.ts';
 /**
  * Champs repris quand une séance est dupliquée pour un autre élève : ce qui vaut pour toute la classe
  * (créneau, cours, leçon, manuel, climat). Décision de l'utilisateur (09/12/2026) : rien de la partie
- * orthopédagogique ni « Mon objectif », qui sont propres à chaque élève ; la présence repart à « présent ».
+ * orthopédagogique ni « Mon objectif », qui sont propres à chaque élève ; la copie est une séance « présent ».
+ * « Contenu vu en classe » n'y est pas : l'écran ne le montre que pour un élève absent (co-intervention), alors que le
+ * Journalier l'écrit dès qu'il est rempli ; recopié, ce serait un texte invisible et impossible à corriger.
  */
 export const CHAMPS_PARTIE_COMMUNE = [
   'date', 'periodeDebut', 'periodeFin', 'matiere', 'coursRemplace', 'enseignant',
-  'objectifLecon', 'contenuClasse', 'manuel', 'pagesManuel', 'climat', 'precisionClimat'
+  'objectifLecon', 'manuel', 'pagesManuel', 'climat', 'precisionClimat'
 ] as const satisfies readonly (keyof Seance)[];
 
 type ChampCommun = (typeof CHAMPS_PARTIE_COMMUNE)[number];
@@ -21,6 +23,14 @@ export type SeanceDupliquee = Pick<Seance, 'eleveId' | 'niveauScolaire' | 'forme
 export interface ChoixDuplication {
   memeClasse: Eleve[];
   autres: Eleve[];
+}
+
+/**
+ * Vrai pour une séance tenue (élève présent) : la seule qu'on duplique. Une absence, une co-intervention ou un cours
+ * suspendu ne se recopie pas en séance « présent » d'un autre élève (choix de prudence, 09/12/2026).
+ */
+export function peutDupliquer(s: Pick<Seance, 'presence'>): boolean {
+  return s.presence === 'present';
 }
 
 /**

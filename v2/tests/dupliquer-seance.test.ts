@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Eleve } from '../src/domain/types.ts';
-import { CHAMPS_PARTIE_COMMUNE, elevesPourDuplication, partieCommune } from '../src/domain/journalier/index.ts';
+import { CHAMPS_PARTIE_COMMUNE, elevesPourDuplication, partieCommune, peutDupliquer } from '../src/domain/journalier/index.ts';
 import { seance } from './fabrique.ts';
 
 const eleve = (id: string, extra: Partial<Eleve> = {}): Eleve => ({
@@ -23,7 +23,7 @@ describe('dupliquer une séance pour un autre élève', () => {
 
   it('ne reprend rien de propre à l’élève d’origine (partie orthopédagogique, mon objectif, présence)', () => {
     const copie: Record<string, unknown> = { ...partieCommune(source, eleve('beta')) };
-    for (const champ of ['id', 'monObjectif', 'observations', 'remarque', 'competences', 'aides', 'situationAide', 'interventions', 'suite', 'presence', 'profAbsent', 'transfert', 'creeLe']) {
+    for (const champ of ['id', 'contenuClasse', 'monObjectif', 'observations', 'remarque', 'competences', 'aides', 'situationAide', 'interventions', 'suite', 'presence', 'profAbsent', 'transfert', 'creeLe']) {
       assert.equal(champ in copie, false, champ);
     }
   });
@@ -44,6 +44,15 @@ describe('dupliquer une séance pour un autre élève', () => {
     const copie = partieCommune(seance({ eleveId: 'alpha' }), eleve('beta'));
     assert.equal('coursRemplace' in copie, false);
     assert.equal('climat' in copie, false);
+  });
+});
+
+describe('séances qu’on duplique', () => {
+  it('seulement une séance tenue (élève présent)', () => {
+    assert.equal(peutDupliquer({ presence: 'present' }), true);
+    for (const presence of ['absent_eleve', 'absent_eleve_coteach', 'absent_agent', 'cours_suspendu'] as const) {
+      assert.equal(peutDupliquer({ presence }), false, presence);
+    }
   });
 });
 

@@ -17,6 +17,7 @@ import { Dialog } from '../../ui/Dialog.tsx';
 import { annulerCorrection, attendreFinRepli, programmerCorrection } from './defilement.ts';
 import { BarreEtapes } from './BarreEtapes.tsx';
 import { DupliquerSeanceDialog } from './DupliquerSeanceDialog.tsx';
+import { peutDupliquer } from '../../domain/journalier/index.ts';
 import type { SeanceDupliquee } from '../../domain/journalier/index.ts';
 import { useBarreSousClavier } from './barreClavier.ts';
 import { aCompetenceSaisie, champsEnErreur, etatsEtapes, INDEX_COMPETENCE, progression, resumesEtapes, seanceDeLEleveVu, seanceVide, verifier } from './brouillon.ts';
@@ -93,6 +94,8 @@ function EcranSeance({ magasin, onAller, onOuvrirCopie }: PropsSeance & { onOuvr
   const [enregistree, setEnregistree] = useState<Seance | null>(null);
   /** Séance dont la fenêtre « Dupliquer pour un autre élève » est ouverte. */
   const [aDupliquer, setADupliquer] = useState<Seance | null>(null);
+  /** Version enregistrée de la séance ouverte : la copie part d'elle, jamais d'une saisie en cours. */
+  const enregistreeAvant = edition ? seances.find((x) => x.id === s.id) ?? null : null;
 
   const maj = useCallback((patch: Partial<Seance>) => {
     setS((cur) => ({ ...cur, ...patch, modifieLe: new Date().toISOString() }));
@@ -189,7 +192,8 @@ function EcranSeance({ magasin, onAller, onOuvrirCopie }: PropsSeance & { onOuvr
     const eleveId = s.eleveId;
     annoncer(suivante ? `Séance enregistrée. Séance de ${nomSuivant} à encoder, même créneau.` : 'Séance enregistrée', { libelle: 'Voir dans le Journalier', faire: () => onAller('journalier', { eleve: eleveId }) });
     setS(suivante ?? seanceVide(s.eleveId, s.date));
-    setEnregistree(aEnregistrer);
+    // Élève vu à la place : l'écran tient déjà sa séance préparée ; une duplication la jetterait sans prévenir.
+    setEnregistree(suivante || !peutDupliquer(aEnregistrer) ? null : aEnregistrer);
     setModifie(false);
     setOuvert(0);
     window.scrollTo({ top: 0 });
@@ -221,15 +225,15 @@ function EcranSeance({ magasin, onAller, onOuvrirCopie }: PropsSeance & { onOuvr
           </div>
         </div>
       ) : null}
-      {edition ? (
+      {edition && enregistreeAvant && peutDupliquer(enregistreeAvant) ? (
         <p className="seance-reglage">
           <Button raison={modifie ? 'Enregistrez d’abord vos modifications : la copie part de la séance enregistrée.' : undefined}
-            onClick={() => setADupliquer(seances.find((x) => x.id === s.id) ?? null)}>Dupliquer pour un autre élève</Button>
+            onClick={() => setADupliquer(enregistreeAvant)}>Dupliquer pour un autre élève</Button>
         </p>
       ) : null}
       {enregistree ? (
         <div className="seance-dupliquer" role="status">
-          <p>Séance de {nomAffiche(eleves.find((e) => e.id === enregistree.eleveId) ?? { prenom: '', nom: '' }) || 'l’élève'} enregistrée. Un autre élève de la classe a suivi le même cours ?</p>
+          <p>Un autre élève de la classe a suivi le même cours ? Dupliquez cette séance : la partie commune sera reprise.</p>
           <div className="fiche-actions">
             <Button variante="primaire" onClick={() => setADupliquer(enregistree)}>Dupliquer pour un autre élève</Button>
             <Button variante="discret" onClick={() => setEnregistree(null)}>Non merci</Button>
