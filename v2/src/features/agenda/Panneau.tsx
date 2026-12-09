@@ -27,6 +27,8 @@ interface Props {
   onChanger: (c: Changement) => void;
   onFermer: () => void;
   onEncoder: (o: Occurrence) => void;
+  /** Cours dont la séance est encodée : ouvre la fenêtre « Dupliquer pour un autre élève ». Absent : pas de séance à dupliquer. */
+  onDupliquerSeance?: (() => void) | undefined;
   onDupliquer: (o: Occurrence) => void;
   onAnnuler: (o: Occurrence) => void;
   onRealiser: (o: Occurrence) => void;
@@ -42,7 +44,7 @@ interface Props {
 const TYPES = Object.keys(TYPES_LIBELLES) as TypeActivite[];
 
 /** Panneau d'une activité : création et modification, sans fenêtre modale. */
-export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFermer, onEncoder, onDupliquer, onAnnuler, onRealiser, onSupprimer, onMatiere, brouillon = null, onSaisie, onEffacerBrouillon }: Props) {
+export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFermer, onEncoder, onDupliquerSeance, onDupliquer, onAnnuler, onRealiser, onSupprimer, onMatiere, brouillon = null, onSaisie, onEffacerBrouillon }: Props) {
   const a: Activite | null = occurrence?.activite ?? null;
   const base = useMemo<Activite>(() => a ?? creer({ type: 'eleve', date: nouveau?.date ?? '', debut: nouveau?.debut ?? 0, fin: nouveau?.fin ?? 0 }), [a, nouveau]);
   const [type, setType] = useState<TypeActivite>(base.type);
@@ -167,6 +169,7 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
       {occurrence && occurrence.activite.type === 'eleve' && occurrence.statut !== 'annule' ? (
         <div className="actions encoder-haut">
           <Button variante="primaire" onClick={() => onEncoder(occurrence)}>{occurrence.statut === 'realise' ? 'Ouvrir la séance' : 'Encoder la séance'}</Button>
+          {onDupliquerSeance ? <Button onClick={onDupliquerSeance}>Dupliquer pour un autre élève</Button> : null}
         </div>
       ) : null}
       {occurrence ? (

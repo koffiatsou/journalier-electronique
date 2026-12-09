@@ -16,6 +16,8 @@ import { ConfirmerAbandon } from '../../ui/ConfirmerAbandon.tsx';
 import { Dialog } from '../../ui/Dialog.tsx';
 import { annulerCorrection, attendreFinRepli, programmerCorrection } from './defilement.ts';
 import { BarreEtapes } from './BarreEtapes.tsx';
+import { DupliquerSeanceDialog } from './DupliquerSeanceDialog.tsx';
+import type { SeanceDupliquee } from '../../domain/journalier/index.ts';
 import { useBarreSousClavier } from './barreClavier.ts';
 import { aCompetenceSaisie, champsEnErreur, etatsEtapes, INDEX_COMPETENCE, progression, resumesEtapes, seanceDeLEleveVu, seanceVide, verifier } from './brouillon.ts';
 import { competenceMasqueeEnregistree, retenirCompetenceMasquee } from '../../ui/competenceMasquee.ts';
@@ -38,7 +40,23 @@ const reduireMouvement = (): boolean => globalThis.matchMedia?.('(prefers-reduce
 const quand = (iso: string): string => new Date(iso).toLocaleString('fr-BE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 
-export function SeancePage({ magasin, onAller }: { magasin: Magasin; onAller: Aller }) {
+interface PropsSeance { magasin: Magasin; onAller: Aller }
+
+/**
+ * Écran Séance. Dupliquer une séance pour un autre élève ouvre une NOUVELLE séance sur ce même écran :
+ * la clé fait repartir l'écran de zéro (mode édition, brouillon, rubrique ouverte), comme une arrivée depuis l'agenda.
+ */
+export function SeancePage({ magasin, onAller }: PropsSeance) {
+  const [cle, setCle] = useState(0);
+  const ouvrirCopie = useCallback((copie: SeanceDupliquee) => {
+    magasin.preparerSeance(copie);
+    setCle((c) => c + 1);
+    window.scrollTo({ top: 0 });
+  }, [magasin]);
+  return <EcranSeance key={cle} magasin={magasin} onAller={onAller} onOuvrirCopie={ouvrirCopie} />;
+}
+
+function EcranSeance({ magasin, onAller, onOuvrirCopie }: PropsSeance & { onOuvrirCopie: (copie: SeanceDupliquee) => void }) {
   const eleves = useMagasin(magasin, (e) => e.eleves);
   const ecoles = useMagasin(magasin, (e) => e.ecoles);
   const seances = useMagasin(magasin, (e) => e.seances);
@@ -71,10 +89,16 @@ export function SeancePage({ magasin, onAller }: { magasin: Magasin; onAller: Al
   const erreurs = tentative ? champsEnErreur(s) : {};
   const [tiroir, setTiroir] = useState(false);
 
+  /** Séance qui vient d'être enregistrée : on propose de la dupliquer jusqu'à ce que la saisie suivante commence. */
+  const [enregistree, setEnregistree] = useState<Seance | null>(null);
+  /** Séance dont la fenêtre « Dupliquer pour un autre élève » est ouverte. */
+  const [aDupliquer, setADupliquer] = useState<Seance | null>(null);
+
   const maj = useCallback((patch: Partial<Seance>) => {
     setS((cur) => ({ ...cur, ...patch, modifieLe: new Date().toISOString() }));
     setModifie(true);
     setTentative(false);
+    setEnregistree(null);
   }, []);
 
   const reprendre = (b: BrouillonSeance) => { setS(b.seance); setProposition(null); setModifie(true); };
@@ -150,7 +174,8 @@ export function SeancePage({ magasin, onAller }: { magasin: Magasin; onAller: Al
     setDoublon(null);
     // Une matière ajoutée ou changée ici est gardée au dossier ; une ancienne, retirée du dossier depuis, n'y revient pas.
     const avant = seances.find((x) => x.id === s.id);
-    await magasin.enregistrerSeance(fixerManuel(fixerEnseignant(s, eleve), eleve));
+    const aEnregistrer = fixerManuel(fixerEnseignant(s, eleve), eleve);
+    await magasin.enregistrerSeance(aEnregistrer);
     if (s.matiere !== avant?.matiere || s.eleveId !== avant?.eleveId) await magasin.retenirMatiere(s.eleveId, s.matiere);
     await magasin.effacerBrouillonSeance();
     // Élève absent, un autre élève vu à la place : sa séance est préparée au même créneau.
@@ -164,6 +189,7 @@ export function SeancePage({ magasin, onAller }: { magasin: Magasin; onAller: Al
     const eleveId = s.eleveId;
     annoncer(suivante ? `Séance enregistrée. Séance de ${nomSuivant} à encoder, même créneau.` : 'Séance enregistrée', { libelle: 'Voir dans le Journalier', faire: () => onAller('journalier', { eleve: eleveId }) });
     setS(suivante ?? seanceVide(s.eleveId, s.date));
+    setEnregistree(aEnregistrer);
     setModifie(false);
     setOuvert(0);
     window.scrollTo({ top: 0 });
@@ -192,6 +218,21 @@ export function SeancePage({ magasin, onAller }: { magasin: Magasin; onAller: Al
           <div className="fiche-actions">
             <Button variante="primaire" onClick={() => reprendre(proposition)}>Reprendre ma saisie</Button>
             <Button onClick={repartir}>Repartir de zéro</Button>
+          </div>
+        </div>
+      ) : null}
+      {edition ? (
+        <p className="seance-reglage">
+          <Button raison={modifie ? 'Enregistrez d’abord vos modifications : la copie part de la séance enregistrée.' : undefined}
+            onClick={() => setADupliquer(seances.find((x) => x.id === s.id) ?? null)}>Dupliquer pour un autre élève</Button>
+        </p>
+      ) : null}
+      {enregistree ? (
+        <div className="seance-dupliquer" role="status">
+          <p>Séance de {nomAffiche(eleves.find((e) => e.id === enregistree.eleveId) ?? { prenom: '', nom: '' }) || 'l’élève'} enregistrée. Un autre élève de la classe a suivi le même cours ?</p>
+          <div className="fiche-actions">
+            <Button variante="primaire" onClick={() => setADupliquer(enregistree)}>Dupliquer pour un autre élève</Button>
+            <Button variante="discret" onClick={() => setEnregistree(null)}>Non merci</Button>
           </div>
         </div>
       ) : null}
@@ -254,6 +295,7 @@ export function SeancePage({ magasin, onAller }: { magasin: Magasin; onAller: Al
           <Button onClick={() => { void enregistrer({ vide: true }); }}>Enregistrer quand même</Button>
         </div>
       </Dialog>
+      <DupliquerSeanceDialog source={aDupliquer} eleves={eleves} onFermer={() => setADupliquer(null)} onDupliquer={onOuvrirCopie} />
       <ConfirmerAbandon ouvert={confirmerAnnulation} perte="Les changements faits à cette séance ne sont pas enregistrés." onContinuer={() => setConfirmerAnnulation(false)} onAbandonner={() => onAller('journalier', { eleve: s.eleveId })} />
     </div>
   );

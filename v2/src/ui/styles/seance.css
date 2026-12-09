@@ -236,6 +236,12 @@
   border: 1px solid var(--attention); border-radius: var(--r-m); background: var(--attention-soft);
 }
 .brouillon-retrouve p { margin: 0; }
+/* Séance tout juste enregistrée : proposition de la dupliquer pour un autre élève de la classe. */
+.seance-dupliquer {
+  display: grid; gap: var(--sp-3); margin-bottom: var(--sp-4); padding: var(--sp-4);
+  border: 1px solid var(--ok); border-radius: var(--r-m); background: var(--ok-soft);
+}
+.seance-dupliquer p { margin: 0; }
 
 /* Écran Séance : la barre d'étapes (collée en haut) et la barre « Enregistrer » (fixée en bas) cachent la page ; on réserve leur place.
    108 px = barre d'étapes (85) + air ; 112 px = barre « Enregistrer » (83) + espace sous elle (12) + air. */

@@ -32,7 +32,7 @@ export function manuelDuDossier(eleve: Pick<Eleve, 'enseignants'> | undefined, m
 }
 
 /** Même classe et même école (classe non vide), dossier actif, autre élève. */
-function memeClasse(a: Eleve, b: Eleve): boolean {
+export function memeClasse(a: Eleve, b: Eleve): boolean {
   const classe = cle(a.classe);
   return a.id !== b.id && !b.archiveLe && classe !== '' && cle(b.classe) === classe && cle(b.ecole) === cle(a.ecole);
 }
