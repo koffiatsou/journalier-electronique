@@ -12,3 +12,4 @@ export * from './vacances.ts';
 export * from './notesJour.ts';
 export * from './marquerCreneaux.ts';
 export * from './pressePapiers.ts';
+export * from './defaire.ts';

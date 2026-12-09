@@ -7,7 +7,8 @@ interface Options {
   selection: Occurrence | null;
   /** Cases affichées : sert à prévenir d'un créneau déjà occupé. */
   occurrences: readonly Occurrence[];
-  appliquer: (c: Changement, message?: string) => void;
+  /** Applique un changement (annulable : voir `useDefaire`). */
+  appliquer: (c: Changement, message: string) => void;
   annoncer: (texte: string) => void;
 }
 
@@ -22,7 +23,7 @@ export interface Collage {
 const SANS_COPIE = 'Une séance encodée sans planification ne se copie pas ici : ouvrez-la et choisissez « Dupliquer pour un autre élève ».';
 
 /** Vrai quand la touche part d'un champ de saisie ou qu'une fenêtre est ouverte : Ctrl+C / V y gardent leur sens habituel. */
-function toucheAilleurs(e: KeyboardEvent): boolean {
+export function toucheAilleurs(e: KeyboardEvent): boolean {
   const el = e.target instanceof Element ? e.target : null;
   if (el?.closest('input, textarea, select, [contenteditable="true"]')) return true;
   return document.querySelector('[aria-modal="true"], dialog[open]') !== null;
@@ -74,7 +75,8 @@ export function usePressePapiers({ selection, occurrences, appliquer, annoncer }
   useEffect(() => {
     const surTouche = (e: KeyboardEvent) => {
       const action = raccourciAgenda(e);
-      if (!action || toucheAilleurs(e)) return;
+      // Ctrl/Cmd+Z est traité par `useDefaire`.
+      if (!action || action === 'defaire' || toucheAilleurs(e)) return;
       const a = actuel.current;
       if (action === 'terminer') {
         if (a.pp) { e.preventDefault(); a.terminer(); }

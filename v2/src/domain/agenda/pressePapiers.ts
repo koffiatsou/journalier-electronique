@@ -20,7 +20,7 @@ export interface CibleCollage {
 }
 
 /** Action demandée au clavier dans l'agenda. */
-export type RaccourciAgenda = 'copier' | 'couper' | 'coller' | 'terminer';
+export type RaccourciAgenda = 'copier' | 'couper' | 'coller' | 'defaire' | 'terminer';
 
 /** Touches lues pour reconnaître un raccourci (sous-ensemble de `KeyboardEvent`). */
 export interface Touche {
@@ -31,11 +31,11 @@ export interface Touche {
   shiftKey: boolean;
 }
 
-const RACCOURCIS: Readonly<Record<string, RaccourciAgenda>> = { c: 'copier', x: 'couper', v: 'coller' };
+const RACCOURCIS: Readonly<Record<string, RaccourciAgenda>> = { c: 'copier', x: 'couper', v: 'coller', z: 'defaire' };
 
 /**
- * Raccourci de l'agenda : Ctrl (PC) ou Cmd (Mac) + C, X ou V ; Échap termine le collage.
- * Avec Maj ou Alt, ce n'est pas un raccourci de l'agenda (on laisse faire le navigateur).
+ * Raccourci de l'agenda : Ctrl (PC) ou Cmd (Mac) + C, X, V ou Z (défaire) ; Échap termine le collage.
+ * Avec Maj ou Alt (Ctrl+Maj+Z = refaire, non géré), ce n'est pas un raccourci de l'agenda (on laisse faire le navigateur).
  */
 export function raccourciAgenda(t: Touche): RaccourciAgenda | null {
   if (t.key === 'Escape') return 'terminer';

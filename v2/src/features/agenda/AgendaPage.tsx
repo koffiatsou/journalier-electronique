@@ -26,6 +26,7 @@ import { Panneau } from './Panneau.tsx';
 import { PanneauSeance } from './PanneauSeance.tsx';
 import { BandeauCollage } from './BandeauCollage.tsx';
 import { usePressePapiers } from './usePressePapiers.ts';
+import { useDefaire } from './useDefaire.ts';
 import { DupliquerSeanceDialog } from '../seance/DupliquerSeanceDialog.tsx';
 import type { Eleve, Seance } from '../../domain/types.ts';
 import { peutDupliquer } from '../../domain/journalier/index.ts';
@@ -130,20 +131,22 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
     return eleves.filter((e) => ids.has(e.id));
   }, [deLEcole, eleves]);
 
+  /** Gestes de la grille et collages : annulables par « Annuler » ou Ctrl/⌘+Z (lot P8). */
+  const appliquerAnnulable = useDefaire({ magasin, annoncer });
   const appliquer = (c: Changement, message?: string) => { void magasin.changerAgenda(c).then(() => { if (message) annoncer(message); }); };
   const retenirMatiere = (eleveId: string, matiere: string) => { void magasin.retenirMatiere(eleveId, matiere); };
   const naviguer = (n: number) => setFocus((f) => (mois ? ajouterMois(f, n) : ajouterJours(f, vueEffective === 'jour' ? n : n * 7)));
   const fermer = () => { setSelection(null); setBrouillon(null); };
-  const collage = usePressePapiers({ selection: occSelection, occurrences: toutes, appliquer, annoncer });
+  const collage = usePressePapiers({ selection: occSelection, occurrences: toutes, appliquer: appliquerAnnulable, annoncer });
   /** Garde l'activité du panneau et le referme : la grille reste visible pour choisir le créneau. */
   const garderDuPanneau = (o: Occurrence, mode: 'copie' | 'coupe') => { collage.garder(o, mode); fermer(); };
   const nomCollage = collage.pp ? libelle(collage.pp.o.activite, nomEleveDe(eleves, collage.pp.o.activite.eleveId)) : '';
 
   const geste = (o: Occurrence, mode: ModeGeste, c: Cible) => {
     if (o.seanceId) return;
-    if (mode === 'etirer') appliquer(redimensionner(o, c.fin ?? o.fin), 'Durée modifiée');
-    else if (mode === 'dupliquer') appliquer(dupliquer(o, c.date, c.debut), 'Activité dupliquée');
-    else appliquer(deplacer(o, c.date, c.debut), 'Activité déplacée');
+    if (mode === 'etirer') appliquerAnnulable(redimensionner(o, c.fin ?? o.fin), 'Durée modifiée');
+    else if (mode === 'dupliquer') appliquerAnnulable(dupliquer(o, c.date, c.debut), 'Activité dupliquée');
+    else appliquerAnnulable(deplacer(o, c.date, c.debut), 'Activité déplacée');
   };
 
   const encoder = (o: Occurrence) => {
@@ -313,8 +316,8 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
             notesDe={notesDe} onNote={(note) => setNoteOuverte({ note, date: note.du })}
             collage={collage.pp !== null} onColler={(date) => collage.collerSur({ date, debut: collage.pp?.o.debut ?? 0 })}
             onDeplacer={(o, date, copier) => (o.seanceId ? undefined : copier
-              ? appliquer(dupliquer(o, date, o.debut), 'Activité dupliquée')
-              : appliquer(deplacer(o, date, o.debut), 'Activité déplacée'))} />
+              ? appliquerAnnulable(dupliquer(o, date, o.debut), 'Activité dupliquée')
+              : appliquerAnnulable(deplacer(o, date, o.debut), 'Activité déplacée'))} />
         ) : (
           <Grille jours={jours} periodes={horaires} occurrences={visibles} eleves={eleves} couleurs={couleurs} aujourdhui={aujourdhui}
             selection={occSelection?.cle ?? null} ecoleDe={ecoleDe} plusieurs={plusieurs} alertes={alertes}
@@ -346,7 +349,8 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
       {pointeurFin && !etroit ? (
         <p className="aide-gestes">
           Souris : glissez une case pour la déplacer ; avec Alt ou Ctrl (⌥ ou ⌘ sur Mac) pour la copier. Clavier : sélectionnez une case,
-          Ctrl+C pour la copier ou Ctrl+X pour la déplacer, puis Ctrl+V sur le créneau sous la souris (⌘ sur Mac) ; Échap pour terminer.
+          Ctrl+C pour la copier ou Ctrl+X pour la déplacer, puis Ctrl+V sur le créneau sous la souris (⌘ sur Mac) ; Échap pour terminer ;
+          Ctrl+Z annule le dernier déplacement, copie ou collage.
         </p>
       ) : null}
 
