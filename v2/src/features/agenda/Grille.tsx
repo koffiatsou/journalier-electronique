@@ -30,6 +30,9 @@ interface Props {
   notesDe: (date: string) => NoteJour[];
   /** Ouvre une note de journée pour la modifier. */
   onNote: (note: NoteJour) => void;
+  /** Mode collage (une activité copiée ou à déplacer) : un clic sur un créneau colle au lieu de créer. */
+  collage: boolean;
+  onColler: (date: string, periode: number) => void;
 }
 
 interface Geste { o: Occurrence; mode: ModeGeste; cible: Cible }
@@ -60,7 +63,7 @@ export function NotesDuJour({ notes, onNote }: { notes: readonly NoteJour[]; onN
   );
 }
 
-export function Grille({ jours, periodes, occurrences, eleves, couleurs, aujourdhui, selection, ecoleDe, plusieurs, alertes, onSelection, onCreer, onGeste, notesDe, onNote }: Props) {
+export function Grille({ jours, periodes, occurrences, eleves, couleurs, aujourdhui, selection, ecoleDe, plusieurs, alertes, onSelection, onCreer, onGeste, notesDe, onNote, collage, onColler }: Props) {
   const geo = useMemo(() => geometrie(periodes), [periodes]);
   const disp = useMemo(() => disposer(occurrences), [occurrences]);
   // Une activité à heures libres peut finir après la dernière période : la grille se prolonge pour la montrer en entier.
@@ -186,7 +189,7 @@ export function Grille({ jours, periodes, occurrences, eleves, couleurs, aujourd
   const finY = (i: number): number => geo.y[i]! + PH;
 
   return (
-    <div className="grille" style={{ '--nb-jours': jours.length } as Record<string, number>}>
+    <div className={`grille ${collage ? 'collage' : ''} ${geste?.mode === 'dupliquer' ? 'copie-en-cours' : ''}`.trim()} style={{ '--nb-jours': jours.length } as Record<string, number>}>
       <div className="grille-entete">
         <div />
         {jours.map((j) => {
@@ -220,8 +223,8 @@ export function Grille({ jours, periodes, occurrences, eleves, couleurs, aujourd
             {periodes.map((p, i) => (
               <button key={p.label} type="button" className="cellule" data-date={j} data-periode={i} tabIndex={-1} aria-hidden="true"
                 style={{ top: geo.y[i]!, height: finY(i) - geo.y[i]! }}
-                onPointerDown={(e) => commencerCreation(e, j, i)}
-                onClick={() => { if (!clicIgnore.current) onCreer(j, i, i); }} />
+                onPointerDown={collage ? undefined : (e) => commencerCreation(e, j, i)}
+                onClick={() => { if (clicIgnore.current) return; if (collage) onColler(j, i); else onCreer(j, i, i); }} />
             ))}
             {occurrences.filter((o) => o.date === j).map((o) => {
               const t = teinteDe(o.activite, couleurs);

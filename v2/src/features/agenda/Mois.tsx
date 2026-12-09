@@ -23,6 +23,9 @@ interface Props {
   onCreer: (date: string) => void;
   /** Déplace (ou copie, touche Alt / Ctrl) une activité vers un autre jour, mêmes périodes. */
   onDeplacer: (o: Occurrence, date: string, copier: boolean) => void;
+  /** Mode collage : toucher un jour y colle l'activité gardée (mêmes périodes) au lieu d'ouvrir le jour. */
+  collage: boolean;
+  onColler: (date: string) => void;
   /** Notes de journée qui couvrent une date (déjà filtrées par l'école affichée). */
   notesDe: (date: string) => NoteJour[];
   onNote: (note: NoteJour) => void;
@@ -34,7 +37,7 @@ const MAX_LARGE = 3;
 const MAX_ETROIT = 4;
 
 /** Vue Mois : une case par jour de classe possible (lundi à vendredi), fériés et vacances signalés. */
-export function Mois({ jour, periodes, alertes, occurrences, eleves, couleurs, aujourdhui, selection, etroit, onSelection, onJour, onCreer, onDeplacer, notesDe, onNote }: Props) {
+export function Mois({ jour, periodes, alertes, occurrences, eleves, couleurs, aujourdhui, selection, etroit, onSelection, onJour, onCreer, onDeplacer, notesDe, onNote, collage, onColler }: Props) {
   const [survol, setSurvol] = useState<string | null>(null);
   const semaines = useMemo(() => semainesDuMois(jour), [jour]);
   const parJour = useMemo(() => {
@@ -64,7 +67,7 @@ export function Mois({ jour, periodes, alertes, occurrences, eleves, couleurs, a
             const reste = occ.length - visibles.length;
             const classes = ['mois-case', nature ? `jour-${nature}` : '', memeMois(j, jour) ? '' : 'hors-mois', j === aujourdhui ? 'aujourdhui' : ''].filter(Boolean).join(' ');
             return (
-              <div key={j} className={`${classes} ${survol === j ? 'depot' : ''}`} role="gridcell"
+              <div key={j} className={`${classes} ${survol === j ? 'depot' : ''}`} role="gridcell" data-date={j}
                 onDragOver={etroit ? undefined : (e) => { e.preventDefault(); e.dataTransfer.dropEffect = e.altKey || e.ctrlKey ? 'copy' : 'move'; if (survol !== j) setSurvol(j); }}
                 onDragLeave={etroit ? undefined : (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setSurvol(null); }}
                 onDrop={etroit ? undefined : (e) => {
@@ -72,12 +75,12 @@ export function Mois({ jour, periodes, alertes, occurrences, eleves, couleurs, a
                   const o = parCle(e.dataTransfer.getData('text/plain'));
                   if (o && o.date !== j) onDeplacer(o, j, e.altKey || e.ctrlKey || e.metaKey);
                 }}>
-                <button type="button" className="mois-jour" onClick={() => onJour(j)}
-                  aria-label={`${jourComplet(j)}${infos.libelle ? `, ${infos.libelle}` : ''}${occ.length ? `, ${occ.length} activité${occ.length > 1 ? 's' : ''}` : ''}. Ouvrir ce jour`}>
+                <button type="button" className="mois-jour" onClick={() => (collage ? onColler(j) : onJour(j))}
+                  aria-label={`${jourComplet(j)}${infos.libelle ? `, ${infos.libelle}` : ''}${occ.length ? `, ${occ.length} activité${occ.length > 1 ? 's' : ''}` : ''}. ${collage ? 'Coller ici' : 'Ouvrir ce jour'}`}>
                   <strong>{Number(j.slice(8))}</strong>
                   {j.endsWith('-01') ? <small>{jourMois(j).split(' ')[1]}</small> : null}
                 </button>
-                {etroit ? null : <button type="button" className="mois-ajout" aria-label={`Nouvelle activité le ${jourComplet(j)}`} title="Nouvelle activité" onClick={() => onCreer(j)}>+</button>}
+                {etroit ? null : <button type="button" className="mois-ajout" aria-label={`Nouvelle activité le ${jourComplet(j)}`} title="Nouvelle activité" onClick={() => (collage ? onColler(j) : onCreer(j))}>+</button>}
                 {infos.libelle ? <small className="marque-jour">{infos.libelle}</small> : null}
                 <NotesDuJour notes={notesDe(j)} onNote={onNote} />
                 <ul className="mois-evts">
