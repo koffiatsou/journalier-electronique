@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { aCompetenceSaisie, etatsEtapes, niveauxManquants, progression, resumesEtapes, seanceVide, verifier } from '../src/features/seance/brouillon.ts';
+import { aCompetenceSaisie, etatsEtapes, niveauxManquants, progression, resumesEtapes, seanceVide, texteSansObjet, verifier } from '../src/features/seance/brouillon.ts';
 
 test('séance vierge : rien de présélectionné', () => {
   const s = seanceVide('alpha', '2026-10-23');
@@ -77,4 +77,14 @@ test('progression : les rubriques sans objet ne comptent pas dans le total', () 
   const s = { ...base, matiere: 'Français', eleveId: 'alpha', remarque: 'ok' };
   assert.deepEqual(progression(s), { faites: 2, total: 5 });
   assert.deepEqual(progression({ ...s, presence: 'absent_eleve' }), { faites: 1, total: 2 });
+});
+
+test('rubrique « Sans objet » : la phrase dit pourquoi, et que la saisie passée reste gardée', () => {
+  const vide = { ...seanceVide('alpha', '2026-12-10'), presence: 'absent_eleve' as const };
+  assert.deepEqual(etatsEtapes(vide).map((e) => e === 'sans-objet'), [false, true, true, true, false]);
+  assert.match(texteSansObjet(vide, 2), /^Sans objet pour « Élève absent.* » : cette rubrique n’est pas écrite au Journalier/);
+  assert.doesNotMatch(texteSansObjet(vide, 2), /gardé/);
+  const notee = { ...vide, remarque: 'Notée avant de changer la présence' };
+  assert.match(texteSansObjet(notee, 2), /est gardé : il réapparaît si vous revenez à « Séance normale »/);
+  assert.doesNotMatch(texteSansObjet(notee, 3), /gardé/, 'seule la rubrique qui contient quelque chose le dit');
 });

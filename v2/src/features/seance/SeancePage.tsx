@@ -20,7 +20,7 @@ import { DupliquerSeanceDialog } from './DupliquerSeanceDialog.tsx';
 import { peutDupliquer } from '../../domain/journalier/index.ts';
 import type { SeanceDupliquee } from '../../domain/journalier/index.ts';
 import { useBarreSousClavier } from './barreClavier.ts';
-import { aCompetenceSaisie, champsEnErreur, etatsEtapes, INDEX_COMPETENCE, progression, resumesEtapes, seanceDeLEleveVu, seanceVide, verifier } from './brouillon.ts';
+import { aCompetenceSaisie, champsEnErreur, etatsEtapes, INDEX_COMPETENCE, progression, resumesEtapes, seanceDeLEleveVu, seanceVide, texteSansObjet, verifier } from './brouillon.ts';
 import { competenceMasqueeEnregistree, retenirCompetenceMasquee } from '../../ui/competenceMasquee.ts';
 import {
   FormulaireAides, FormulaireCompetence, FormulaireCreneau, FormulaireFonctionnement, FormulaireSuite, GROUPES_FONCTIONNEMENT
@@ -257,7 +257,8 @@ function EcranSeance({ magasin, onAller, onOuvrirCopie }: PropsSeance & { onOuvr
           {visibles.map((e, i) => (
             <Etape key={e.titre} numero={i + 1} titre={e.titre} zone={e.zone} etat={etats[i] ?? 'vide'} resume={tousResumes[e.origine] ?? null}
               ouvert={ouvert === i} onBascule={() => (ouvert === i ? setOuvert(-1) : aller(i))}>
-              {formulaires[e.origine]}
+              {/* Rubrique sans objet : pas de formulaire, rien n'en irait au Journalier (sa saisie passée reste gardée). */}
+              {etats[i] === 'sans-objet' ? <p className="etape-sans-objet">{texteSansObjet(s, e.origine)}</p> : formulaires[e.origine]}
               {i < visibles.length - 1 ? (
                 <div className="etape-pied">
                   <Button onClick={() => aller(i + 1)}>Étape suivante : {i + 2} {visibles[i + 1]?.titre} ↓</Button>

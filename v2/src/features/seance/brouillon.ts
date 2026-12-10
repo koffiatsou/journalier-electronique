@@ -1,7 +1,7 @@
 import { erreurMotifAgent, erreurMotifSuspension } from '../../domain/agenda/marquerCreneaux.ts';
 import { defautsSeance } from '../../domain/referentiel/contexte.ts';
 import type { Eleve, Presence, Seance } from '../../domain/types.ts';
-import { SITUATION_AIDE_LIBELLES } from '../../domain/types.ts';
+import { PRESENCE_LIBELLES, SITUATION_AIDE_LIBELLES } from '../../domain/types.ts';
 
 export const nouvelId = (): string =>
   (globalThis.crypto?.randomUUID?.() ?? `s-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
@@ -38,13 +38,9 @@ export const INDEX_COMPETENCE = 1;
 /** Vrai quand la séance contient déjà une compétence ou une précision : la rubrique ne doit alors jamais être cachée. */
 export const aCompetenceSaisie = (s: Seance): boolean => s.competences.length > 0 || s.precisionCompetence.trim() !== '';
 
-/**
- * Une étape est « remplie » dès qu'une de ses rubriques contient quelque chose.
- * `competenceMasquee` : la rubrique Compétence est cachée à l'écran, elle ne compte alors ni comme à faire ni comme faite.
- */
-export function etatsEtapes(s: Seance, competenceMasquee = false): EtatEtape[] {
-  const utiles = etapesUtiles(s.presence);
-  const rempli = [
+/** Pour chaque rubrique (cinq places), vrai si elle contient quelque chose, quelle que soit la présence. */
+function rubriquesRemplies(s: Seance): boolean[] {
+  return [
     Boolean(s.eleveId && s.matiere),
     aCompetenceSaisie(s),
     s.observations.length > 0 || s.remarque.trim() !== '',
@@ -52,7 +48,25 @@ export function etatsEtapes(s: Seance, competenceMasquee = false): EtatEtape[] {
     s.suite.actions.length > 0 || s.suite.collaborations.length > 0 || s.suite.modalite !== ''
       || s.suite.objectif.trim() !== '' || s.suite.precision.trim() !== ''
   ];
-  return rempli.map((r, i) => (!utiles[i] || (competenceMasquee && i === INDEX_COMPETENCE) ? 'sans-objet' : r ? 'remplie' : 'vide'));
+}
+
+/**
+ * Une étape est « remplie » dès qu'une de ses rubriques contient quelque chose.
+ * `competenceMasquee` : la rubrique Compétence est cachée à l'écran, elle ne compte alors ni comme à faire ni comme faite.
+ */
+export function etatsEtapes(s: Seance, competenceMasquee = false): EtatEtape[] {
+  const utiles = etapesUtiles(s.presence);
+  return rubriquesRemplies(s).map((r, i) => (!utiles[i] || (competenceMasquee && i === INDEX_COMPETENCE) ? 'sans-objet' : r ? 'remplie' : 'vide'));
+}
+
+/**
+ * Phrase montrée à la place d'une rubrique « Sans objet » (séance non tenue avec l'élève) : on n'y saisit plus rien, car rien
+ * n'en serait écrit au Journalier ni dans le Word. Ce qui y avait été noté avant de changer la présence reste gardé.
+ */
+export function texteSansObjet(s: Seance, index: number): string {
+  const base = `Sans objet pour « ${PRESENCE_LIBELLES[s.presence].titre} » : cette rubrique n’est pas écrite au Journalier, elle ne se remplit donc pas.`;
+  if (!rubriquesRemplies(s)[index]) return base;
+  return `${base} Ce qui y avait été noté est gardé : il réapparaît si vous revenez à « Séance normale ».`;
 }
 
 /** Niveaux et effets encore à choisir : à compléter avant d'enregistrer. Les compétences en sont exclues : leur niveau est facultatif. */
