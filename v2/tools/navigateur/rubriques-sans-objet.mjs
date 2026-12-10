@@ -46,8 +46,12 @@ ok(/est gardé : il réapparaît/.test(await page.locator('#etape-corps-3').inne
 await page.screenshot({ path: `${SORTIE}/rubrique-sans-objet.png` });
 
 // Retour à une séance normale : la remarque est là.
+// Attendre la rubrique 1 ouverte, puis cliquer l'étiquette sans forcer : sur une machine lente, un clic forcé
+// pendant l'animation d'ouverture manque sa cible (vu sur GitHub).
 await page.locator('#etape-1 .etape-bouton').click();
-await page.locator('#etape-corps-1').getByRole('radio', { name: 'Séance normale' }).check({ force: true });
+await page.locator('#etape-1[data-ouvert="true"]').waitFor();
+await page.locator('#etape-corps-1 .presence-choix').filter({ has: page.locator('input[value="normale"]') }).click();
+await page.locator('#etape-3[data-etat="sans-objet"]').waitFor({ state: 'detached' });
 await page.locator('#etape-3 .etape-bouton').click();
 ok((await page.locator('#etape-corps-3').getByLabel('Remarque').inputValue()) === 'Remarque fictive notée avant l’absence', 'revenu à « Séance normale », la remarque réapparaît');
 
