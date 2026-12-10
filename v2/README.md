@@ -38,6 +38,7 @@ LANG=C.UTF-8 node tools/navigateur/absence-eleve.mjs # élève absent : pourquoi
 LANG=C.UTF-8 node tools/navigateur/manuel-scolaire.mjs # manuel au dossier, reprise depuis la classe, pages dans la séance et au Journalier
 LANG=C.UTF-8 node tools/navigateur/dupliquer-seance.mjs # dupliquer une séance pour un autre élève (même classe d'abord), depuis l'agenda et l'écran Séance
 LANG=C.UTF-8 node tools/navigateur/agenda-copier-coller.mjs # copier, couper, coller dans l'agenda (boutons, Ctrl et Cmd, vue Mois)
+LANG=C.UTF-8 node tools/navigateur/agenda-annuler.mjs # annuler le dernier geste de l'agenda (bouton du message, Ctrl+Z et Cmd+Z)
 LANG=C.UTF-8 node --import tsx tools/navigateur/import-journalier.mjs # importer un Journalier Word : aperçu, date à compléter, refus en mode essai
 LANG=C.UTF-8 node tools/navigateur/contraste-ferie.mjs # vue mois : un jour férié hors du mois reste lisible (clair et sombre)
 LANG=C.UTF-8 node tools/navigateur/theme.mjs     # bouton de thème Automatique / Clair / Sombre
@@ -93,6 +94,7 @@ Un lot de travail par conversation : voir `docs/plan-de-travail.md` (liste des l
 | Journalier : importer un Journalier Word déjà rempli (modèle papier), avec aperçu corrigeable avant l'import | disponible (03/12/2026) ; **à essayer par l'utilisateur avec un vrai compte** (désactivé en mode essai) |
 | Séance : dupliquer pour un autre élève de la même classe (partie commune seulement), depuis la séance ou l'agenda | disponible (09/12/2026, lot P6) ; **à essayer par l'utilisateur** |
 | Agenda : copier, déplacer et coller une activité (boutons, toucher d'un créneau, Ctrl/⌘ + C, X, V) | disponible (09/12/2026, lot P7) ; **à essayer par l'utilisateur** |
+| Agenda : annuler le dernier déplacement, copie ou collage (bouton « Annuler », Ctrl/⌘+Z) | disponible (09/12/2026, lot P8) ; **à essayer par l'utilisateur** |
 | Agenda : horaires par école (plusieurs écoles, heures réelles sur les cases, avertissement de chevauchement ou de trajet, heures réelles dans Outlook) | disponible (lot 10) ; **à essayer avec les vraies écoles par l'utilisateur** |
 | Finition visuelle (palette « Encre et papier », menu adapté à la tablette en portrait, logo, icônes) | **lot F terminé** (palette, cadre, logo, icônes ; tous les écrans relus) ; reste le retour de l'utilisateur sur sa tablette |
 | Finitions techniques : accessibilité (lien « Aller au contenu », titre et focus à chaque écran, cibles, mouvement réduit), vérification des données par schémas (zod), parcours navigateur dans la CI | **lot Q terminé** ; reste : première exécution du contrôle GitHub, essai au lecteur d'écran |

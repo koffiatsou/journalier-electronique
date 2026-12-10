@@ -17,12 +17,15 @@ describe('raccourcis de l’agenda', () => {
     assert.equal(raccourciAgenda(touche('x', { ctrlKey: true })), 'couper');
     assert.equal(raccourciAgenda(touche('v', { metaKey: true })), 'coller');
     assert.equal(raccourciAgenda(touche('Escape')), 'terminer');
+    assert.equal(raccourciAgenda(touche('z', { ctrlKey: true })), 'defaire');
+    assert.equal(raccourciAgenda(touche('Z', { metaKey: true })), 'defaire');
   });
   it('sans Ctrl ni Cmd, ou avec Maj / Alt : pas un raccourci de l’agenda', () => {
     assert.equal(raccourciAgenda(touche('c')), null);
     assert.equal(raccourciAgenda(touche('v', { ctrlKey: true, shiftKey: true })), null);
     assert.equal(raccourciAgenda(touche('c', { ctrlKey: true, altKey: true })), null);
-    assert.equal(raccourciAgenda(touche('z', { ctrlKey: true })), null);
+    assert.equal(raccourciAgenda(touche('q', { ctrlKey: true })), null);
+    assert.equal(raccourciAgenda(touche('z', { ctrlKey: true, shiftKey: true })), null, 'Ctrl+Maj+Z (refaire) n’est pas géré');
   });
 });
 
