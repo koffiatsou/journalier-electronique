@@ -40,6 +40,7 @@
 .etape[data-zone="ortho"] { --zone: var(--ortho); --zone-soft: var(--ortho-soft); --zone-ink: var(--ortho-ink); }
 .etape[data-ouvert="true"] { border-color: var(--line-strong); box-shadow: var(--shadow-2); }
 .etape[data-etat="sans-objet"] { background: var(--surface-2); border-style: dashed; box-shadow: none; }
+.etape-sans-objet { margin: 0; color: var(--ink-2); }
 .etape-titre { font-size: inherit; }
 .etape-bouton { width: 100%; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); border: 0; background: none; text-align: left; border-radius: var(--r-l); min-height: 60px; }
 .etape-num { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; font-size: 0.85rem; font-weight: 700; background: var(--zone-soft); color: var(--zone-ink); transition: background-color var(--t-ui) ease-out, color var(--t-ui) ease-out; }
