@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ClePerdue, ErreurOuverture, Ouverture, Verrou } from '../features/verrou/Verrou.tsx';
 import { CLE_MODE_SYNCHRO, messageErreur } from '../synchro/service.ts';
 import { App } from './App.tsx';
+import { MESSAGE_VERROUILLAGE_AUTO, inactiviteDepassee, lireDerniereActivite, oublierDerniereActivite } from './inactivite.ts';
+import { useVerrouillageAuto } from './useVerrouillageAuto.ts';
 import { CLE_ESSAI, chiffrementDisponible, donneesNonChiffreesPresentes, ouvrirSession, reinitialiserEspace } from './session.ts';
 import type { Environnement, Nature, SessionOuverte } from './session.ts';
 
@@ -57,23 +59,35 @@ export function Racine({ env, adresseRetour }: { env: Environnement; adresseReto
       s.fermer();
     }
     sans(() => env.session.removeItem(CLE_ESSAI));
+    oublierDerniereActivite(env.session);
     if ((s?.nature ?? natureSansSession) === 'compte' && env.connexion.compte()) env.connexion.deconnecter();
     await montrerVerrou(info ? { genre: 'info', texte: info } : null);
   }, [env, montrerVerrou]);
+
+  /** Rouvre la session de cet onglet, sauf si elle est restée trop longtemps sans activité (onglet en veille puis rechargé). */
+  const reprendre = useCallback((nature: Nature) => {
+    if (inactiviteDepassee(lireDerniereActivite(env.session), Date.now())) {
+      void verrouiller(MESSAGE_VERROUILLAGE_AUTO, nature);
+      return;
+    }
+    void ouvrir(nature);
+  }, [env, ouvrir, verrouiller]);
 
   // Démarrage : une session déjà ouverte dans cet onglet (rechargement) se rouvre toute seule, sinon verrou.
   useEffect(() => {
     if (demarre.current) return;
     demarre.current = true;
-    if (env.connexion.compte()) { void ouvrir('compte'); return; }
+    if (env.connexion.compte()) { reprendre('compte'); return; }
     let essai: string | null = null;
     try { essai = env.session.getItem(CLE_ESSAI); } catch { essai = null; }
-    if (essai === '1') { void ouvrir('essai'); return; }
+    if (essai === '1') { reprendre('essai'); return; }
     void montrerVerrou(null);
-  }, [env, ouvrir, montrerVerrou]);
+  }, [env, reprendre, montrerVerrou]);
 
   // Un brouillon de PIA ne doit pas se perdre si l'on ferme l'onglet ou change d'application.
   const ouverte = phase.nom === 'ouvert' ? phase.session : null;
+  // Sans activité pendant un moment, le Journalier se verrouille comme avec le bouton « Verrouiller ».
+  const preavisVerrou = useVerrouillageAuto(ouverte !== null, env.session, () => { void verrouiller(MESSAGE_VERROUILLAGE_AUTO); });
   useEffect(() => {
     if (!ouverte) return;
     const vider = () => { void ouverte.magasin.viderEnregistrements(); };
@@ -122,6 +136,6 @@ export function Racine({ env, adresseRetour }: { env: Environnement; adresseReto
       return <ErreurOuverture message={phase.message} onReessayer={() => { void ouvrir(phase.nature); }} onRetour={() => { void verrouiller(undefined, phase.nature); }} />;
     case 'ouvert':
       return <App key={phase.session.proprietaire} magasin={phase.session.magasin} synchro={phase.session.synchro} adresseRetour={adresseRetour}
-        essai={phase.session.nature === 'essai'} notices={phase.session.notices} onVerrouiller={() => { void verrouiller(); }} />;
+        essai={phase.session.nature === 'essai'} notices={phase.session.notices} preavisVerrou={preavisVerrou} onVerrouiller={() => { void verrouiller(); }} />;
   }
 }

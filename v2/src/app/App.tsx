@@ -14,6 +14,9 @@ import { Accueil } from '../features/accueil/AccueilPage.tsx';
 import { Shell } from './Shell.tsx';
 import { useRoute } from './useRoute.ts';
 
+/** Avertissement affiché une minute avant le verrouillage automatique. */
+export const TEXTE_PREAVIS_VERROU = 'Sans activité, le Journalier se verrouillera dans une minute pour protéger les données. Touchez l’écran pour continuer.';
+
 interface Props {
   magasin: Magasin;
   synchro: Synchro;
@@ -22,10 +25,12 @@ interface Props {
   essai: boolean;
   /** Phrases à montrer une fois à l'ouverture (anciennes données chiffrées, enregistrement impossible…). */
   notices: readonly string[];
+  /** Le verrouillage automatique est proche : un avertissement invite à toucher l'écran pour continuer. */
+  preavisVerrou: boolean;
   onVerrouiller: () => void;
 }
 
-export function App({ magasin, synchro, adresseRetour, essai, notices, onVerrouiller }: Props) {
+export function App({ magasin, synchro, adresseRetour, essai, notices, preavisVerrou, onVerrouiller }: Props) {
   const [page, aller, parametres] = useRoute();
   const pret = useMagasin(magasin, (e) => e.pret);
   const erreur = useMagasin(magasin, (e) => e.erreur);
@@ -37,6 +42,11 @@ export function App({ magasin, synchro, adresseRetour, essai, notices, onVerroui
   return (
     <FournisseurToast>
       <Shell page={page} onAller={aller} essai={essai} onVerrouiller={onVerrouiller}>
+        {preavisVerrou ? (
+          <p className="synchro-message synchro-message-info bandeau" role="status">
+            <span>{TEXTE_PREAVIS_VERROU}</span>
+          </p>
+        ) : null}
         {notices.slice(lues).map((n) => (
           <p key={n} className="synchro-message synchro-message-info bandeau" role="status">
             <span>{n}</span> <Button variante="discret" onClick={() => setLues(notices.length)}>Compris</Button>
