@@ -159,7 +159,7 @@ Le sélecteur d'année de `features/pia/PiaPage.tsx` (≈ ligne 79) n'offre que 
 
 ## Hors audit, à garder en réserve (inscrit dans `docs/plan-de-travail.md`, « Idées en attente »)
 
-- Filet d'erreur global (`ErrorBoundary`) : aujourd'hui une exception de rendu démonte tout l'arbre (écran blanc sans message) ; aucun `window.onerror` ; verrouillage automatique après inactivité ; application installable / hors ligne (manifeste, service worker : **décision du lot S, ne pas ajouter sans en parler**) ; sourcemaps publiés (3,7 Mo, dépôt public : sans conséquence de confidentialité) ; en-têtes de sécurité (GitHub Pages n'en pose pas : `frame-ancestors` impossible par `<meta>`) ; lecteur d'écran réel jamais essayé ; essai sur tablette réelle de tous les lots (le lot 2b a été vérifié avec de vrais événements tactiles et WebKit, pas sur un iPad).
+- Filet d'erreur global (`ErrorBoundary`) : aujourd'hui une exception de rendu démonte tout l'arbre (écran blanc sans message) ; aucun `window.onerror` ; verrouillage automatique après inactivité (fait le 14/12/2026) ; application installable / hors ligne (manifeste, service worker : **décision du lot S, ne pas ajouter sans en parler**) ; sourcemaps publiés (3,7 Mo, dépôt public : sans conséquence de confidentialité) ; en-têtes de sécurité (GitHub Pages n'en pose pas : `frame-ancestors` impossible par `<meta>`) ; lecteur d'écran réel jamais essayé ; essai sur tablette réelle de tous les lots (le lot 2b a été vérifié avec de vrais événements tactiles et WebKit, pas sur un iPad).
 
 ## Fin de conversation (à faire à chaque lot)
 
