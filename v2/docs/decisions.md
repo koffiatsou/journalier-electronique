@@ -221,3 +221,7 @@
 ## 16/12/2026 — Compter en périodes de 50 minutes
 
 Une séance peut couvrir plusieurs périodes d’affilée ; les totaux comptaient les séances. On garde une seule séance (planification et encodage inchangés) et on calcule les périodes à partir de « première → dernière période », sans rien modifier aux données stockées. Word : un seul tableau avec « (N périodes) » à côté de la date (choisi par l’utilisateur, de préférence à « sans mention » ou « un tableau par période »).
+
+## 16/12/2026 — Verrouillage automatique : le cas de la veille
+
+Un geste ne compte comme activité que si le délai de 15 minutes n’est pas déjà dépassé ; sinon il verrouille. L’horloge est relue toutes les 15 secondes au plus, car un minuteur posé avant une veille sonne en retard.

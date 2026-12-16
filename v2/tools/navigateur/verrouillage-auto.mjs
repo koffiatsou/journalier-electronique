@@ -62,6 +62,17 @@ ok(await page.getByRole('link', { name: 'Élèves' }).count() === 0, 'plus aucun
 await ouvrirEssai();
 ok((await lireBase(page, 'eleves')).length === 2, 'à la réouverture, les données sont toujours là');
 
+/* ───────── 2b. Veille avec la page affichée, puis premier clic au réveil ───────── */
+// L'heure saute de 20 heures sans qu'aucun minuteur ne se déclenche ; le premier geste ne doit pas rouvrir un délai.
+await page.clock.pauseAt(new Date(Date.parse('2026-10-26T08:00:00') + 35 * MINUTE));
+await page.clock.setSystemTime(new Date(Date.parse('2026-10-26T08:00:00') + 20 * 60 * MINUTE));
+await page.mouse.click(5, 450);
+await page.clock.resume();
+await verrou.waitFor({ timeout: 10_000 });
+ok((await page.locator('body').innerText()).includes(TEXTE_VERROU), 'au réveil après une longue veille, le premier clic verrouille le Journalier');
+await page.clock.setSystemTime(new Date(Date.parse('2026-10-26T08:00:00') + 36 * MINUTE));
+await ouvrirEssai();
+
 /* ───────── 3. Onglet en veille puis rechargé ───────── */
 // La tablette dort : l'heure avance mais aucun minuteur ne se déclenche ; puis la page est rechargée.
 await page.clock.pauseAt(new Date(Date.parse('2026-10-26T08:00:00') + 40 * MINUTE));

@@ -114,6 +114,24 @@ describe('Verrouillage automatique', () => {
     assert.deepEqual(s.journal, ['verrou']);
   });
 
+  it('après une veille, le premier geste verrouille au lieu de remettre le délai à zéro', () => {
+    const s = surveiller();
+    s.dormir(20 * 60 * 60 * SECONDE);
+    s.surveillance.signalerActivite();
+    assert.deepEqual(s.journal, ['verrou']);
+  });
+
+  it('après une veille sans geste ni changement d’onglet, le verrouillage arrive en 15 secondes au plus', () => {
+    const s = surveiller();
+    let t = 0;
+    const horloge: Horloge = { ...s.horloge, maintenant: () => s.horloge.maintenant() + t };
+    const journal: string[] = [];
+    creerSurveillanceInactivite({ horloge, delaiMs: DELAI, preavisMs: PREAVIS, surPreavis: () => journal.push('preavis'), surReprise: () => journal.push('reprise'), surExpiration: () => journal.push('verrou') });
+    t = DELAI; // l'heure a sauté, les minuteurs non
+    s.avancer(15 * SECONDE);
+    assert.deepEqual(journal, ['verrou']);
+  });
+
   it('une vérification avant le délai ne verrouille pas', () => {
     const s = surveiller();
     s.dormir(5 * 60 * SECONDE);

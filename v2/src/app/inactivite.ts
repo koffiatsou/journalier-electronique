@@ -10,6 +10,12 @@ import type { Stockage } from '../synchro/connexion.ts';
 
 const MINUTE_MS = 60 * 1000;
 
+/**
+ * Attente maximale entre deux regards à l'horloge. Un minuteur ne compte pas le temps passé en veille : posé pour
+ * 14 minutes avant la veille, il sonnerait encore longtemps après le réveil.
+ */
+const VERIFICATION_MAX_MS = 15 * 1000;
+
 /** Temps sans aucun geste après lequel le Journalier se verrouille (même valeur que l'ancienne version). */
 export const DELAI_VERROUILLAGE_MS = 15 * MINUTE_MS;
 
@@ -89,11 +95,14 @@ export function creerSurveillanceInactivite(options: OptionsSurveillance): Surve
     }
     // Avant le préavis, on se réveille au moment du préavis ; ensuite, au moment du verrouillage.
     const prochainMs = preavisDonne ? reste : reste - preavisMs;
-    minuteur = horloge.planifier(evaluer, prochainMs);
+    minuteur = horloge.planifier(evaluer, Math.min(prochainMs, VERIFICATION_MAX_MS));
   };
 
   const signalerActivite = (): void => {
     if (termine) return;
+    // Premier geste au réveil d'un appareil : le délai est peut-être déjà dépassé. On verrouille avant de le compter,
+    // sinon ce geste remettrait les 15 minutes à zéro.
+    if (inactiviteDepassee(derniere, horloge.maintenant(), delaiMs)) { evaluer(); return; }
     derniere = horloge.maintenant();
     // Sans préavis en cours, le minuteur déjà posé recalculera à partir de ce nouveau geste : rien à replanifier
     // à chaque touche frappée.
