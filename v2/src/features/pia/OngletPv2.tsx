@@ -1,3 +1,4 @@
+import { libellePeriodes } from '../../domain/periodes.ts';
 import { useMemo } from 'react';
 import {
   RESULTATS, TYPES_AMENAGEMENT, ajouterAmenagementPv2, ajouterPresentPv2, basculerTypePv2, changerPresentPv2, choisirResultat, commenterObjectif,
@@ -18,7 +19,6 @@ const RETOURS: { cle: CleRetour; libelle: string }[] = [
   { cle: 'autres', libelle: 'Autres retours' }
 ];
 
-const pluriel = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
 export function OngletPv2({ pia, seances, changer }: PropsOnglet) {
   const { pv1, pv2 } = pia;
@@ -74,7 +74,7 @@ export function OngletPv2({ pia, seances, changer }: PropsOnglet) {
                       <div className="pia-idees-groupe">
                         <p className="field-hint">
                           {r.sansDate ? 'La date du PV 1 manque : toutes les séances de l’année sont prises en compte. ' : ''}
-                          {r.seances ? `${pluriel(r.seances, 'séance')} d’accompagnement${o.matiere ? ` en ${o.matiere}` : ''} depuis le PV 1.` : 'Aucune séance d’accompagnement depuis le PV 1.'}
+                          {r.seances ? `${libellePeriodes(r.periodes, r.seances, ' d’accompagnement')}${o.matiere ? ` en ${o.matiere}` : ''} depuis le PV 1.` : 'Aucune séance d’accompagnement depuis le PV 1.'}
                         </p>
                         {r.appuis.length ? <><h4>Points d’appui</h4><ul>{r.appuis.map((x) => <li key={x}>{x}</li>)}</ul></> : null}
                         {r.aTravailler.length ? <><h4>À travailler</h4><ul>{r.aTravailler.map((x) => <li key={x}>{x}</li>)}</ul></> : null}

@@ -8,6 +8,7 @@
  *  - aucun comptage (« six points… ») : les points sont nommés, avec leur niveau ;
  *  - module pur : ne lit ni le DOM, ni le stockage, ni le réseau.
  */
+import { dateAvecPeriodes } from '../periodes.ts';
 import { NIVEAUX_VIGILANCE, NIVEAU_MIN, libelleNiveau } from '../types.ts';
 import { SEPARATEUR_APPRECIATION, teinteDEffet, teinteDeNiveau, teinteDeVigilance } from './appreciation.ts';
 import type { Appreciation } from './appreciation.ts';
@@ -214,7 +215,7 @@ export function construireBloc(seance: Seance, contexte: ContexteBloc = {}): Blo
     type: estAbsence ? 'absence' : 'seance',
     presence: faits.presence,
     matiere: faits.matiere,
-    entete: { date: dateFR(faits.date), cours: coursAffiche(faits), titulaire: faits.titulaire },
+    entete: { date: dateAvecPeriodes(dateFR(faits.date), seance), cours: coursAffiche(faits), titulaire: faits.titulaire },
     peda: null,
     ortho: []
   };

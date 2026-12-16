@@ -143,8 +143,8 @@ describe('Élèves : recherche et cartes', () => {
       seance({ eleveId: 'a', date: '2026-09-01' }), seance({ eleveId: 'a', date: '2026-10-05' }),
       seance({ eleveId: 'a', date: '2026-09-20' }), seance({ eleveId: 'b', date: '2026-09-02' })
     ]);
-    assert.deepEqual(b.get('a'), { nombre: 3, derniere: '2026-10-05' });
-    assert.deepEqual(b.get('b'), { nombre: 1, derniere: '2026-09-02' });
+    assert.deepEqual(b.get('a'), { nombre: 3, periodes: 3, derniere: '2026-10-05' });
+    assert.deepEqual(b.get('b'), { nombre: 1, periodes: 1, derniere: '2026-09-02' });
     assert.equal(b.get('c'), undefined);
   });
 });

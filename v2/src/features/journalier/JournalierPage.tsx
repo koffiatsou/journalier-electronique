@@ -1,3 +1,4 @@
+import { libellePeriodes, periodesDe, totalPeriodes } from '../../domain/periodes.ts';
 import { useMemo, useState } from 'react';
 import type { Aller } from '../../app/useRoute.ts';
 import { couleursEleves } from '../../domain/agenda/index.ts';
@@ -204,7 +205,7 @@ export function JournalierPage({ magasin, onAller, eleveInitial, essai }: { maga
           <p className="journalier-resume" aria-live="polite">
             {!resultat.ok ? <span className="barre-erreur">{resultat.raison}</span> : (
               <>
-                <strong className="num">{liste.length} séance{liste.length > 1 ? 's' : ''}</strong>
+                <strong className="num">{libellePeriodes(totalPeriodes(liste), liste.length)}</strong>
                 {' · '}{libellePeriode(periode, aujourdhui)}
                 {!eleve && nbEleves > 1 ? ` · ${nbEleves} élèves` : ''}
               </>
@@ -250,7 +251,7 @@ export function JournalierPage({ magasin, onAller, eleveInitial, essai }: { maga
                       {s.matiere || 'Matière non précisée'}{s.coursRemplace ? ` (remplace ${s.coursRemplace})` : ''}
                       {absent ? <> <Badge ton="danger">{PRESENCE_LIBELLES[s.presence].titre}</Badge></> : null}
                     </span>
-                    <span className="liste-detail">{creneau(s)}{s.objectifLecon ? ` · ${s.objectifLecon}` : ''}</span>
+                    <span className="liste-detail">{creneau(s)}{periodesDe(s) > 1 ? ` (${periodesDe(s)} périodes)` : ''}{s.objectifLecon ? ` · ${s.objectifLecon}` : ''}</span>
                   </div>
                   <div className="journalier-actions">
                     <Button variante="discret" aria-expanded={ouvert} {...(ouvert ? { 'aria-controls': `apercu-${s.id}` } : {})} aria-label={nomBouton(ouvert ? 'Masquer' : 'Voir', s, e)} onClick={() => setOuverte(ouvert ? null : s.id)}>{ouvert ? 'Masquer' : 'Voir'}</Button>

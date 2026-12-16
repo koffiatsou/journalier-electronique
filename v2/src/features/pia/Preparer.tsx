@@ -1,3 +1,4 @@
+import { libellePeriodes, totalPeriodes } from '../../domain/periodes.ts';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Aller } from '../../app/useRoute.ts';
@@ -31,7 +32,6 @@ export const filtreInitial = (annee: string, aujourdhui: string): FiltrePreparer
   genre: 'annee', annee, du: '', au: aujourdhui, anonyme: false
 });
 
-const pluriel = (n: number, mot: string): string => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
 function Rubrique({ titre, lignes }: { titre: string; lignes: readonly string[] }) {
   if (!lignes.length) return null;
@@ -146,9 +146,9 @@ export function Preparer({ eleve, pia, changer, seancesEleve, filtre: f, onFiltr
         <p className="reunion-resume" aria-live="polite">
           {!resultat.ok ? <span className="barre-erreur">{resultat.raison}</span> : (
             <>
-              <strong className="num">{pluriel(sy.seances, 'séance')} d’accompagnement</strong>
+              <strong className="num">{libellePeriodes(sy.periodes, sy.seances, ' d’accompagnement')}</strong>
               {' · '}{libellePeriode(periode, aujourdhui)}
-              {nbAbsences ? ` · ${pluriel(nbAbsences, 'séance')} sans accompagnement (absence ou cours annulé)` : ''}
+              {nbAbsences ? ` · ${libellePeriodes(totalPeriodes(liste) - sy.periodes, nbAbsences, ' sans accompagnement')} (absence ou cours annulé)` : ''}
             </>
           )}
         </p>

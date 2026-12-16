@@ -68,7 +68,7 @@ await page.getByLabel('Élève', { exact: true }).selectOption({ label: 'Élève
 await page.getByRole('tab', { name: 'Préparer', selected: true }).waitFor();
 await page.getByRole('radio', { name: 'État à ce jour' }).click();
 const texteResume = await page.locator('.reunion-resume').innerText();
-ok(texteResume.includes('3 séances d’accompagnement') && texteResume.includes('1 séance sans accompagnement'), `résumé : ${texteResume}`);
+ok(texteResume.includes('3 périodes d’accompagnement') && texteResume.includes('1 période sans accompagnement'), `résumé : ${texteResume}`);
 ok(await page.locator('.reunion-matiere').count() === 2, 'deux matières : Français et Mathématiques');
 const cases = page.locator('.reunion-propositions input[type=checkbox]');
 ok(await cases.count() === 6, `6 propositions : ${await cases.count()}`);
