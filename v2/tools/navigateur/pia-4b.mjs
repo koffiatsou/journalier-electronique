@@ -57,7 +57,7 @@ ok(await page.locator('.pia-objectifs .pia-objectif').count() === 1, 'un objecti
 ok(await page.locator('.pia-objectif .chip[aria-pressed=true]').count() === 0, 'aucun résultat n’est choisi d’avance');
 await page.locator('details.pia-idees summary').first().click();
 const rappel = await page.locator('details.pia-idees[open]').innerText();
-ok(/2 séances d’accompagnement en Mathématiques depuis le PV 1/.test(rappel), `rappel des séances depuis le PV 1 : ${rappel.split('\n').find((l) => l.includes('séance'))}`);
+ok(/2 périodes d’accompagnement en Mathématiques depuis le PV 1/.test(rappel), `rappel des séances depuis le PV 1 : ${rappel.split('\n').find((l) => l.includes('séance'))}`);
 await page.getByRole('button', { name: 'Atteint en partie' }).click();
 ok(await page.getByRole('button', { name: 'Atteint en partie' }).getAttribute('aria-pressed') === 'true', 'résultat choisi');
 await page.getByRole('button', { name: 'Atteint en partie' }).click();

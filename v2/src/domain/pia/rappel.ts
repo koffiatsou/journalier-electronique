@@ -5,6 +5,8 @@ import type { Seance } from '../types.ts';
 export interface Rappel {
   /** Séances d'accompagnement concernées. */
   seances: number;
+  /** Périodes de 50 min couvertes par ces séances. */
+  periodes: number;
   appuis: string[];
   aTravailler: string[];
   vigilances: string[];
@@ -23,6 +25,7 @@ export function rappelDepuisPv1(seances: readonly Seance[], datePv1: string, mat
   const unique = (l: string[]): string[] => [...new Set(l)];
   return {
     seances: sy.seances,
+    periodes: sy.periodes,
     appuis: unique(sy.matieres.flatMap((m) => m.appuis)),
     aTravailler: unique(sy.matieres.flatMap((m) => m.aTravailler)),
     vigilances: unique(sy.matieres.flatMap((m) => m.vigilances)),

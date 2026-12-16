@@ -5,6 +5,7 @@
 import { deIdentifier } from '../redaction/deidentifier.ts';
 import { NBSP, dateFR, majusculePremiere as Maj } from '../redaction/langue.ts';
 import type { Synthese, SyntheseMatiere } from '../redaction/index.ts';
+import { libellePeriodes } from '../periodes.ts';
 import { retenusParMatiere } from './objectifs.ts';
 import type { ObjectifRetenu } from './objectifs.ts';
 
@@ -45,7 +46,7 @@ export function texteReunion(s: Synthese, retenus: readonly ObjectifRetenu[], e:
     `Réunion${NBSP}: ${masque ? 'élève' : e.eleve}${e.classe ? ` (${e.classe})` : ''}`,
     `Période${NBSP}: ${e.periode}`
   ];
-  const corps: string[] = [`${s.seances} séance${s.seances > 1 ? 's' : ''} d’accompagnement`];
+  const corps: string[] = [libellePeriodes(s.periodes, s.seances, ' d’accompagnement')];
   if (s.absences) corps.push(s.absences);
 
   for (const m of s.matieres) corps.push('', ...blocMatiere(m));

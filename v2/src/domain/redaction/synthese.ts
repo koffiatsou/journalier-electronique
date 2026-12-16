@@ -3,6 +3,7 @@
  * Les séances d'absence ne comptent pas dans les observations ; elles sont résumées à part.
  */
 import { NIVEAUX_VIGILANCE, libelleNiveau } from '../types.ts';
+import { totalPeriodes } from '../periodes.ts';
 import type { Seance } from '../types.ts';
 import { versFaits } from './faits.ts';
 import {
@@ -38,6 +39,8 @@ export interface SyntheseMatiere {
 export interface Synthese {
   matieres: SyntheseMatiere[];
   seances: number;
+  /** Périodes de 50 min couvertes par ces séances d'accompagnement. */
+  periodes: number;
   absences: string;
 }
 
@@ -135,14 +138,15 @@ export function synthese(seances: readonly Seance[]): Synthese {
   const st = statsPresence(seances);
   const morceaux: string[] = [];
   const pl = (n: number): string => (n > 1 ? 's' : '');
-  if (st.absent_prof) morceaux.push(`${st.absent_prof} cours annulé${pl(st.absent_prof)} (professeur absent)`);
-  if (st.absent_eleve) morceaux.push(`${st.absent_eleve} absence${pl(st.absent_eleve)} de l’élève`);
-  if (st.absent_eleve_coteach) morceaux.push(`${st.absent_eleve_coteach} intervention${pl(st.absent_eleve_coteach)} en classe en l’absence de l’élève`);
-  if (st.absent_agent) morceaux.push(`${st.absent_agent} absence${pl(st.absent_agent)} de l’agent du pôle`);
-  if (st.cours_suspendu) morceaux.push(`${st.cours_suspendu} cours suspendu${pl(st.cours_suspendu)} par l’école`);
+  if (st.absent_prof) morceaux.push(`${st.absent_prof} période${pl(st.absent_prof)} de cours annulé (professeur absent)`);
+  if (st.absent_eleve) morceaux.push(`${st.absent_eleve} période${pl(st.absent_eleve)} d’absence de l’élève`);
+  if (st.absent_eleve_coteach) morceaux.push(`${st.absent_eleve_coteach} période${pl(st.absent_eleve_coteach)} d’intervention en classe en l’absence de l’élève`);
+  if (st.absent_agent) morceaux.push(`${st.absent_agent} période${pl(st.absent_agent)} d’absence de l’agent du pôle`);
+  if (st.cours_suspendu) morceaux.push(`${st.cours_suspendu} période${pl(st.cours_suspendu)} de cours suspendu par l’école`);
   return {
     matieres,
     seances: presentes.length,
+    periodes: totalPeriodes(seances.filter((s) => s.presence === 'present')),
     absences: morceaux.length ? `Sur la période${NBSP}: ${morceaux.join(' ; ')}.` : ''
   };
 }

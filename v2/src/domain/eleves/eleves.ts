@@ -1,3 +1,4 @@
+import { periodesDe } from '../periodes.ts';
 /*
  * Dossiers des élèves : fonctions pures (aucun accès au stockage ni à l'écran).
  * Archivage, suppression complète, passage d'année scolaire, recherche, cartes.
@@ -98,15 +99,15 @@ export function initiales(e: Pick<Eleve, 'nom' | 'prenom'>): string {
   return `${premiere(e.prenom)}${premiere(e.nom)}` || '?';
 }
 
-export interface BilanSeances { nombre: number; derniere: string }
+export interface BilanSeances { nombre: number; periodes: number; derniere: string }
 
 /** Nombre de séances et date de la dernière, pour chaque élève (une seule passe). */
 export function bilanSeances(seances: readonly Seance[]): Map<string, BilanSeances> {
   const res = new Map<string, BilanSeances>();
   for (const s of seances) {
     const b = res.get(s.eleveId);
-    if (!b) res.set(s.eleveId, { nombre: 1, derniere: s.date });
-    else { b.nombre += 1; if (s.date > b.derniere) b.derniere = s.date; }
+    if (!b) res.set(s.eleveId, { nombre: 1, periodes: periodesDe(s), derniere: s.date });
+    else { b.nombre += 1; b.periodes += periodesDe(s); if (s.date > b.derniere) b.derniere = s.date; }
   }
   return res;
 }

@@ -190,8 +190,8 @@ describe('Texte de la réunion', () => {
 
   it('contient la période, les rubriques de la matière et les objectifs retenus', () => {
     const t = texteReunion(sy, ajouterLibre(retenus, 'Voir avec la titulaire'), entete);
-    assert.ok(t.startsWith(`Réunion${N}: Dupont Élodie (3CB)\nPériode${N}: 2026-2027\n2 séances d’accompagnement`));
-    assert.ok(t.includes('1 cours annulé'));
+    assert.ok(t.startsWith(`Réunion${N}: Dupont Élodie (3CB)\nPériode${N}: 2026-2027\n2 périodes d’accompagnement`));
+    assert.ok(t.includes('1 période de cours annulé'));
     assert.ok(t.includes('Mathématiques (du 15/09/2026 au 22/09/2026)'));
     for (const titre of ['Points d’appui', 'À travailler', 'Compétence travaillée', 'Aides utilisées', 'Aides sans effet constaté']) assert.ok(t.includes(`\n${titre}\n`), titre);
     assert.ok(t.includes(`• Entre dans la tâche${N}: tout à fait à chaque séance.`));
@@ -224,7 +224,7 @@ describe('Texte de la réunion', () => {
   });
 
   it('période vide : seulement l’en-tête', () => {
-    assert.equal(texteReunion(synthese([]), [], entete), `Réunion${N}: Dupont Élodie (3CB)\nPériode${N}: 2026-2027\n0 séance d’accompagnement`);
+    assert.equal(texteReunion(synthese([]), [], entete), `Réunion${N}: Dupont Élodie (3CB)\nPériode${N}: 2026-2027\n0 période d’accompagnement`);
   });
 });
 

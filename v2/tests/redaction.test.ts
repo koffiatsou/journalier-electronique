@@ -155,7 +155,7 @@ test('synthèse par matière : appuis, points à travailler, aides, absences', (
   assert.deepEqual(m?.appuis, [`Maintient son attention${N}: un peu (15/09) → tout à fait (22/09).`]);
   assert.deepEqual(m?.aTravailler, [`Contrôle sa production${N}: un peu à chaque séance.`]);
   assert.deepEqual(m?.aides, ['support visuel (effet positif)']);
-  assert.ok(sy.absences.includes('1 cours annulé') && sy.absences.includes('1 absence de l’agent du pôle'));
+  assert.ok(sy.absences.includes('1 période de cours annulé') && sy.absences.includes('1 période d’absence de l’agent du pôle'));
   assert.equal(sy.seances, 2);
   assert.ok(!/occurrence/i.test(JSON.stringify(sy)));
 });

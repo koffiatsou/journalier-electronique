@@ -1,3 +1,4 @@
+import { libellePeriodes, totalPeriodes } from '../../domain/periodes.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { Aller } from '../../app/useRoute.ts';
 import { couleurLibre, couleursEleves } from '../../domain/agenda/index.ts';
@@ -51,7 +52,7 @@ function Carte({ eleve, couleur, bilan, aJour, onOuvrir }: { eleve: Eleve; coule
           {eleve.matieres.length ? <span className="carte-detail">{eleve.matieres.join(', ')}</span> : null}
           {langues.length ? <span className="carte-detail">Langues : {langues.join(', ')}</span> : null}
           <span className="carte-pied">
-            <span className="num">{bilan ? `${pluriel(bilan.nombre, 'séance')} · dernière le ${dateFR(bilan.derniere)}` : 'Aucune séance'}</span>
+            <span className="num">{bilan ? `${libellePeriodes(bilan.periodes, bilan.nombre)} · dernière le ${dateFR(bilan.derniere)}` : 'Aucune séance'}</span>
             {eleve.archiveLe ? <Badge>Archivé</Badge> : !aJour ? <Badge ton="attention">À mettre à jour</Badge> : null}
           </span>
         </span>
@@ -217,7 +218,7 @@ export function ElevesPage({ magasin, onAller, nouveau = false, eleveInitial = '
           ) : null}
 
           <div className="dossier-seances">
-            <h3>{s.length ? `${pluriel(s.length, 'séance')} — les plus récentes` : 'Séances'}</h3>
+            <h3>{s.length ? `${libellePeriodes(totalPeriodes(s), s.length)} — les plus récentes` : 'Séances'}</h3>
             {s.length ? (
               <ul className="eleve-seances">
                 {s.slice(0, 5).map((x) => <li key={x.id}><span className="num">{dateFR(x.date)}</span> {x.matiere || 'Matière non précisée'}</li>)}

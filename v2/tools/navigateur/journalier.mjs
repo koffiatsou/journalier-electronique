@@ -129,6 +129,30 @@ await page.getByRole('button', { name: 'Voir le Journalier' }).click();
 ok(await page.getByLabel('Élève', { exact: true }).inputValue() === 'demo-beta', 'Élèves → Journalier filtré sur l’élève');
 ok(await page.getByText('Aucune séance dans cette période.').count() === 1, 'message quand il n’y a rien');
 
+// Périodes successives : une seule séance de la 2e à la 4e heure compte pour 3 périodes
+await page.goto(`${URL_APP}#/seance`);
+await page.getByLabel('Élève accompagné').selectOption({ label: 'Élève Alpha' });
+await page.getByLabel('Date', { exact: true }).fill('2026-10-21');
+await page.getByLabel('Première période').selectOption('2e H');
+await page.getByLabel('Dernière période').selectOption('4e H');
+await page.getByLabel('Matière').fill('Français');
+await page.getByRole('button', { name: 'Enregistrer la séance' }).click();
+await page.getByRole('dialog', { name: /Aucun point noté/ }).getByRole('button', { name: 'Enregistrer quand même' }).click({ timeout: 1500 }).catch(() => undefined);
+await page.getByText('Séance enregistrée').first().waitFor();
+await page.getByRole('link', { name: 'Journalier' }).click();
+await page.getByRole('heading', { name: 'Journalier', level: 1 }).waitFor();
+await page.getByLabel('Élève', { exact: true }).selectOption('demo-alpha');
+await page.getByRole('radio', { name: 'État à ce jour' }).click();
+ok((await page.locator('.journalier-resume').innerText()).includes('4 périodes (2 séances)'), 'total du Journalier compté en périodes');
+ok((await page.locator('.journalier-liste > li', { hasText: 'Français' }).innerText()).includes('(3 périodes)'), 'la ligne de la séance annonce ses 3 périodes');
+await page.getByRole('link', { name: 'Élèves' }).click();
+ok((await page.locator('.carte-eleve', { hasText: 'Alpha' }).innerText()).includes('5 périodes (3 séances)'), 'carte de l’élève comptée en périodes');
+await page.getByRole('link', { name: 'Journalier' }).click();
+await page.getByRole('heading', { name: 'Journalier', level: 1 }).waitFor();
+[t] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exporter le Journalier (Word)' }).click()]);
+xml = lireXmlDocx(await docx(t, 'periodes.docx'));
+ok(xml.includes('21/10/2026 (3 périodes)') && !xml.includes('20/10/2026 ('), 'Word : « 3 périodes » à côté de la date, rien pour une seule période');
+
 // Téléphone
 await page.setViewportSize({ width: 390, height: 844 });
 await page.getByLabel('Élève', { exact: true }).selectOption('');

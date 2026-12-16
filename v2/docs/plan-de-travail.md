@@ -179,7 +179,13 @@ Idée de l'utilisateur : les objectifs des enseignants (journal de classe) repre
 - **À faire, un lot par étape** : (1) volumes B de chaque année (chapitres manquants : la 2e s'arrête au chapitre 6, « Calcul littéral ») et édition « Pacte » plus récente de Croc’Math, dont les chapitres peuvent différer ; (2) 5e et 6e : Croc’Math s'arrête à la 4e, il faut un autre manuel ; (3) autres matières : on ne sait pas s'il existe l'équivalent de Croc’Math ; l'utilisateur préfère partir des intitulés des journaux de classe (en demander quelques exemples) ; (4) objectifs qui ne reprennent pas un titre mais une notion (« règle des signes ») : aujourd'hui seuls les alias de terrain et les mots des compétences les retrouvent.
 - **À relire avec l'enseignante de maths** : les compétences des sections dont seul le titre était connu (« Fractions particulières », « Le dénombrement », « Opérations dans le calcul littéral », « Propriétés de la divisibilité », toute la 3e et la 4e…) sont déduites du titre, pas du contenu du chapitre.
 
+## Lot — comptage des périodes successives (16/12/2026) — TERMINÉ
+
+Demande : une activité de plusieurs périodes d’affilée ne comptait que pour 1 dans le Journalier. Fait : totaux en périodes (Journalier, fiches élèves, préparation de réunion, texte de réunion, PV 2, absences) et « (N périodes) » à côté de la date dans le Word (option B choisie par l’utilisateur : un seul tableau).
+
 ## Idées en attente (non planifiées)
+
+- Import d’un Journalier Word : la date « 21/10/2026 (3 périodes) » est bien relue, mais le nombre de périodes ne l’est pas (la séance importée compte pour 1).
 - **Compétences par séquence du programme, autres matières (plan du 12/11/2026, à valider avec l'utilisateur et l'enseignante de maths)** — fait pour les maths S3–S6 (voir `decisions.md`). Suite proposée, un lot par étape :
   1. **Fait le 12/11/2026 (autonomie)** : séquences pour S3–S6 dans toutes les matières dont les compétences terminales ont des unités (sciences générales et de base, formation scientifique, français HGT et HPT, histoire-géographie, philosophie, latin-grec, technique), sans réextraire les PDF : l'unité `i`/`u` des données sert de séquence, `t` (s / f / c) ordonne les tâches. Pas de classement par verbe : inutile, `t` existe déjà.
   2. **Reste sans séquences** : tronc commun (S1–S3, primaire) ; arts, économie 2000, éducation physique et langues modernes S3–S6 (un seul type de ligne ou unités d'une ligne). Piste testée et abandonnée : regroupement du tronc commun par thème et par année (le corpus gelé baisse d'un cas par lot). Piste restante : au tronc commun, compléter « Voir d'autres pistes » avec les lignes du même thème que la meilleure piste, sans toucher aux 4 premières.
