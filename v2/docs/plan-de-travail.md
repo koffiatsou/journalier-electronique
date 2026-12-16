@@ -183,6 +183,10 @@ Idée de l'utilisateur : les objectifs des enseignants (journal de classe) repre
 
 Demande : une activité de plusieurs périodes d’affilée ne comptait que pour 1 dans le Journalier. Fait : totaux en périodes (Journalier, fiches élèves, préparation de réunion, texte de réunion, PV 2, absences) et « (N périodes) » à côté de la date dans le Word (option B choisie par l’utilisateur : un seul tableau).
 
+## Correctif — verrouillage automatique après une veille (16/12/2026) — TERMINÉ
+
+Constat de l’utilisateur : une séance ouverte la veille était encore accessible. Cause : le premier geste au réveil remettait les 15 minutes à zéro avant toute vérification. Corrigé, avec tests (unitaires et navigateur).
+
 ## Idées en attente (non planifiées)
 
 - Import d’un Journalier Word : la date « 21/10/2026 (3 périodes) » est bien relue, mais le nombre de périodes ne l’est pas (la séance importée compte pour 1).

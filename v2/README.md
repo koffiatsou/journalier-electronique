@@ -85,7 +85,7 @@ Un lot de travail par conversation : voir `docs/plan-de-travail.md` (liste des l
 | OneDrive / Outlook (synchronisation sûre, conflits, copie de secours, mode démonstration) | disponible (lot 8) ; **première vraie connexion à essayer par l'utilisateur** |
 | Données de démonstration (bouton sur l'accueil, effaçables) | disponible (lot 8) |
 | Coffre chiffré (écran verrouillé, mode essai, migration de l'ancienne base, copie de secours avec mot de passe) | disponible (lot 7) |
-| Verrouillage automatique après 15 minutes sans activité (avertissement une minute avant) | disponible (14/12/2026) ; **à essayer par l'utilisateur** |
+| Verrouillage automatique après 15 minutes sans activité (avertissement une minute avant) | disponible (14/12/2026, cas de la veille corrigé le 16/12) ; **à essayer par l'utilisateur** |
 | « Repartir de OneDrive » (nouvel ordinateur) | disponible (lot 9b) ; **à essayer avec un vrai compte par l'utilisateur** |
 | Agenda : les séances réalisées (même non planifiées) apparaissent dans l'agenda | disponible (lot 9c) |
 | Agenda : supprimer un cours, même avec sa séance encodée ; une matière saisie rejoint les matières de l'élève | disponible (30/11/2026) ; **à essayer par l'utilisateur** |
