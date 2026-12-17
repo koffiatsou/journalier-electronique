@@ -87,8 +87,8 @@ export function Shell({ page, onAller, essai, onVerrouiller, children }: { page:
       </header>
       <nav className="nav" aria-label="Navigation principale">
         <div className="marque">
-          {/* Logo complet dans le menu large ; dans le menu étroit ou réduit, il serait illisible : le carnet seul le remplace (layout.css). */}
-          <img className="marque-logo" src="./logo-journalier.webp" alt="Logo du Journalier, Pôle territorial WBE Bruxelles" width="480" height="342" />
+          {/* Version simplifiée du logo dans le menu large (le logo complet y serait trop petit) ; dans le menu étroit ou réduit, il serait illisible : le carnet seul le remplace (layout.css). */}
+          <img className="marque-logo" src="./logo-journalier-simplifie.webp" alt="Logo du Journalier" width="480" height="144" />
           <img className="marque-icone" src="./logo-journalier-icone.png" alt="Logo du Journalier" width="36" height="36" />
           <span className="marque-texte"><strong>Journalier</strong><small>Pôle territorial WBE BXL</small></span>
         </div>
