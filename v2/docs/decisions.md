@@ -225,3 +225,7 @@ Une séance peut couvrir plusieurs périodes d’affilée ; les totaux comptaien
 ## 16/12/2026 — Verrouillage automatique : le cas de la veille
 
 Un geste ne compte comme activité que si le délai de 15 minutes n’est pas déjà dépassé ; sinon il verrouille. L’horloge est relue toutes les 15 secondes au plus, car un minuteur posé avant une veille sonne en retard.
+
+## 17/12/2026 — Logo du Journalier
+
+Le logo du Journalier (image fournie par l'utilisateur) remplace celui des Pôles territoriaux. Logo complet dans le menu large et sur l'écran de connexion ; carnet seul, découpé dans le même dessin, dans la barre du haut du téléphone, le menu étroit ou réduit et l'icône de l'onglet, car à 36–44 px le logo complet serait illisible. Les textes « Journalier · Pôle territorial WBE BXL » ne changent pas.
