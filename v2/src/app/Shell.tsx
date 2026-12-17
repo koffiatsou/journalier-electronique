@@ -82,12 +82,14 @@ export function Shell({ page, onAller, essai, onVerrouiller, children }: { page:
     <div className="shell">
       <a className="lien-evitement" href="#contenu" onClick={(e) => { e.preventDefault(); document.getElementById('contenu')?.focus(); }}>Aller au contenu</a>
       <header className="barre-haut">
-        <img className="barre-haut-logo" src="./logo-poles-territoriaux.svg" alt="Logo des Pôles territoriaux" width="52" height="36" />
+        <img className="barre-haut-logo" src="./logo-journalier-icone.png" alt="Logo du Journalier" width="36" height="36" />
         <span className="barre-haut-texte"><strong>Journalier</strong><small>Pôle territorial WBE BXL</small></span>
       </header>
       <nav className="nav" aria-label="Navigation principale">
         <div className="marque">
-          <img className="marque-logo" src="./logo-poles-territoriaux.svg" alt="Logo des Pôles territoriaux" width="150" height="103" />
+          {/* Logo complet dans le menu large ; dans le menu étroit ou réduit, il serait illisible : le carnet seul le remplace (layout.css). */}
+          <img className="marque-logo" src="./logo-journalier.webp" alt="Logo du Journalier, Pôle territorial WBE Bruxelles" width="1260" height="307" />
+          <img className="marque-icone" src="./logo-journalier-icone.png" alt="Logo du Journalier" width="36" height="36" />
           <span className="marque-texte"><strong>Journalier</strong><small>Pôle territorial WBE BXL</small></span>
         </div>
         <ul>

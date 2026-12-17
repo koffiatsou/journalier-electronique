@@ -11,7 +11,7 @@ function Cadre({ titre, children }: { titre: string; children: ReactNode }) {
   return (
     <main className="verrou" id="contenu">
       <section className="verrou-carte" aria-labelledby="verrou-titre">
-        <img className="verrou-logo" src="./logo-poles-territoriaux.svg" alt="Logo des Pôles territoriaux" width="150" height="103" />
+        <img className="verrou-logo" src="./logo-journalier.webp" alt="Logo du Journalier, Pôle territorial WBE Bruxelles" width="1260" height="307" />
         <p className="verrou-marque"><strong>Journalier</strong> · Pôle territorial WBE BXL</p>
         <h1 id="verrou-titre">{titre}</h1>
         {children}
