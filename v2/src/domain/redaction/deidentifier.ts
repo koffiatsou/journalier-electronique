@@ -1,6 +1,7 @@
 import { nettoyer } from './langue.ts';
 
-const platCar = (c: string): string => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// Les apostrophes se valent : la mise en forme écrit « N’Diaye » quand le dossier dit « N'Diaye ». Un caractère donne un caractère.
+const platCar = (c: string): string => c.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘`]/, '\'').toLowerCase();
 const plat = (s: string): string => Array.from(s).map(platCar).join('');
 const estLettre = (c: string | undefined): boolean => !!c && /[a-z0-9]/.test(c);
 

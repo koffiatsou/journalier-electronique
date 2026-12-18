@@ -5,12 +5,13 @@
  */
 import { enseignantDeSeance } from '../eleves/enseignants.ts';
 import { COULEURS_APPRECIATION } from './appreciations.ts';
-import { SEPARATEUR_APPRECIATION, construireBloc, couperAppreciation } from '../redaction/index.ts';
+import { SEPARATEUR_APPRECIATION, construireBloc, couperAppreciation, paragraphes } from '../redaction/index.ts';
 import { deIdentifier } from '../redaction/deidentifier.ts';
+import { majuscules } from '../redaction/texteLibre.ts';
 import type { Bloc } from '../redaction/index.ts';
 import type { Eleve, Seance } from '../types.ts';
 
-const NBSP = ' ';
+const NBSP = '\u00a0';
 const PARTICULES = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'van', 'von', 'der', 'den', 'el', 'al', 'ben', 'ait']);
 
 // eslint-disable-next-line no-control-regex
@@ -21,12 +22,37 @@ const run = (t: string, gras = false): string => (t === '' ? '' : `<w:r>${gras ?
 /** Texte en gras sur un fond de couleur (appréciation) : espaces insécables autour pour que le fond déborde un peu du mot. */
 const runAppreciation = (t: string, fond: string, encre: string): string =>
   `<w:r><w:rPr><w:b/><w:color w:val="${encre}"/><w:shd w:val="clear" w:color="auto" w:fill="${fond}"/></w:rPr><w:t xml:space="preserve">${NBSP}${esc(t)}${NBSP}</w:t></w:r>`;
-const para = (runs: string, opts: { puce?: boolean; retrait?: number } = {}): string => {
+/** Espaces en vingtièmes de point (unité de Word) : les rubriques se détachent, leurs lignes restent groupées. */
+const ESPACE_AVANT_RUBRIQUE = 160;
+const ESPACE_DANS_RUBRIQUE = 40;
+/** Retrait des lignes sous l'intitulé d'une rubrique (0,5 cm). */
+const RETRAIT_RUBRIQUE = 284;
+
+interface OptionsPara { puce?: boolean; retrait?: number; avant?: number; apres?: number; avecSuivant?: boolean }
+
+/** Paragraphe Word. L'ordre des réglages est imposé par Word : style, avec le suivant, puce, espacement, retrait. */
+const para = (runs: string, opts: OptionsPara = {}): string => {
   const ppr: string[] = [];
-  if (opts.puce) ppr.push('<w:pStyle w:val="ListParagraph"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>');
+  if (opts.puce) ppr.push('<w:pStyle w:val="ListParagraph"/>');
+  if (opts.avecSuivant) ppr.push('<w:keepNext/>');
+  if (opts.puce) ppr.push('<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>');
+  if (opts.avant !== undefined || opts.apres !== undefined) {
+    ppr.push(`<w:spacing${opts.avant !== undefined ? ` w:before="${opts.avant}"` : ''}${opts.apres !== undefined ? ` w:after="${opts.apres}"` : ''}/>`);
+  }
   if (opts.retrait) ppr.push(`<w:ind w:left="${opts.retrait}"/>`);
   return `<w:p>${ppr.length ? `<w:pPr>${ppr.join('')}</w:pPr>` : ''}${runs}</w:p>`;
 };
+
+/** Texte rédigé (une ligne par paragraphe) → paragraphes Word : vraies puces, intitulés connus en gras. */
+function paragraphesTexte(texte: string, retrait: number): string {
+  return paragraphes(texte).map((p) => {
+    const intitule = p.intitule ? run(`${p.intitule}${NBSP}:${p.texte ? ' ' : ''}`, true) : '';
+    return para(intitule + run(p.texte), p.puce ? { puce: true, apres: ESPACE_DANS_RUBRIQUE } : { retrait, apres: ESPACE_DANS_RUBRIQUE });
+  }).join('');
+}
+
+/** Intitulé d'une rubrique, seul sur sa ligne, en gras, gardé avec la ligne qui suit (jamais seul en bas de page). */
+const titreRubrique = (label: string): string => para(run(label, true), { avant: ESPACE_AVANT_RUBRIQUE, apres: ESPACE_DANS_RUBRIQUE, avecSuivant: true });
 const etiquette = (label: string, valeur: string): string => para(run(`${label}${NBSP}: `, true) + run(valeur));
 
 /* ───────── découpage du XML du modèle ───────── */
@@ -62,13 +88,12 @@ function ligneXml(texte: string, appreciation: Parameters<typeof couperAppreciat
 }
 
 function paragraphesOrtho(bloc: Bloc, colorerAppreciations: boolean): string {
-  const out = [para(run(`Mes observations, remarques, besoins,…${NBSP}: `, true))];
+  const out = [para(run(`Mes observations, remarques, besoins,…${NBSP}: `, true), { apres: ESPACE_DANS_RUBRIQUE })];
   for (const b of bloc.ortho) {
+    if (b.label) out.push(titreRubrique(b.label));
     if (b.lignes) {
-      if (b.label) out.push(para(run(b.label, true)));
-      b.lignes.forEach((l, k) => out.push(para(ligneXml(l, b.appreciations?.[k], colorerAppreciations), { retrait: 284 })));
-    } else if (b.label) out.push(etiquette(b.label, b.texte ?? ''));
-    else out.push(para(run(b.texte ?? '')));
+      b.lignes.forEach((l, k) => out.push(para(ligneXml(l, b.appreciations?.[k], colorerAppreciations), { retrait: RETRAIT_RUBRIQUE, apres: ESPACE_DANS_RUBRIQUE })));
+    } else out.push(paragraphesTexte(b.texte ?? '', b.label ? RETRAIT_RUBRIQUE : 0));
   }
   return out.join('');
 }
@@ -102,7 +127,7 @@ function tableBloc(proto: string, bloc: Bloc, fond: string | null = null, colore
 
   if (bloc.type === 'absence') {
     if (fond) l1 = colorerLigne(l1, fond);
-    const l4 = r4.replace(cellObs, () => remplirCellule(cellObs, bloc.ortho.map((b) => para(run(b.texte ?? ''))).join('')));
+    const l4 = r4.replace(cellObs, () => remplirCellule(cellObs, bloc.ortho.map((b) => paragraphesTexte(b.texte ?? '', 0)).join('')));
     return refaire(l1 + l4);
   }
   const p = bloc.peda;
@@ -184,7 +209,8 @@ export function preparerBlocs(seances: readonly Seance[], eleve: Eleve, deidenti
     // Le cours remplacé est une saisie libre : il passe par le même masquage que les autres textes.
     b.entete.cours = nettoyer(b.entete.cours);
     if (b.peda) { b.peda.objectifLecon = nettoyer(b.peda.objectifLecon); b.peda.contenuClasse = nettoyer(b.peda.contenuClasse); b.peda.monObjectif = nettoyer(b.peda.monObjectif); }
-    for (const o of b.ortho) { if (o.texte) o.texte = nettoyer(o.texte); if (o.lignes) o.lignes = o.lignes.map(nettoyer); }
+    // Un nom en début de phrase devient « l’élève » : la majuscule est remise ligne par ligne.
+    for (const o of b.ortho) { if (o.texte) o.texte = nettoyer(o.texte).split('\n').map(majuscules).join('\n'); if (o.lignes) o.lignes = o.lignes.map(nettoyer); }
   }
   return blocs;
 }

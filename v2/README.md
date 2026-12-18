@@ -79,6 +79,7 @@ Un lot de travail par conversation : voir `docs/plan-de-travail.md` (liste des l
 | Élèves (cartes, recherche, fiche, archivage, suppression, passage d'année, plusieurs langues) | disponible (lots 2 et 2b, avatars dessinés compris) |
 | Écran Journalier (période, modifier/supprimer, export Word élève ou tous) | disponible (lot 1) |
 | Comptage en périodes de 50 min (séances de plusieurs périodes d’affilée) ; « (3 périodes) » à côté de la date dans le Word | disponible (16/12/2026) |
+| Texte libre du Journalier mis en page (retours à la ligne, puces, longs blocs coupés, intitulés seuls sur leur ligne, typographie) : aperçu et Word | disponible (18/12/2026) ; **à relire par l'utilisateur sur un vrai Journalier** |
 | Agenda (semaine / jour / mois, couleurs, glisser‑déplacer, jours fériés et vacances scolaires FWB, horaires des périodes réglables) | disponible (lots 5 et 6 : + semaine type, création en glissant sur plusieurs périodes, impression) |
 | Réunion (résumé par matière, objectifs à valider, texte à copier) | disponible (lot 3), maintenant onglet « Préparer » du PIA |
 | PIA (profil, procès-verbaux 1 et 2, aménagements, export Word entier ou par partie ; onglet Préparer = ex-Réunion) | disponible (lots 4a et 4b : PV 2, export par partie, version dé-identifiée, impression / PDF) |

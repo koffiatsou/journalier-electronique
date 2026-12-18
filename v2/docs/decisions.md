@@ -229,3 +229,14 @@ Un geste ne compte comme activité que si le délai de 15 minutes n’est pas d�
 ## 17/12/2026 — Logo du Journalier
 
 Le logo du Journalier (image fournie par l'utilisateur) remplace celui des Pôles territoriaux. Fichiers du graphiste (même dessin) : logo complet dans le menu large et sur l'écran de connexion (la version simplifiée n'a pas plu à l'utilisateur) ; puis version horizontale du graphiste (Pôle à gauche, carnet, « Journalier ») dont la ligne du bas devient « AGENDA • OBSERVATIONS • PIA » (choix de l'utilisateur ; ligne réécrite ici, à faire reprendre par le graphiste pour une version définitive) ; affichée sur toute la largeur du menu large et jusqu'à 440 px sur l'écran de connexion, sinon les trois mots seraient illisibles ; carnet seul dans la barre du haut du téléphone, le menu étroit ou réduit et l'icône de l'onglet, car à 36–44 px le logo complet serait illisible. Les textes « Journalier · Pôle territorial WBE BXL » ne changent pas.
+
+## 18/12/2026 — Un Journalier qui respire (texte libre)
+
+Le texte libre (remarque, précisions, suite) gardait une seule ligne : `nettoyer()` remplaçait chaque retour à la ligne par une espace, et une remarque importée d'un ancien Word s'écrivait d'un bloc sous « Fonctionnement observé ». Choix de l'utilisateur, au nom des aménagements raisonnables universels (ARU) : un texte lisible par tous. Décisions :
+- la mise en forme se fait à la rédaction (`redaction/texteLibre.ts`, pure), jamais dans les séances enregistrées : les anciennes séances en profitent et rien ne se perd ;
+- une ligne = un paragraphe ; « - », « • », « * » en début de ligne = puce Word ; un bloc de plus de 300 caractères sans retour est coupé en paragraphes de deux ou trois phrases, jamais si l'agent a tapé ses propres retours ;
+- règles prudentes (abréviations « p. », « cf. », « M. », heures, adresses et nombres laissés tels quels) : une majuscule ou une coupure fautive dans un texte sur un élève est pire qu'un oubli ;
+- l'intitulé de chaque rubrique est seul sur sa ligne dans le Word et l'aperçu ; la remarque devient une rubrique à part ; seuls les intitulés connus du Journalier sont mis en gras en début de ligne ;
+- texte aligné à gauche, jamais justifié ; mise en valeur par le gras seulement ; les titres en majuscules de la copie (« PARTIE PÉDAGOGIQUE ») restent (choix de l'utilisateur) ;
+- correctif au passage : l'espace avant « : » des libellés du Word n'était pas insécable ;
+- dé-identification : les apostrophes se valent (« N’Diaye » = « N'Diaye ») et « l’élève » en début de phrase reprend sa majuscule.

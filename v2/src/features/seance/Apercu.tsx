@@ -5,6 +5,7 @@ import { construireBloc } from '../../domain/redaction/index.ts';
 import { IconeFeuille } from '../../ui/icons.tsx';
 import { useTiroir } from '../../ui/useTiroir.ts';
 import { texteLigne } from '../../ui/LigneEvolution.tsx';
+import { TexteRedige } from '../../ui/TexteRedige.tsx';
 
 const dateFr = (iso: string): string => iso.split('-').reverse().join('/');
 
@@ -93,7 +94,10 @@ export function Apercu({ seance, eleve, precedentes, tiroirOuvert, onFermer }: P
                   <ul>{b.lignes.map((l, k) => <li key={l}>{texteLigne(l.replace(/^•\s*/, ''), b.tons?.[k], b.appreciations?.[k])}</li>)}</ul>
                 </>
               ) : (
-                <p>{b.label ? <span className="etiquette">{b.label} : </span> : null}{b.texte}</p>
+                <>
+                  {b.label ? <p className="etiquette">{b.label}</p> : null}
+                  <TexteRedige texte={b.texte ?? ''} className={b.label ? 'sous-rubrique' : undefined} />
+                </>
               )}
             </div>
           ))}

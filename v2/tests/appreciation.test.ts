@@ -17,12 +17,13 @@ test('éléments d’abord, trait, puis appréciation : la ligne finit par le s�
   assert.equal(ligne, `• Entre dans la tâche${N}; maintient son attention${SEPARATEUR_APPRECIATION}tout à fait`);
 });
 
-test('chaque ligne a son appréciation et sa teinte, dans le même ordre ; la remarque n’en a pas', () => {
-  const f = fonctionnement(construireBloc(seance()));
+test('chaque ligne a son appréciation et sa teinte, dans le même ordre ; la remarque est une rubrique à part, sans appréciation', () => {
+  const b = construireBloc(seance());
+  const f = fonctionnement(b);
   assert.equal(f?.appreciations?.length, f?.lignes?.length);
-  assert.deepEqual(f?.appreciations?.map((a) => a?.teinte), ['fort', 'moyen', 'faible', undefined]);
-  assert.equal(f?.appreciations?.at(-1), null);
-  assert.match(f?.lignes?.at(-1) ?? '', /^Remarque/);
+  assert.deepEqual(f?.appreciations?.map((a) => a?.teinte), ['fort', 'moyen', 'faible']);
+  const i = b.ortho.indexOf(f!);
+  assert.deepEqual(b.ortho[i + 1], { label: 'Remarque', texte: 'Se fatigue en fin de période.' });
 });
 
 test('« pas du tout » : teinte d’attention soutenue, pas le gris neutre', () => {
