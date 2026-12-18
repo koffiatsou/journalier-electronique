@@ -79,7 +79,7 @@ await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
 ok(await page.locator('.reunion-retenus li').count() === 3, 'trois objectifs retenus');
 
 // Enregistrement dans le PIA
-await page.getByText(/Brouillon enregistré/).waitFor();
+await page.getByText(/Enregistré/).waitFor();
 let pias = await lireBase('pia');
 ok(pias.length === 1 && pias[0].retenus.length === 3, 'les objectifs retenus sont enregistrés dans la base (store pia)');
 await recharger(page);
@@ -91,6 +91,12 @@ await page.getByRole('tab', { name: 'Identité' }).click();
 ok((await page.locator('.dossier-infos').innerText()).includes('Élève Alpha'), 'identité préremplie depuis le dossier');
 await page.getByLabel('Option').fill('Sciences');
 await page.getByLabel('Coordonnées du CPMS coopérant').fill('CPMS Test 02 000 00 00');
+// Bouton du bas : enregistre tout de suite, puis ouvre l'onglet suivant ; la bande des onglets dit « Enregistré à … ».
+await page.getByRole('button', { name: 'Enregistrer · Suivant : Profil →' }).click();
+await page.getByRole('tab', { name: 'Profil', selected: true }).waitFor();
+ok((await lireBase('pia'))[0]?.identite?.option === 'Sciences', 'bouton « Enregistrer · Suivant » : l’identité est écrite dans la base');
+ok(/^Enregistré à \d{2} h \d{2}$/.test(await page.locator('.pia-bande [role=status]').innerText()), 'la bande des onglets dit « Enregistré à … »');
+ok(await page.getByText(/brouillon/i).count() === 0, 'plus de mot « brouillon » dans le PIA');
 
 // Profil
 await page.getByRole('tab', { name: 'Profil' }).click();
@@ -151,7 +157,7 @@ ok(/^PIA/.test(telechargement.suggestedFilename()) && telechargement.suggestedFi
 await page.getByText(/PIA Word créé/).waitFor();
 
 // Enregistrement + rechargement
-await page.getByText(/Brouillon enregistré/).waitFor();
+await page.getByText(/Enregistré/).waitFor();
 await recharger(page);
 await page.getByRole('tab', { name: 'Aménagements' }).click();
 ok(await page.locator('.pia-amenagement').count() === 2, 'après rechargement : aménagements retrouvés');

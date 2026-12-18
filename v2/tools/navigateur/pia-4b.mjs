@@ -79,7 +79,7 @@ ok(await page.locator('.pia-pv1 .pia-amenagement').count() === 2, 'ajouter un am
 await page.screenshot({ path: `${SORTIE}/pia-pv2-bureau.png`, fullPage: true });
 
 // Enregistrement
-await page.getByText(/Brouillon enregistré/).waitFor();
+await page.getByText(/Enregistré/).waitFor();
 let base = (await lireBase('pia'))[0];
 ok(base.pv2.date === '2027-06-20' && base.pv2.evaluations[0]?.resultat === 'partiel' && base.pv2.amenagements.length === 2, 'PV 2 enregistré dans la base');
 ok(base.amenagements.length === 2, 'les aménagements de l’année ne sont pas touchés par ceux de la rentrée');

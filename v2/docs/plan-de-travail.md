@@ -195,6 +195,10 @@ Demande : le texte tapé en champ libre (et celui d'un Journalier importé) sort
 
 Constat de l'utilisateur : le lien « Importer un Journalier Word… » sous le titre se voyait à peine. Fait : une carte à part, toujours visible entre l'en-tête et le choix des séances (titre, phrase d'explication, bouton « Choisir le document Word… ») ; l'aperçu s'ouvre dans la carte, « Annuler » l'efface sans faire disparaître la carte ; quand l'élève choisi (ou l'application) n'a encore aucune séance, la liste vide propose aussi « Importer un Journalier Word… », qui ouvre directement le choix du document. Parcours `import-journalier.mjs` mis à jour.
 
+## Lot — PIA : enregistrement visible (18/12/2026) — TERMINÉ
+
+Constat de l'utilisateur : rien ne se perd, mais l'absence de bouton « Enregistrer » déroute. Fait (solution mixte choisie par l'utilisateur) : (A) l'état de l'enregistrement passe à droite des onglets, dans la bande collée en haut, avec une coche : « Enregistré à 14 h 32 » (plus de mot « brouillon », qui laissait croire qu'il restait à valider) ; (B) en bas de chaque onglet, « Enregistrer · Suivant : <onglet> → » écrit tout de suite et ouvre l'onglet suivant (« Enregistrer le PIA » au dernier), avec la phrase « Tout ce que vous écrivez s'enregistre aussi tout seul ». Tests `pia-enregistrement.test.ts`, parcours `pia.mjs` complété.
+
 ## Idées en attente (non planifiées)
 
 - Import d’un Journalier Word : la date « 21/10/2026 (3 périodes) » est bien relue, mais le nombre de périodes ne l’est pas (la séance importée compte pour 1).
