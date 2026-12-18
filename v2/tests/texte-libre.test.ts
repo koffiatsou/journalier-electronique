@@ -139,7 +139,7 @@ describe('Journalier Word : paragraphes, puces, intitulés', () => {
   it('version dé-identifiée : un nom avec apostrophe disparaît aussi des lignes et des puces', async () => {
     const remarque = 'Bonne séance.\nN\'Diaye a lu seul.\n- Awa N\'Diaye relit sa phrase';
     const xml = await lire((await construireJournalier(modele, eleve, [seance({ remarque })], { deidentifie: true })).octets);
-    const texte = xml.replace(/<[^>]+>/g, '');
+    const texte = [...xml.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1] ?? '').join('');
     assert.ok(!/Diaye|Awa/.test(texte), 'un nom est resté dans le document');
     assert.match(texte, /L’élève a lu seul\./);
   });
