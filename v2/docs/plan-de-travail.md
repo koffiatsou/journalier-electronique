@@ -191,6 +191,10 @@ Constat de l’utilisateur : une séance ouverte la veille était encore accessi
 
 Demande : le texte tapé en champ libre (et celui d'un Journalier importé) sortait d'un seul bloc, sans retour à la ligne. Principe retenu par l'utilisateur : les aménagements raisonnables universels (ARU), un texte lisible par tous. Fait : retours à la ligne gardés, tirets en vraies puces Word, ligne trop longue coupée en paragraphes de deux ou trois phrases, intitulé de chaque rubrique seul sur sa ligne et en gras, remarque en rubrique à part, intitulés d'un texte importé en gras, petit espace entre les rubriques, typographie française (espaces, majuscules, point final, signes doublés, apostrophe). Ce qui est enregistré ne change pas. Les titres en majuscules (« PARTIE PÉDAGOGIQUE » du texte copié) restent : choix de l'utilisateur.
 
+## Lot — carte « Reprendre un Journalier Word » (18/12/2026) — TERMINÉ
+
+Constat de l'utilisateur : le lien « Importer un Journalier Word… » sous le titre se voyait à peine. Fait : une carte à part, toujours visible entre l'en-tête et le choix des séances (titre, phrase d'explication, bouton « Choisir le document Word… ») ; l'aperçu s'ouvre dans la carte, « Annuler » l'efface sans faire disparaître la carte ; quand l'élève choisi (ou l'application) n'a encore aucune séance, la liste vide propose aussi « Importer un Journalier Word… », qui ouvre directement le choix du document. Parcours `import-journalier.mjs` mis à jour.
+
 ## Idées en attente (non planifiées)
 
 - Import d’un Journalier Word : la date « 21/10/2026 (3 périodes) » est bien relue, mais le nombre de périodes ne l’est pas (la séance importée compte pour 1).

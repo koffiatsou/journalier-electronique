@@ -1,5 +1,5 @@
 import { libellePeriodes, periodesDe, totalPeriodes } from '../../domain/periodes.ts';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { Aller } from '../../app/useRoute.ts';
 import { couleursEleves } from '../../domain/agenda/index.ts';
 import { telechargerJournalier, telechargerJournaliers } from '../../domain/export/telecharger.ts';
@@ -105,7 +105,7 @@ export function JournalierPage({ magasin, onAller, eleveInitial, essai }: { maga
   const [ouverte, setOuverte] = useState<string | null>(null);
   const [aSupprimer, setASupprimer] = useState<Seance | null>(null);
   const [enCours, setEnCours] = useState(false);
-  const [importOuvert, setImportOuvert] = useState(false);
+  const champImport = useRef<HTMLInputElement>(null);
   const [couleursWord, setCouleursWord] = useState(couleursEnregistrees);
   const changerCouleursWord = (r: ReglageCouleurs) => { setCouleursWord(r); retenirCouleurs(r); };
   const [appreciationsWord, setAppreciationsWord] = useState(appreciationsEnregistrees);
@@ -121,6 +121,8 @@ export function JournalierPage({ magasin, onAller, eleveInitial, essai }: { maga
   const couleurs = couleursEleves(eleves);
   const triees = [...eleves].sort((a, b) => cleDeTri(a).localeCompare(cleDeTri(b), 'fr'));
   const eleve = f.eleveId ? parEleve.get(f.eleveId) : undefined;
+  // Aucune séance du tout (pour l'élève choisi, ou pour personne) : le Journalier Word est peut-être la seule trace.
+  const sansSeance = eleve ? !seances.some((s) => s.eleveId === eleve.id) : !seances.length;
   const nbEleves = new Set(liste.map((s) => s.eleveId)).size;
   const matieresExportees = [...new Set(liste.map((s) => s.matiere.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
 
@@ -156,18 +158,15 @@ export function JournalierPage({ magasin, onAller, eleveInitial, essai }: { maga
       <header className="page-entete">
         <h1>Journalier</h1>
         <p className="page-sous-titre">Retrouvez les séances, corrigez-les si besoin et téléchargez le Journalier Word pour la période voulue.</p>
-        {!importOuvert ? <div><Button variante="discret" onClick={() => setImportOuvert(true)}>Importer un Journalier Word…</Button></div> : null}
       </header>
 
-      {importOuvert ? (
-        <ImportWord
-          magasin={magasin}
-          essai={essai}
-          onFermer={() => setImportOuvert(false)}
-          // Les séances importées sont souvent d'une année passée : on montre toute leur période, pour cet élève.
-          onImporte={(eleveId, du, au) => { setImportOuvert(false); maj({ eleveId, genre: 'dates', du, au: au > aujourdhui ? au : aujourdhui, requete: '' }); }}
-        />
-      ) : null}
+      <ImportWord
+        magasin={magasin}
+        essai={essai}
+        champ={champImport}
+        // Les séances importées sont souvent d'une année passée : on montre toute leur période, pour cet élève.
+        onImporte={(eleveId, du, au) => maj({ eleveId, genre: 'dates', du, au: au > aujourdhui ? au : aujourdhui, requete: '' })}
+      />
 
       <section className="liste-carte journalier-filtres" aria-label="Choix des séances">
         <div className="journalier-grille">
@@ -270,9 +269,17 @@ export function JournalierPage({ magasin, onAller, eleveInitial, essai }: { maga
             })}
           </ul>
         ) : (
-          <p className="vide-texte journalier-vide">
-            {!seances.length ? 'Aucune séance enregistrée pour l’instant.' : !resultat.ok ? 'Corrigez la période pour voir les séances.' : !liste.length ? 'Aucune séance dans cette période.' : 'Aucune séance de cette période ne correspond à la recherche.'}
-          </p>
+          <div className="journalier-vide">
+            <p className="vide-texte">
+              {!seances.length ? 'Aucune séance enregistrée pour l’instant.' : !resultat.ok ? 'Corrigez la période pour voir les séances.' : !liste.length ? 'Aucune séance dans cette période.' : 'Aucune séance de cette période ne correspond à la recherche.'}
+            </p>
+            {sansSeance ? (
+              <p className="field-hint">
+                {eleve ? 'Vous avez un Journalier Word pour cet élève ?' : 'Vous avez des Journaliers Word ?'}{' '}
+                <Button variante="discret" onClick={() => champImport.current?.click()}>Importer un Journalier Word…</Button>
+              </p>
+            ) : null}
+          </div>
         )}
       </section>
 

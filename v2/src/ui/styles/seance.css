@@ -211,7 +211,9 @@
 .evo-titre { font-weight: 700; }
 .evo-progres { color: var(--ok); }
 .evo-consolider { color: var(--attention); }
-.journalier-vide { padding: var(--sp-4) var(--sp-5); }
+.journalier-vide { padding: var(--sp-4) var(--sp-5); display: grid; gap: var(--sp-2); }
+.journalier-vide p { margin: 0; }
+.journalier-vide .vide-texte { padding: 0; }
 @keyframes apercu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .journalier-apercu { animation: none; } }
 @media (max-width: 640px) {
@@ -221,6 +223,10 @@
 
 /* Import d'un Journalier Word : une ligne par séance trouvée (case, date et présence, texte repliable, remarques). */
 .import-corps { display: grid; gap: var(--sp-4); padding: var(--sp-4) var(--sp-5); }
+.import-accroche { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.import-accroche > div { flex: 1 1 320px; display: grid; gap: var(--sp-1); }
+.import-accroche h2 { margin: 0; }
+.import-accroche p { margin: 0; }
 .import-liste { list-style: none; margin: 0; padding: 0; display: grid; border: 1px solid var(--line); border-radius: var(--r-m); }
 .import-ligne { display: grid; grid-template-columns: auto minmax(0, 320px) minmax(0, 1fr); gap: var(--sp-2) var(--sp-3); align-items: start; padding: var(--sp-3); }
 .import-ligne + .import-ligne { border-top: 1px solid var(--line); }

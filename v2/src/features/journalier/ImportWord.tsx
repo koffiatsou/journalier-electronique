@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import type { RefObject } from 'react';
 import { nomAffiche } from '../../domain/eleves/index.ts';
 import {
   PRESENCES_IMPORT, casseDeNom, dejaImportee, eleveCorrespondant, lireJournalierWord, presenceDevinee, texteCachePourPresence
@@ -75,15 +76,23 @@ function LigneBloc({ b, c, exclusion, cours, onChange }: { b: BlocLu; c: ChoixLi
   );
 }
 
+interface PropsImport {
+  magasin: Magasin;
+  essai: boolean;
+  /** Champ de fichier caché : la page le reçoit aussi, pour ouvrir le choix du document depuis une liste de séances vide. */
+  champ: RefObject<HTMLInputElement | null>;
+  onImporte: (eleveId: string, du: string, au: string) => void;
+}
+
 /**
- * Import d'un Journalier Word existant (modèle papier) : l'agent choisit le fichier, relit et corrige l'aperçu, puis importe.
+ * Carte « Reprendre un Journalier Word », toujours visible dans l'écran Journalier (repérable sans chercher un petit lien).
+ * L'agent choisit un Journalier rempli sur le modèle papier, relit et corrige l'aperçu, puis importe.
  * Rien n'est remplacé : un dossier existant reçoit seulement les nouvelles séances, et une séance déjà présente est écartée.
  */
-export function ImportWord({ magasin, essai, onFermer, onImporte }: { magasin: Magasin; essai: boolean; onFermer: () => void; onImporte: (eleveId: string, du: string, au: string) => void }) {
+export function ImportWord({ magasin, essai, champ, onImporte }: PropsImport) {
   const eleves = useMagasin(magasin, (e) => e.eleves);
   const seances = useMagasin(magasin, (e) => e.seances);
   const { annoncer } = useToast();
-  const champ = useRef<HTMLInputElement>(null);
   const [lecture, setLecture] = useState<Lecture | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
@@ -99,6 +108,10 @@ export function ImportWord({ magasin, essai, onFermer, onImporte }: { magasin: M
     } finally {
       if (champ.current) champ.current.value = '';
     }
+  };
+  const abandonner = () => {
+    setLecture(null);
+    setErreur(null);
   };
   const maj = (p: Partial<Lecture>) => setLecture((l) => (l ? { ...l, ...p } : l));
   const majLigne = (i: number, p: Partial<ChoixLigne>) => setLecture((l) => (l ? { ...l, choix: l.choix.map((c, k) => (k === i ? { ...c, ...p } : c)) } : l));
@@ -117,6 +130,7 @@ export function ImportWord({ magasin, essai, onFermer, onImporte }: { magasin: M
       };
       const { eleveId } = await enregistrerImport(magasin, demande, { nouvelId, maintenant: new Date().toISOString() });
       annoncer(`${retenus.length} séance${retenus.length > 1 ? 's' : ''} importée${retenus.length > 1 ? 's' : ''}`);
+      setLecture(null);
       onImporte(eleveId, datesRetenues[0]!, datesRetenues.at(-1)!);
     } catch (err) {
       setErreur(`Import interrompu : ${err instanceof Error ? err.message : 'erreur inconnue'}. Les séances déjà importées sont gardées ; relancez l’import, elles ne seront pas doublées.`);
@@ -126,14 +140,15 @@ export function ImportWord({ magasin, essai, onFermer, onImporte }: { magasin: M
   };
 
   return (
-    <section className="liste-carte import-word" aria-label="Importer un Journalier Word">
-      <div className="liste-entete">
-        <h2>Importer un Journalier Word</h2>
-        <Button variante="discret" onClick={onFermer}>Fermer</Button>
-      </div>
+    <section className="liste-carte import-word" aria-labelledby="import-word-titre">
       <div className="import-corps">
-        <p>Choisissez un Journalier rempli sur le modèle papier (.docx). Rien n’est enregistré avant que vous ayez relu l’aperçu et cliqué sur « Importer ».</p>
-        <div><Button onClick={() => champ.current?.click()}>Choisir le document Word…</Button></div>
+        <div className="import-accroche">
+          <div>
+            <h2 id="import-word-titre">Reprendre un Journalier Word</h2>
+            <p className="field-hint">Vous avez commencé l’année sur le modèle papier ? Importez-le : rien n’est remplacé, et une séance déjà présente n’est pas reprise une deuxième fois. Rien n’est enregistré avant que vous ayez relu l’aperçu.</p>
+          </div>
+          <Button onClick={() => champ.current?.click()}>{lecture ? 'Choisir un autre document…' : 'Choisir le document Word…'}</Button>
+        </div>
         <input ref={champ} type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden aria-label="Choisir un Journalier Word" onChange={(e) => { void choisir(e.target.files?.[0]); }} />
         {erreur ? <p className="erreur" role="alert">{erreur}</p> : null}
         {lecture ? (
@@ -172,7 +187,7 @@ export function ImportWord({ magasin, essai, onFermer, onImporte }: { magasin: M
               <Button variante="primaire" disabled={essai || occupe || !retenus.length || nomManquant} onClick={() => { void importer(); }}>
                 {occupe ? 'Import…' : `Importer ${retenus.length} séance${retenus.length > 1 ? 's' : ''}`}
               </Button>
-              <Button onClick={onFermer}>Annuler</Button>
+              <Button onClick={abandonner}>Annuler</Button>
             </div>
             {datesRetenues.length ? <p className="field-hint">Du {dateFR(datesRetenues[0]!)} au {dateFR(datesRetenues.at(-1)!)}.</p> : null}
           </>
