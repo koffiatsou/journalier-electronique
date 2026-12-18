@@ -187,6 +187,10 @@ Demande : une activité de plusieurs périodes d’affilée ne comptait que pour
 
 Constat de l’utilisateur : une séance ouverte la veille était encore accessible. Cause : le premier geste au réveil remettait les 15 minutes à zéro avant toute vérification. Corrigé, avec tests (unitaires et navigateur).
 
+## Lot — un Journalier qui respire (18/12/2026) — TERMINÉ
+
+Demande : le texte tapé en champ libre (et celui d'un Journalier importé) sortait d'un seul bloc, sans retour à la ligne. Principe retenu par l'utilisateur : les aménagements raisonnables universels (ARU), un texte lisible par tous. Fait : retours à la ligne gardés, tirets en vraies puces Word, ligne trop longue coupée en paragraphes de deux ou trois phrases, intitulé de chaque rubrique seul sur sa ligne et en gras, remarque en rubrique à part, intitulés d'un texte importé en gras, petit espace entre les rubriques, typographie française (espaces, majuscules, point final, signes doublés, apostrophe). Ce qui est enregistré ne change pas. Les titres en majuscules (« PARTIE PÉDAGOGIQUE » du texte copié) restent : choix de l'utilisateur.
+
 ## Idées en attente (non planifiées)
 
 - Import d’un Journalier Word : la date « 21/10/2026 (3 périodes) » est bien relue, mais le nombre de périodes ne l’est pas (la séance importée compte pour 1).

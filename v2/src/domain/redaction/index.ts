@@ -7,6 +7,8 @@ export type { StatsPresence } from './presence.ts';
 export { synthese } from './synthese.ts';
 export type { Synthese, SyntheseMatiere, SuiviAide, SuiviCompetence, SuiviObservation } from './synthese.ts';
 export { versFaits } from './faits.ts';
+export { mettreEnForme, paragraphes } from './texteLibre.ts';
+export type { Paragraphe } from './texteLibre.ts';
 export type { Bloc, Faits, LigneOrtho, Peda } from './types.ts';
 export { dateFR, dateCourte, NBSP } from './langue.ts';
 export { SEPARATEUR_APPRECIATION, couperAppreciation, teinteDEffet, teinteDeNiveau, teinteDeVigilance } from './appreciation.ts';

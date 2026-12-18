@@ -17,6 +17,7 @@ import { versFaits } from './faits.ts';
 import {
   NBSP, dateCourte, dateFR, enumeration, finPhrase, majusculePremiere as Maj, minusculePremiere as min
 } from './langue.ts';
+import { PUCE, mettreEnForme, paragrapheEnTexte, paragraphes, typographie } from './texteLibre.ts';
 import type { Bloc, Faits, LigneOrtho, TonLigne } from './types.ts';
 
 const EFFETS = ['Aucun effet', 'Effet partiel', 'Effet positif'] as const;
@@ -135,15 +136,20 @@ function blocsAides(f: Faits): LigneOrtho[] {
   ];
 }
 
-function ligneSuite(f: Faits): string | null {
+/** Phrases de la suite ; la précision libre garde ses retours à la ligne (sa première ligne suit les phrases). */
+function ligneSuite(f: Faits, s: Seance): string | null {
   const morceaux: string[] = [];
   if (f.actions.length) morceaux.push(`${Maj(enumeration(f.actions.map(min)))}.`);
   if (f.modalite) morceaux.push(`Format de la prochaine séance${NBSP}: ${min(f.modalite)}.`);
-  if (f.objectifSuite) morceaux.push(finPhrase(Maj(f.objectifSuite)));
+  if (f.objectifSuite) morceaux.push(mettreEnForme(f.objectifSuite));
   if (f.collaborations.length) morceaux.push(`À prévoir${NBSP}: ${enumeration(f.collaborations.map(min))}.`);
-  if (f.precisionSuite) morceaux.push(finPhrase(f.precisionSuite));
-  return morceaux.length ? morceaux.join(' ') : null;
+  if (f.precisionSuite) morceaux.push(mettreEnForme(s.suite.precision));
+  return morceaux.length ? enchainer(morceaux) : null;
 }
+
+/** Met des morceaux à la suite ; un morceau qui commence par une puce passe à la ligne. */
+const enchainer = (morceaux: readonly string[]): string =>
+  morceaux.reduce((texte, m) => (texte ? `${texte}${m.startsWith(PUCE) ? '\n' : ' '}${m}` : m), '');
 
 interface LignesEvolution { label: string; lignes: string[]; tons: TonLigne[] }
 
@@ -204,8 +210,8 @@ function coursAffiche(faits: Faits): string {
 
 /** « Serein et propice aux apprentissages. » puis la précision de l'agent ; null quand rien n'est renseigné. */
 function ligneClimat(f: Faits): string | null {
-  const morceaux = [f.climat ? finPhrase(f.climat) : '', f.precisionClimat ? finPhrase(Maj(f.precisionClimat)) : ''].filter(Boolean);
-  return morceaux.length ? morceaux.join(' ') : null;
+  const morceaux = [f.climat ? finPhrase(f.climat) : '', f.precisionClimat ? mettreEnForme(f.precisionClimat) : ''].filter(Boolean);
+  return morceaux.length ? enchainer(morceaux) : null;
 }
 
 export function construireBloc(seance: Seance, contexte: ContexteBloc = {}): Bloc {
@@ -226,9 +232,10 @@ export function construireBloc(seance: Seance, contexte: ContexteBloc = {}): Blo
   }
 
   bloc.peda = {
-    objectifLecon: faits.objectifLecon,
-    contenuClasse: faits.contenuClasse,
-    monObjectif: faits.monObjectif,
+    // Cases courtes de la partie pédagogique : espaces et signes seulement, sans toucher à la casse.
+    objectifLecon: typographie(faits.objectifLecon),
+    contenuClasse: typographie(faits.contenuClasse),
+    monObjectif: typographie(faits.monObjectif),
     monIntervention: enumeration(faits.interventions),
     interventions: faits.interventions
   };
@@ -238,31 +245,33 @@ export function construireBloc(seance: Seance, contexte: ContexteBloc = {}): Blo
     return bloc;
   }
 
+  bloc.ortho = partieOrtho(faits, seance, contexte.precedentes ?? []);
+  return bloc;
+}
+
+/**
+ * Rubriques de la partie orthopédagogique. Les textes libres (remarque, précisions) passent par `mettreEnForme` :
+ * ils gardent leurs retours à la ligne et leurs puces, lus dans la séance elle-même (les faits les aplatissent).
+ */
+function partieOrtho(faits: Faits, seance: Seance, precedentes: readonly Seance[]): LigneOrtho[] {
   const l: LigneOrtho[] = [];
   const climat = ligneClimat(faits);
   if (climat) l.push({ label: 'Climat de classe', texte: climat });
   const fonct = ligneFonctionnement(faits);
-  if (fonct || faits.remarque) {
-    const lignes = fonct ? [...fonct.lignes] : [];
-    const appreciations: (Appreciation | null)[] = fonct ? [...fonct.appreciations] : [];
-    if (faits.remarque) {
-      lignes.push(`Remarque${NBSP}: ${finPhrase(faits.remarque)}`);
-      appreciations.push(null);
-    }
-    l.push({ label: 'Fonctionnement observé', lignes, appreciations });
-  }
+  if (fonct) l.push({ label: 'Fonctionnement observé', ...fonct });
+  // La remarque est une rubrique à part : un texte de plusieurs lignes (souvent importé) ne tient pas dans une puce.
+  if (faits.remarque) l.push({ label: 'Remarque', texte: mettreEnForme(seance.remarque) });
   const comp = ligneCompetence(faits);
   if (comp) l.push({ label: 'Compétence travaillée', texte: comp });
-  if (faits.precisionCompetence) l.push({ label: comp ? 'Précision' : 'Compétence travaillée', texte: finPhrase(faits.precisionCompetence) });
+  if (faits.precisionCompetence) l.push({ label: comp ? 'Précision' : 'Compétence travaillée', texte: mettreEnForme(seance.precisionCompetence) });
   for (const b of blocsAides(faits)) l.push(b);
-  if (faits.precisionAide) l.push({ label: 'Précision sur les aides', texte: finPhrase(faits.precisionAide) });
-  const suite = ligneSuite(faits);
+  if (faits.precisionAide) l.push({ label: 'Précision sur les aides', texte: mettreEnForme(seance.precisionAide) });
+  const suite = ligneSuite(faits, seance);
   if (suite) l.push({ label: 'Suite', texte: suite });
-  const evo = lignesEvolution(evolution(faits, (contexte.precedentes ?? []).map((p) => versFaits(p))));
+  const evo = lignesEvolution(evolution(faits, precedentes.map((p) => versFaits(p))));
   if (evo) l.push(evo);
   if (!l.length) l.push({ label: null, texte: 'Séance sans observation particulière.' });
-  bloc.ortho = l;
-  return bloc;
+  return l;
 }
 
 /** Champ « Libellé : valeur », avec un tiret quand la valeur est vide (jamais d'espace pendant). */
@@ -284,7 +293,16 @@ export function blocEnTexte(bloc: Bloc): string {
     if (b.lignes) {
       out.push(b.label ?? '');
       b.lignes.forEach((x) => out.push(`  ${x}`));
-    } else out.push(b.label ? champ(b.label, b.texte ?? '') : (b.texte ?? ''));
+    } else out.push(...rubriqueEnTexte(b.label, b.texte ?? ''));
   }
   return out.join('\n');
+}
+
+/** Rubrique de texte : « Libellé : texte » quand elle tient en un paragraphe, sinon le libellé puis ses paragraphes en retrait. */
+function rubriqueEnTexte(label: string | null, texte: string): string[] {
+  const morceaux = paragraphes(texte);
+  if (!label) return morceaux.map(paragrapheEnTexte);
+  const premier = morceaux[0];
+  const simple = morceaux.length <= 1 && !premier?.puce && !premier?.intitule;
+  return simple ? [champ(label, texte)] : [label, ...morceaux.map((p) => `  ${paragrapheEnTexte(p)}`)];
 }

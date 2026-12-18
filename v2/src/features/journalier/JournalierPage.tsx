@@ -23,6 +23,7 @@ import { CouleursExport } from './CouleursExport.tsx';
 import { ImportWord } from './ImportWord.tsx';
 import { Field, Input, Select } from '../../ui/Field.tsx';
 import { useToast } from '../../ui/Toast.tsx';
+import { TexteRedige } from '../../ui/TexteRedige.tsx';
 
 type Genre = Periode['genre'];
 const GENRES: { genre: Genre; libelle: string }[] = [
@@ -77,7 +78,12 @@ function ApercuSeance({ seance, eleve, precedentes }: { seance: Seance; eleve: E
               {o.label ? <p><strong>{o.label}</strong></p> : null}
               {o.lignes.map((l, k) => <p key={l} className="apercu-ligne">{texteLigne(l, o.tons?.[k], o.appreciations?.[k])}</p>)}
             </div>
-          ) : <p key={i}>{o.label ? <strong>{o.label} : </strong> : null}{o.texte}</p>
+          ) : (
+            <div key={i}>
+              {o.label ? <p><strong>{o.label}</strong></p> : null}
+              <TexteRedige texte={o.texte ?? ''} className={o.label ? 'sous-rubrique' : undefined} />
+            </div>
+          )
         ))}
       </div>
     </div>
