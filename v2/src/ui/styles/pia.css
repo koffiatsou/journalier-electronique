@@ -2,10 +2,17 @@
 
 .pia-choix { display: grid; padding: var(--sp-4) var(--sp-5); overflow: visible; }
 .pia-barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
-.pia-statut { margin: 0; color: var(--ink-2); }
+.pia-statut { margin: 0; color: var(--ink-2); font-size: 0.9rem; flex: none; padding: var(--sp-2) 0; }
+.pia-statut-ok { color: var(--ok); font-weight: 600; }
+/* Coche dessinée en CSS (pas d'emoji) devant « Enregistré à … ». */
+.pia-statut-ok::before { content: ""; display: inline-block; width: 0.35em; height: 0.7em; margin-right: 0.5em; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-0.1em) rotate(45deg); }
 .pia-statut-erreur { color: var(--danger); font-weight: 600; }
 
-.pia-onglets { display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--line); }
+/* Bande collée en haut : les onglets et, à droite, l'état de l'enregistrement (toujours sous les yeux pendant la frappe). */
+.pia-bande { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--sp-4); border-bottom: 1px solid var(--line); }
+.pia-onglets { display: flex; gap: 0; overflow-x: auto; flex: 1 1 auto; min-width: 0; }
+.pia-suite { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); }
+.pia-suite p { margin: 0; }
 .pia-onglet { flex: none; min-height: 44px; padding: var(--sp-2) var(--sp-3); border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
 .pia-onglet[aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ortho); }
 .pia-onglet:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
@@ -70,6 +77,6 @@
   .pia-impression .pia-legende { margin-top: 4pt; font-size: 9.5pt; }
 }
 
-/* Onglets du PIA collés sous la barre du haut : l'en-tête (choix de l'élève, export…) est long, on garde les onglets sous la main. */
-.pia-onglets { position: sticky; top: var(--barre-haut, 0px); z-index: 30; background: var(--ground); }
+/* Onglets du PIA (et état de l'enregistrement) collés sous la barre du haut : l'en-tête (choix de l'élève, export…) est long, on garde les onglets sous la main. */
+.pia-bande { position: sticky; top: var(--barre-haut, 0px); z-index: 30; background: var(--ground); }
 :root:has(.pia-onglets) { scroll-padding-top: calc(var(--barre-haut, 0px) + 56px); }

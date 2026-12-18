@@ -25,23 +25,9 @@ import { OngletPv1 } from './OngletPv1.tsx';
 import { OngletPv2 } from './OngletPv2.tsx';
 import { ImpressionPia } from './ImpressionPia.tsx';
 import { filtreInitial, Preparer } from './Preparer.tsx';
+import { estOnglet, etatEnregistrement, libelleBoutonSuite, ONGLETS, ongletSuivant } from './enregistrement.ts';
+import type { IdOnglet } from './enregistrement.ts';
 import type { FiltrePreparer } from './Preparer.tsx';
-
-const ONGLETS = [
-  { id: 'preparer', libelle: 'Préparer' },
-  { id: 'identite', libelle: 'Identité' },
-  { id: 'profil', libelle: 'Profil' },
-  { id: 'pv1', libelle: 'Procès-verbal 1' },
-  { id: 'pv2', libelle: 'Procès-verbal 2' },
-  { id: 'amenagements', libelle: 'Aménagements' }
-] as const;
-type IdOnglet = (typeof ONGLETS)[number]['id'];
-const estOnglet = (v: string | undefined): v is IdOnglet => ONGLETS.some((o) => o.id === v);
-
-const heure = (iso: string): string => {
-  const d = new Date(iso);
-  return `${String(d.getHours()).padStart(2, '0')} h ${String(d.getMinutes()).padStart(2, '0')}`;
-};
 
 interface Props { magasin: Magasin; onAller: Aller; parametres: Record<string, string> }
 
@@ -76,6 +62,8 @@ export function PiaPage({ magasin, onAller, parametres }: Props) {
     setEnImpression(false);
   }, [enImpression]);
   const refsOnglets = useRef<Record<string, HTMLButtonElement | null>>({});
+  const refPanneau = useRef<HTMLDivElement>(null);
+  const [enregistrement, setEnregistrement] = useState(false);
   // Téléphone : la liste d'onglets défile ; l'onglet actif est ramené dans la bande (sans jamais faire défiler la page elle-même).
   useEffect(() => {
     const actif = refsOnglets.current[onglet];
@@ -150,9 +138,31 @@ export function PiaPage({ magasin, onAller, parametres }: Props) {
     refsOnglets.current[cible.id]?.focus();
   };
 
-  const messageStatut = statut.etat === 'erreur' ? `Enregistrement impossible : ${statut.message}`
-    : statut.etat === 'attente' ? 'Enregistrement…'
-    : statut.le ? `Brouillon enregistré à ${heure(statut.le)}` : pia && pias.some((p) => p.id === pia.id) ? 'Brouillon enregistré' : 'Rien d’enregistré pour l’instant';
+  const etatAffiche = etatEnregistrement(statut, pia !== null && pias.some((p) => p.id === pia.id));
+
+  /**
+   * Bouton du bas de chaque onglet : tout est déjà enregistré tout seul, mais l'agent veut un geste de fin.
+   * On écrit tout de suite ce qui attend ; si l'écriture échoue, on reste sur l'onglet et on le dit.
+   */
+  const enregistrerEtSuivre = async () => {
+    setEnregistrement(true);
+    try {
+      await magasin.viderEnregistrements();
+      const apres = magasin.lire().statutPia;
+      if (apres.etat === 'erreur') {
+        annoncer(`Enregistrement impossible : ${apres.message}`);
+        return;
+      }
+      const suivant = ongletSuivant(onglet);
+      annoncer(suivant ? `PIA enregistré · ${suivant.libelle}` : 'PIA enregistré');
+      if (!suivant) return;
+      aller({ onglet: suivant.id });
+      // Le bouton est en bas : l'onglet suivant s'ouvre en haut, sous la bande des onglets.
+      refPanneau.current?.scrollIntoView({ block: 'start' });
+    } finally {
+      setEnregistrement(false);
+    }
+  };
 
   return (
     <div className="page">
@@ -192,7 +202,6 @@ export function PiaPage({ magasin, onAller, parametres }: Props) {
       ) : (
         <>
           <div className="pia-barre">
-            <p className={`pia-statut${statut.etat === 'erreur' ? ' pia-statut-erreur' : ''}`} role="status" aria-live="polite">{messageStatut}</p>
             <div className="pia-actions">
               <Button variante="primaire" disabled={export_ || !choisies.length} onClick={() => { void exporter(); }}>{export_ ? 'Création du fichier…' : 'Exporter en Word'}</Button>
               <Button disabled={!choisies.length} onClick={() => setEnImpression(true)}>Imprimer / PDF</Button>
@@ -213,25 +222,28 @@ export function PiaPage({ magasin, onAller, parametres }: Props) {
             </div>
           </details>
 
-          <div className="pia-onglets" role="tablist" aria-label="Parties du PIA">
-            {ONGLETS.map((o, i) => (
-              <button
-                key={o.id}
-                ref={(el) => { refsOnglets.current[o.id] = el; }}
-                type="button"
-                role="tab"
-                id={`pia-onglet-${o.id}`}
-                aria-selected={onglet === o.id}
-                aria-controls="pia-panneau"
-                tabIndex={onglet === o.id ? 0 : -1}
-                className="pia-onglet"
-                onClick={() => aller({ onglet: o.id })}
-                onKeyDown={(ev) => touche(ev, i)}
-              >{o.libelle}</button>
-            ))}
+          <div className="pia-bande">
+            <div className="pia-onglets" role="tablist" aria-label="Parties du PIA">
+              {ONGLETS.map((o, i) => (
+                <button
+                  key={o.id}
+                  ref={(el) => { refsOnglets.current[o.id] = el; }}
+                  type="button"
+                  role="tab"
+                  id={`pia-onglet-${o.id}`}
+                  aria-selected={onglet === o.id}
+                  aria-controls="pia-panneau"
+                  tabIndex={onglet === o.id ? 0 : -1}
+                  className="pia-onglet"
+                  onClick={() => aller({ onglet: o.id })}
+                  onKeyDown={(ev) => touche(ev, i)}
+                >{o.libelle}</button>
+              ))}
+            </div>
+            <p className={`pia-statut${etatAffiche.erreur ? ' pia-statut-erreur' : ''}${etatAffiche.enregistre ? ' pia-statut-ok' : ''}`} role="status" aria-live="polite">{etatAffiche.texte}</p>
           </div>
 
-          <div id="pia-panneau" role="tabpanel" aria-labelledby={`pia-onglet-${onglet}`} className="pia-panneau">
+          <div id="pia-panneau" ref={refPanneau} role="tabpanel" aria-labelledby={`pia-onglet-${onglet}`} className="pia-panneau">
             {onglet === 'preparer' ? (
               <Preparer eleve={eleve} pia={pia} changer={changer} seancesEleve={seancesEleve} filtre={{ ...filtre, annee }} onFiltre={setFiltre} onAller={onAller} onProfil={() => aller({ onglet: 'profil' })} />
             ) : null}
@@ -240,6 +252,10 @@ export function PiaPage({ magasin, onAller, parametres }: Props) {
             {onglet === 'pv1' ? <OngletPv1 eleve={eleve} pia={pia} seances={seancesAnnee} changer={changer} onProfil={() => aller({ onglet: 'profil' })} /> : null}
             {onglet === 'pv2' ? <OngletPv2 eleve={eleve} pia={pia} seances={seancesAnnee} changer={changer} /> : null}
             {onglet === 'amenagements' ? <OngletAmenagements eleve={eleve} pia={pia} seances={seancesAnnee} changer={changer} /> : null}
+            <div className="pia-suite">
+              <Button variante="primaire" disabled={enregistrement} onClick={() => { void enregistrerEtSuivre(); }}>{enregistrement ? 'Enregistrement…' : libelleBoutonSuite(onglet)}</Button>
+              <p className="field-hint">Tout ce que vous écrivez s’enregistre aussi tout seul, au fil de la frappe.</p>
+            </div>
           </div>
         </>
       )}
