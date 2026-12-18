@@ -199,6 +199,10 @@ Constat de l'utilisateur : le lien « Importer un Journalier Word… » sous le 
 
 Constat de l'utilisateur : rien ne se perd, mais l'absence de bouton « Enregistrer » déroute. Fait (solution mixte choisie par l'utilisateur) : (A) l'état de l'enregistrement passe à droite des onglets, dans la bande collée en haut, avec une coche : « Enregistré à 14 h 32 » (plus de mot « brouillon », qui laissait croire qu'il restait à valider) ; (B) en bas de chaque onglet, « Enregistrer · Suivant : <onglet> → » écrit tout de suite et ouvre l'onglet suivant (« Enregistrer le PIA » au dernier), avec la phrase « Tout ce que vous écrivez s'enregistre aussi tout seul ». Tests `pia-enregistrement.test.ts`, parcours `pia.mjs` complété.
 
+## Lot — PIA : reprendre les personnes présentes d'un autre élève (18/12/2026) — TERMINÉ
+
+Constat de l'utilisateur : à la réunion d'intégration, plusieurs élèves passent à la suite devant presque la même équipe (agents du Pôle, CPMS, direction) ; seuls les parents et les enseignants changent, et retaper la liste était pénible. Piste choisie (option 1 de l'analyse) : « reprendre » depuis l'élève qu'on encode, plutôt que copier vers d'autres élèves ou tenir un carnet de participants. Fait, au PV 1 et au PV 2 : proposition d'office quand la liste est vide (même date de réunion d'abord), liste déroulante « Reprendre la liste d'un autre élève » (ajoute seulement les personnes qui manquent), boutons « Ajouter depuis le dossier » (titulaires, enseignants, responsable). Écartés pour l'instant : carnet de participants par école ; séance « réunion d'intégration » pour plusieurs élèves. Tests `pia-presents.test.ts`, parcours `pia-presents.mjs`.
+
 ## Idées en attente (non planifiées)
 
 - Import d’un Journalier Word : la date « 21/10/2026 (3 périodes) » est bien relue, mais le nombre de périodes ne l’est pas (la séance importée compte pour 1).

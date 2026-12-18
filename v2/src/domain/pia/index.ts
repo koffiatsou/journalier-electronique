@@ -25,3 +25,7 @@ export {
   reprendreObjectifsDuProfil, retenusHorsProfil, separerMatiere
 } from './objectifsProfil.ts';
 export type { ObjectifDuProfil } from './objectifsProfil.ts';
+export {
+  cleDePersonne, fusionnerPresents, personnesDuDossier, presentsDe, reprendrePresents, sourcesDePresents, suggestionsDuDossier
+} from './presents.ts';
+export type { QuelPv, SourcePresents } from './presents.ts';
