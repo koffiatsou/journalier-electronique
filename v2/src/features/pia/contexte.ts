@@ -12,4 +12,12 @@ export interface PropsOnglet {
   changer: (modification: (p: Pia) => Pia) => void;
 }
 
+/** Ce que reçoivent en plus les onglets d'une réunion (PV 1, PV 2) pour reprendre les présents d'un autre élève. */
+export interface PropsReunion {
+  /** PIA des autres élèves. */
+  autres: readonly Pia[];
+  /** Nom affiché d'un élève à partir de son identifiant. */
+  nomDe: (eleveId: string) => string;
+}
+
 export const nomEleve = (e: Pick<Eleve, 'nom' | 'prenom'> | undefined): string => (e ? nomAffiche(e) : '');

@@ -100,6 +100,10 @@ export function PiaPage({ magasin, onAller, parametres }: Props) {
     magasin.enregistrerPia({ ...modification(base), modifieLe: new Date().toISOString() });
   };
 
+  // Réunions des autres élèves : on y reprend la liste des personnes présentes (souvent la même équipe).
+  const autresPias = useMemo(() => (eleve ? pias.filter((p) => p.eleveId !== eleve.id) : []), [pias, eleve]);
+  const nomDe = (id: string): string => nomEleve(eleves.find((e) => e.id === id));
+
   const seancesEleve = useMemo(() => (eleve ? seances.filter((s) => s.eleveId === eleve.id) : []), [seances, eleve]);
   const seancesAnnee = useMemo(() => {
     const b = bornesAnnee(annee);
@@ -249,8 +253,8 @@ export function PiaPage({ magasin, onAller, parametres }: Props) {
             ) : null}
             {onglet === 'identite' ? <OngletIdentite eleve={eleve} pia={pia} seances={seancesAnnee} changer={changer} /> : null}
             {onglet === 'profil' ? <OngletProfil eleve={eleve} pia={pia} seances={seancesAnnee} changer={changer} /> : null}
-            {onglet === 'pv1' ? <OngletPv1 eleve={eleve} pia={pia} seances={seancesAnnee} changer={changer} onProfil={() => aller({ onglet: 'profil' })} /> : null}
-            {onglet === 'pv2' ? <OngletPv2 eleve={eleve} pia={pia} seances={seancesAnnee} changer={changer} /> : null}
+            {onglet === 'pv1' ? <OngletPv1 eleve={eleve} pia={pia} seances={seancesAnnee} changer={changer} autres={autresPias} nomDe={nomDe} onProfil={() => aller({ onglet: 'profil' })} /> : null}
+            {onglet === 'pv2' ? <OngletPv2 eleve={eleve} pia={pia} seances={seancesAnnee} changer={changer} autres={autresPias} nomDe={nomDe} /> : null}
             {onglet === 'amenagements' ? <OngletAmenagements eleve={eleve} pia={pia} seances={seancesAnnee} changer={changer} /> : null}
             <div className="pia-suite">
               <Button variante="primaire" disabled={enregistrement} onClick={() => { void enregistrerEtSuivre(); }}>{enregistrement ? 'Enregistrement…' : libelleBoutonSuite(onglet)}</Button>

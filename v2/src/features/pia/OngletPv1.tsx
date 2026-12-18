@@ -1,12 +1,13 @@
 import {
-  EXEMPLES_RETOURS, EXEMPLE_AXE, EXEMPLE_CRITERES, EXEMPLE_OBJECTIF, EXEMPLE_RESSOURCES, ASPECTS, ajouterObjectifPeriode, ajouterPresent,
-  changerPresent, matieresDuPia, modifierObjectifPeriode, modifierPv1, modifierRetour, objectifsDuProfil, objectifsDuProfilAReprendre,
-  reprendreObjectifsDuProfil, retenusHorsProfil, retirerObjectifPeriode, retirerPresent
+  EXEMPLES_RETOURS, EXEMPLE_AXE, EXEMPLE_CRITERES, EXEMPLE_OBJECTIF, EXEMPLE_RESSOURCES, ASPECTS, ajouterObjectifPeriode,
+  matieresDuPia, modifierObjectifPeriode, modifierPv1, modifierRetour, objectifsDuProfil, objectifsDuProfilAReprendre,
+  reprendreObjectifsDuProfil, retenusHorsProfil, retirerObjectifPeriode
 } from '../../domain/pia/index.ts';
 import type { CleRetour } from '../../domain/pia/index.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Field, Input, Textarea } from '../../ui/Field.tsx';
-import type { PropsOnglet } from './contexte.ts';
+import type { PropsOnglet, PropsReunion } from './contexte.ts';
+import { PresentsReunion } from './PresentsReunion.tsx';
 
 const RETOURS: { cle: CleRetour; libelle: string }[] = [
   { cle: 'parents', libelle: 'Retour des parents' },
@@ -17,7 +18,7 @@ const RETOURS: { cle: CleRetour; libelle: string }[] = [
   { cle: 'autres', libelle: 'Autres retours' }
 ];
 
-export function OngletPv1({ eleve, pia, seances, changer, onProfil }: PropsOnglet & { onProfil: () => void }) {
+export function OngletPv1({ eleve, pia, seances, changer, onProfil, autres, nomDe }: PropsOnglet & PropsReunion & { onProfil: () => void }) {
   const { pv1 } = pia;
   const matieres = matieresDuPia(eleve.matieres, seances, pia);
   const aReprendre = objectifsDuProfilAReprendre(pia, matieres).length;
@@ -37,19 +38,10 @@ export function OngletPv1({ eleve, pia, seances, changer, onProfil }: PropsOngle
         <Field label="Date de la réunion" optionnel>
           {(id) => <Input id={id} type="date" value={pv1.date} onChange={(ev) => changer((p) => modifierPv1(p, 'date', ev.target.value))} />}
         </Field>
-        <div className="field">
-          <span className="field-label" id="pia-presents-titre">Personnes présentes</span>
-          <p className="field-hint">Une ligne par personne : nom et fonction. Le modèle prévoit 9 lignes ; s’il en faut plus, le fichier en ajoute.</p>
-          <ul className="pia-lignes" aria-labelledby="pia-presents-titre">
-            {pv1.presents.map((x, i) => (
-              <li key={i}>
-                <Input value={x} aria-label={`Personne présente ${i + 1}`} placeholder="Nom, fonction" onChange={(ev) => changer((p) => changerPresent(p, i, ev.target.value))} />
-                <Button variante="discret" aria-label={`Retirer la personne ${i + 1}`} onClick={() => changer((p) => retirerPresent(p, i))}>Retirer</Button>
-              </li>
-            ))}
-          </ul>
-          <div><Button onClick={() => changer((p) => ajouterPresent(p))}>Ajouter une personne</Button></div>
-        </div>
+        <PresentsReunion
+          quel="pv1" eleve={eleve} pia={pia} changer={changer} autres={autres} nomDe={nomDe}
+          aide="Une ligne par personne : nom et fonction. Le modèle prévoit 9 lignes ; s’il en faut plus, le fichier en ajoute."
+        />
       </section>
 
       <section className="liste-carte pia-section" aria-labelledby="pia-pv1-axe">
