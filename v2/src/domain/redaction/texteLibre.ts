@@ -4,7 +4,7 @@
  * But (aménagements raisonnables universels) : un texte qui respire, lisible par tous.
  *  - les retours à la ligne tapés ou importés sont gardés : une ligne = un paragraphe ;
  *  - une ligne qui commence par « - », « • » ou « * » devient une puce ;
- *  - un long bloc tapé sans retour est coupé en paragraphes de deux ou trois phrases ;
+ *  - une ligne trop longue est coupée en paragraphes de deux ou trois phrases ;
  *  - typographie française : espace insécable avant « : ; ! ? », pas d'espace avant « , . »,
  *    signes doublés réduits, apostrophe ’, majuscule en début de phrase, point final.
  *
@@ -16,7 +16,7 @@ import { NBSP } from './langue.ts';
 
 /** Marque d'une puce dans le texte rédigé (la même que les listes du moteur). */
 export const PUCE = '• ';
-/** Au-delà de cette longueur (environ trois lignes dans la case du Word), un paragraphe sans retour est découpé. */
+/** Au-delà de cette longueur (environ trois lignes dans la case du Word), une ligne est découpée en paragraphes. */
 export const LONGUEUR_LONGUE = 300;
 /** Longueur visée d'un paragraphe découpé : on ne dépasse pas cette taille quand il y a déjà deux phrases. */
 export const LONGUEUR_PARAGRAPHE = 240;
@@ -39,18 +39,19 @@ const INTITULES = [
 ];
 const cle = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 const CLES_INTITULES = new Set(INTITULES.map(cle));
-/** Les intitulés d'évolution portent une date (« Évolution depuis la séance du 02/10 »). */
-const estIntitule = (s: string): boolean => CLES_INTITULES.has(cle(s)) || cle(s).startsWith('evolution depuis');
+/** Les deux intitulés d'évolution du moteur (« Évolution depuis la séance du 02/10 ») : une phrase qui commence pareil n'en est pas un. */
+const EVOLUTION = /^evolution depuis (les seances precedentes|la seance du \d{2}\/\d{2})$/;
+const estIntitule = (s: string): boolean => CLES_INTITULES.has(cle(s)) || EVOLUTION.test(cle(s));
 
 /** Un morceau de texte rédigé : paragraphe ou puce, avec son intitulé en gras éventuel (sans les deux-points). */
 export interface Paragraphe { puce: boolean; intitule: string; texte: string }
 
 /* ───────── typographie d'une ligne ───────── */
 
-/** Dernier mot avant un point, en minuscules (pour reconnaître une abréviation). */
+/** Dernier mot avant un point, en minuscules, sans signe ouvrant devant (« (p. 42) » donne « p »). */
 function motAvant(ligne: string, indexPoint: number): string {
   const m = /(\S+)$/.exec(ligne.slice(0, indexPoint));
-  return (m?.[1] ?? '').toLowerCase();
+  return (m?.[1] ?? '').replace(/^[([«"'’‘]+/, '').toLowerCase();
 }
 
 /** Vrai si le signe à `i` termine une phrase : pas une abréviation, pas une initiale (« J. »). */
@@ -130,20 +131,18 @@ function equilibrerFin(groupes: string[][]): void {
 
 /**
  * Texte libre saisi → texte rédigé, une ligne par paragraphe (`\n`), les puces commençant par « • ».
- * Les lignes vides disparaissent. Les longs blocs ne sont découpés que si l'agent n'a tapé aucun retour à la ligne :
- * ses propres retours priment.
+ * Les lignes vides disparaissent. Chaque ligne trop longue est découpée à part, même quand l'agent a tapé d'autres retours
+ * (un intitulé court suivi d'un long paragraphe, cas typique d'un Word importé). Une puce n'est jamais découpée.
  */
 export function mettreEnForme(saisie: string): string {
   const lignes = saisie.split(/\r?\n/).map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const unSeulBloc = lignes.length === 1;
   const out: string[] = [];
   for (const brute of lignes) {
     const puce = MARQUE_PUCE.test(brute);
     const ligne = majuscules(typographie(brute.replace(MARQUE_PUCE, '')));
     if (!ligne) continue;
     if (puce) out.push(`${PUCE}${ligne}`);
-    else if (unSeulBloc) out.push(...decouper(pointFinal(ligne)));
-    else out.push(pointFinal(ligne));
+    else out.push(...decouper(pointFinal(ligne)));
   }
   return out.join('\n');
 }

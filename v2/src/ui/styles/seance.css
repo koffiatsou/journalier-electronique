@@ -137,7 +137,7 @@
 .feuille ul { margin: 2px 0 0; padding-left: 18px; }
 .feuille-bloc { display: grid; gap: 2px; }
 /* Texte rédigé (remarque, précisions) : un paragraphe par ligne, en retrait sous son intitulé, comme dans le Word. */
-.texte-redige { display: grid; gap: 2px; }
+.texte-redige { display: grid; gap: 6px; }
 .texte-redige p { margin: 0; }
 .texte-redige ul { margin: 0; padding-left: 18px; list-style: disc; }
 /* Dans la page Journalier, l'aperçu est dans une ligne de `.liste` : ses puces ne prennent pas le style de ces lignes. */

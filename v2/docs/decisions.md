@@ -234,7 +234,7 @@ Le logo du Journalier (image fournie par l'utilisateur) remplace celui des Pôle
 
 Le texte libre (remarque, précisions, suite) gardait une seule ligne : `nettoyer()` remplaçait chaque retour à la ligne par une espace, et une remarque importée d'un ancien Word s'écrivait d'un bloc sous « Fonctionnement observé ». Choix de l'utilisateur, au nom des aménagements raisonnables universels (ARU) : un texte lisible par tous. Décisions :
 - la mise en forme se fait à la rédaction (`redaction/texteLibre.ts`, pure), jamais dans les séances enregistrées : les anciennes séances en profitent et rien ne se perd ;
-- une ligne = un paragraphe ; « - », « • », « * » en début de ligne = puce Word ; un bloc de plus de 300 caractères sans retour est coupé en paragraphes de deux ou trois phrases, jamais si l'agent a tapé ses propres retours ;
+- une ligne = un paragraphe ; « - », « • », « * » en début de ligne = puce Word ; une ligne de plus de 300 caractères est coupée en paragraphes de deux ou trois phrases, même sous un intitulé court tapé à part (cas d'un Word importé) ; une puce n'est jamais coupée ;
 - règles prudentes (abréviations « p. », « cf. », « M. », heures, adresses et nombres laissés tels quels) : une majuscule ou une coupure fautive dans un texte sur un élève est pire qu'un oubli ;
 - l'intitulé de chaque rubrique est seul sur sa ligne dans le Word et l'aperçu ; la remarque devient une rubrique à part ; seuls les intitulés connus du Journalier sont mis en gras en début de ligne ;
 - texte aligné à gauche, jamais justifié ; mise en valeur par le gras seulement ; les titres en majuscules de la copie (« PARTIE PÉDAGOGIQUE ») restent (choix de l'utilisateur) ;

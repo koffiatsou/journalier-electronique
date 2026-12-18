@@ -25,17 +25,17 @@ const runAppreciation = (t: string, fond: string, encre: string): string =>
 /** Espaces en vingtièmes de point (unité de Word) : les rubriques se détachent, leurs lignes restent groupées. */
 const ESPACE_AVANT_RUBRIQUE = 160;
 const ESPACE_DANS_RUBRIQUE = 40;
+/** Entre deux paragraphes d'un texte libre : assez pour qu'on voie la coupure, moins qu'entre deux rubriques. */
+const ESPACE_ENTRE_PARAGRAPHES = 100;
 /** Retrait des lignes sous l'intitulé d'une rubrique (0,5 cm). */
 const RETRAIT_RUBRIQUE = 284;
 
-interface OptionsPara { puce?: boolean; retrait?: number; avant?: number; apres?: number; avecSuivant?: boolean }
+interface OptionsPara { puce?: boolean; retrait?: number; avant?: number; apres?: number }
 
-/** Paragraphe Word. L'ordre des réglages est imposé par Word : style, avec le suivant, puce, espacement, retrait. */
+/** Paragraphe Word. L'ordre des réglages est imposé par Word : style, puce, espacement, retrait. */
 const para = (runs: string, opts: OptionsPara = {}): string => {
   const ppr: string[] = [];
-  if (opts.puce) ppr.push('<w:pStyle w:val="ListParagraph"/>');
-  if (opts.avecSuivant) ppr.push('<w:keepNext/>');
-  if (opts.puce) ppr.push('<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>');
+  if (opts.puce) ppr.push('<w:pStyle w:val="ListParagraph"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>');
   if (opts.avant !== undefined || opts.apres !== undefined) {
     ppr.push(`<w:spacing${opts.avant !== undefined ? ` w:before="${opts.avant}"` : ''}${opts.apres !== undefined ? ` w:after="${opts.apres}"` : ''}/>`);
   }
@@ -47,12 +47,12 @@ const para = (runs: string, opts: OptionsPara = {}): string => {
 function paragraphesTexte(texte: string, retrait: number): string {
   return paragraphes(texte).map((p) => {
     const intitule = p.intitule ? run(`${p.intitule}${NBSP}:${p.texte ? ' ' : ''}`, true) : '';
-    return para(intitule + run(p.texte), p.puce ? { puce: true, apres: ESPACE_DANS_RUBRIQUE } : { retrait, apres: ESPACE_DANS_RUBRIQUE });
+    return para(intitule + run(p.texte), p.puce ? { puce: true, apres: ESPACE_DANS_RUBRIQUE } : { retrait, apres: ESPACE_ENTRE_PARAGRAPHES });
   }).join('');
 }
 
-/** Intitulé d'une rubrique, seul sur sa ligne, en gras, gardé avec la ligne qui suit (jamais seul en bas de page). */
-const titreRubrique = (label: string): string => para(run(label, true), { avant: ESPACE_AVANT_RUBRIQUE, apres: ESPACE_DANS_RUBRIQUE, avecSuivant: true });
+/** Intitulé d'une rubrique, seul sur sa ligne, en gras, un peu détaché de la rubrique précédente. */
+const titreRubrique = (label: string): string => para(run(label, true), { avant: ESPACE_AVANT_RUBRIQUE, apres: ESPACE_DANS_RUBRIQUE });
 const etiquette = (label: string, valeur: string): string => para(run(`${label}${NBSP}: `, true) + run(valeur));
 
 /* ───────── découpage du XML du modèle ───────── */
