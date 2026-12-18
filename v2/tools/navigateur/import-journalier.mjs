@@ -33,9 +33,19 @@ const page = await ctx.newPage();
 page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
 page.on('pageerror', (e) => erreurs.push(String(e)));
 await aller(page, `${URL_APP}#/journalier`);
-await page.getByRole('button', { name: 'Importer un Journalier Word…' }).click();
+const carte = page.getByRole('region', { name: 'Reprendre un Journalier Word' });
+ok(await carte.count() === 1, 'la carte « Reprendre un Journalier Word » est visible sans rien ouvrir');
+const carteAvant = await carte.boundingBox();
+const filtres = await page.getByRole('region', { name: 'Choix des séances' }).boundingBox();
+ok(carteAvant !== null && filtres !== null && carteAvant.y < filtres.y, 'la carte d’import est placée avant le choix des séances');
+ok(await page.getByText('Vous avez des Journaliers Word ?').count() === 1, 'liste vide : l’import est proposé');
+const [choix] = await Promise.all([
+  page.waitForEvent('filechooser', { timeout: 3000 }).catch(() => null),
+  page.locator('.journalier-vide').getByRole('button', { name: 'Importer un Journalier Word…' }).click()
+]);
+ok(choix !== null, 'liste vide : le bouton ouvre directement le choix du document');
 await page.getByLabel('Choisir un Journalier Word').setInputFiles({ name: 'Journalier fictif.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: docx });
-const zone = page.getByRole('region', { name: 'Importer un Journalier Word' });
+const zone = carte;
 await zone.getByText('3 séances trouvées').waitFor({ timeout: 5000 }).catch(() => undefined);
 ok(await zone.getByText('3 séances trouvées').count() === 1, 'les trois séances du document sont trouvées');
 ok(await zone.getByRole('textbox', { name: 'Prénom', exact: true }).inputValue() === 'Noé', 'prénom repris en casse normale');
@@ -54,8 +64,9 @@ ok(await zone.getByText(/Mode essai : l’import est désactivé/).count() === 1
 await page.setViewportSize({ width: 375, height: 800 });
 const deborde = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 ok(!deborde, 'téléphone : l’aperçu ne déborde pas en largeur');
-await zone.getByRole('button', { name: 'Fermer' }).first().click();
-ok(await page.getByRole('region', { name: 'Importer un Journalier Word' }).count() === 0, '« Fermer » referme la zone d’import');
+await zone.getByRole('button', { name: 'Annuler' }).click();
+ok(await zone.getByText('3 séances trouvées').count() === 0, '« Annuler » efface l’aperçu');
+ok(await zone.getByRole('button', { name: 'Choisir le document Word…' }).count() === 1, 'après « Annuler », la carte reste prête pour un autre document');
 
 await page.setViewportSize({ width: 1280, height: 900 });
 
