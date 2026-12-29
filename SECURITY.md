@@ -42,6 +42,7 @@ L'application manipule des données d'élèves mineurs (séances, observations, 
 
 - **Politique de sécurité du contenu (CSP)** dans `v2/index.html` : `default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'` ; `connect-src` limité à `login.microsoftonline.com`, `graph.microsoft.com`, `*.sharepoint.com` et `*.files.1drv.com`.
 - **Aucun script ni gestionnaire d'événement en ligne.** React échappe le texte ; aucun HTML construit à la main.
+- L'application peut être installée sur l'écran d'accueil (manifeste seulement) : mêmes règles, même verrouillage, même chiffrement. Sur iPhone et iPad, son stockage est séparé de celui de Safari.
 - Pas de service worker, pas de statistiques, pas de pistage, pas de ressource externe (polices, scripts) chargée depuis un tiers.
 - Les exports Word (Journalier, PIA) sont produits dans le navigateur ; une version **dé-identifiée** existe pour les partager hors du cercle des professionnels concernés.
 

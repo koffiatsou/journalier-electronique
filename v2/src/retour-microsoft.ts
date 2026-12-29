@@ -11,7 +11,7 @@ if (adresseRecue.hash || adresseRecue.search) {
   const canal = new BroadcastChannel(CANAL_RETOUR);
   canal.postMessage(adresseRecue);
   globalThis.history.replaceState(null, '', globalThis.location.pathname);
-  if (message) message.textContent = 'Connexion terminée. Cette fenêtre va se fermer.';
+  if (message) message.textContent = 'Connexion terminée. Si cette fenêtre reste ouverte, fermez-la pour revenir au Journalier.';
   setTimeout(() => { canal.close(); globalThis.close(); }, 400);
 } else if (message) {
   message.textContent = 'Cette page sert uniquement au retour de la connexion Microsoft. Vous pouvez la fermer.';
