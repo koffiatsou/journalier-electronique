@@ -50,7 +50,7 @@ export function Accueil({ magasin, synchro, onAller }: PropsAccueil) {
   const trajet = useMagasin(magasin, (e) => e.trajet);
   const memos = useMagasin(magasin, (e) => e.memos);
   const sync = useSynchro(synchro, (x) => x);
-  const { annoncer } = useToast();
+  const { annoncer, annoncerEchec } = useToast();
   const [confirmer, setConfirmer] = useState(false);
   const [texteMemo, setTexteMemo] = useState('');
   const [cibleMemo, setCibleMemo] = useState('');
@@ -59,12 +59,23 @@ export function Accueil({ magasin, synchro, onAller }: PropsAccueil) {
 
   const aujourdhui = aujourdhuiISO();
   const nbDemo = eleves.filter((e) => estDemo(e.id)).length + activites.filter((a) => estDemo(a.id)).length;
-  const chargerDemo = async () => { await magasin.chargerExemple(exempleDemo(aujourdhui)); annoncer('Données d’essai chargées'); };
+  const chargerDemo = async () => {
+    try {
+      await magasin.chargerExemple(exempleDemo(aujourdhui));
+      annoncer('Données d’essai chargées');
+    } catch (e) {
+      annoncerEchec('Les données d’essai n’ont pas pu être toutes chargées', e);
+    }
+  };
   const effacerDemo = async () => {
     if (!confirmer) { setConfirmer(true); return; }
-    const b = await magasin.effacerDemo();
     setConfirmer(false);
-    annoncer(`Données d’essai effacées : ${b.eleves} élèves, ${b.seances} séances, ${b.activites} rendez-vous`);
+    try {
+      const b = await magasin.effacerDemo();
+      annoncer(`Données d’essai effacées : ${b.eleves} élèves, ${b.seances} séances, ${b.activites} rendez-vous`);
+    } catch (e) {
+      annoncerEchec('Les données d’essai n’ont pas pu être toutes effacées', e);
+    }
   };
 
   /* Le jour affiché : aujourd'hui, ou à défaut le prochain jour où quelque chose est prévu (dans les deux semaines). */
@@ -103,21 +114,34 @@ export function Accueil({ magasin, synchro, onAller }: PropsAccueil) {
   const nomEleve = (id: string): string => { const e = eleves.find((x) => x.id === id); return e ? `${e.prenom} ${e.nom}`.trim() : 'Élève'; };
   const cibleDe = (m: Memo): string => (m.eleveId ? nomEleve(m.eleveId) : m.ecoleId ? (ecoles.find((e) => e.id === m.ecoleId)?.nom ?? 'École') : '');
   /** Toujours à partir de la liste du moment (pas de celle de l'écran) : deux gestes rapprochés ne s'écrasent pas. */
-  const changerMemos = (f: (liste: Memo[]) => Memo[]) => { void magasin.enregistrerMemos(f(magasin.lire().memos)).catch(() => annoncer('Le mémo n’a pas pu être enregistré')); };
+  const changerMemos = async (f: (liste: Memo[]) => Memo[]): Promise<boolean> => {
+    try {
+      await magasin.enregistrerMemos(f(magasin.lire().memos));
+      return true;
+    } catch (e) {
+      annoncerEchec('Le changement dans les mémos n’est pas enregistré', e);
+      return false;
+    }
+  };
   const ajouterMemo = (ev: FormEvent) => {
     ev.preventDefault();
     const [genre, id] = [cibleMemo.slice(0, 1), cibleMemo.slice(2)];
     const m = creerMemo(texteMemo, genre === 'e' ? { eleveId: id } : genre === 'c' ? { ecoleId: id } : {});
     if (!m) return;
-    changerMemos((l) => [m, ...l]);
     setTexteMemo('');
     setCibleMemo('');
+    void changerMemos((l) => [m, ...l]).then((ecrit) => {
+      if (ecrit) return;
+      // Le texte revient dans le champ, sauf si un autre mémo y est déjà commencé.
+      setTexteMemo((actuel) => actuel || texteMemo);
+      setCibleMemo((actuelle) => actuelle || cibleMemo);
+    });
   };
   /** Retire un mémo, puis propose « Annuler » pendant quelques secondes : la croix est petite et se touche sans le vouloir. */
-  const supprimerMemo = (m: Memo) => {
+  const supprimerMemo = async (m: Memo) => {
     const position = magasin.lire().memos.findIndex((x) => x.id === m.id);
-    changerMemos((l) => retirerMemo(l, m.id));
-    annoncer('Mémo supprimé', { libelle: 'Annuler', faire: () => changerMemos((l) => remettreMemo(l, m, position)) });
+    if (!(await changerMemos((l) => retirerMemo(l, m.id)))) return;
+    annoncer('Mémo supprimé', { libelle: 'Annuler', faire: () => { void changerMemos((l) => remettreMemo(l, m, position)); } });
   };
   const memosTries = [...memos].sort((a, b) => Number(a.fait) - Number(b.fait));
   const nbFaits = memos.filter((m) => m.fait).length;
@@ -219,7 +243,7 @@ export function Accueil({ magasin, synchro, onAller }: PropsAccueil) {
                               <ul className="creneau-memos" aria-label="Mémos pour ce rendez-vous">
                                 {siens.map((m) => (
                                   <li key={m.id}>
-                                    <label><input type="checkbox" checked={m.fait} onChange={() => changerMemos((l) => basculerMemo(l, m.id))} /> <span>{m.texte}</span></label>
+                                    <label><input type="checkbox" checked={m.fait} onChange={() => { void changerMemos((l) => basculerMemo(l, m.id)); }} /> <span>{m.texte}</span></label>
                                   </li>
                                 ))}
                               </ul>
@@ -256,17 +280,17 @@ export function Accueil({ magasin, synchro, onAller }: PropsAccueil) {
                   {memosTries.map((m) => (
                     <li key={m.id} data-fait={m.fait}>
                       <label>
-                        <input type="checkbox" checked={m.fait} onChange={() => changerMemos((l) => basculerMemo(l, m.id))} />
+                        <input type="checkbox" checked={m.fait} onChange={() => { void changerMemos((l) => basculerMemo(l, m.id)); }} />
                         <span className="memo-texte">{m.texte}{cibleDe(m) ? <small>{cibleDe(m)}</small> : null}</span>
                       </label>
-                      <button type="button" className="memo-retirer" aria-label={`Supprimer le mémo : ${m.texte}`} onClick={() => supprimerMemo(m)}>×</button>
+                      <button type="button" className="memo-retirer" aria-label={`Supprimer le mémo : ${m.texte}`} onClick={() => { void supprimerMemo(m); }}>×</button>
                     </li>
                   ))}
                 </ul>
               ) : (
                 <p className="vide-texte memo-vide">Aucun mémo. Un mémo rattaché à un élève réapparaît dans « Ma journée », sur son prochain rendez-vous.</p>
               )}
-              {nbFaits ? <div className="memo-pied"><Button variante="discret" onClick={() => changerMemos(viderFaits)}>Retirer les mémos faits ({nbFaits})</Button></div> : null}
+              {nbFaits ? <div className="memo-pied"><Button variante="discret" onClick={() => { void changerMemos(viderFaits); }}>Retirer les mémos faits ({nbFaits})</Button></div> : null}
             </section>
           </div>
 

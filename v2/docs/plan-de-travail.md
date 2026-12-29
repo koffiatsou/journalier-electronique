@@ -203,6 +203,10 @@ Constat de l'utilisateur : rien ne se perd, mais l'absence de bouton « Enregist
 
 Constat de l'utilisateur : à la réunion d'intégration, plusieurs élèves passent à la suite devant presque la même équipe (agents du Pôle, CPMS, direction) ; seuls les parents et les enseignants changent, et retaper la liste était pénible. Piste choisie (option 1 de l'analyse) : « reprendre » depuis l'élève qu'on encode, plutôt que copier vers d'autres élèves ou tenir un carnet de participants. Fait, au PV 1 et au PV 2 : proposition d'office quand la liste est vide (même date de réunion d'abord), liste déroulante « Reprendre la liste d'un autre élève » (ajoute seulement les personnes qui manquent), boutons « Ajouter depuis le dossier » (titulaires, enseignants, responsable). Écartés pour l'instant : carnet de participants par école ; séance « réunion d'intégration » pour plusieurs élèves. Tests `pia-presents.test.ts`, parcours `pia-presents.mjs`.
 
+## Correctif — enregistrements qui échouent sans message (29/12/2026) — TERMINÉ
+
+Constat de la vérification du code : quand l'appareil refusait une écriture, plusieurs écrans ne disaient rien et la saisie pouvait se perdre. Corrigé, avec tests (unitaires et navigateur) ; voir `etat-des-lieux.md`.
+
 ## Idées en attente (non planifiées)
 
 - Import d’un Journalier Word : la date « 21/10/2026 (3 périodes) » est bien relue, mais le nombre de périodes ne l’est pas (la séance importée compte pour 1).

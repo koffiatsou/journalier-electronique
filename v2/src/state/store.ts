@@ -26,6 +26,7 @@ import { estDemo } from '../domain/synchro/cles.ts';
 import type { ObjetSynchro, ObjetsLocaux } from '../domain/synchro/objets.ts';
 import type { RefObjet } from '../domain/synchro/cles.ts';
 import type { Eleve, Seance } from '../domain/types.ts';
+import { raisonEchec } from '../domain/echec.ts';
 
 /** Où en est l'enregistrement automatique du brouillon de PIA. */
 export interface StatutPia {
@@ -108,10 +109,16 @@ export function creerMagasin(depot: Depot) {
       } catch (e) {
         // On garde ce qui n'a pas été écrit : la prochaine modification (ou « vider ») réessaiera.
         for (const p of lot) if (!enAttente.has(p.id)) enAttente.set(p.id, p);
-        statut({ etat: 'erreur', message: e instanceof Error ? e.message : 'Enregistrement impossible' });
+        statut({ etat: 'erreur', message: raisonEchec(e) });
       }
     });
     return file;
+  };
+
+  /** Oublie les écritures en attente de PIA supprimés ; un échec qui ne concernait qu'eux n'a plus lieu d'être signalé. */
+  const oublierPias = (concerne: (p: Pia) => boolean): void => {
+    for (const [cle, p] of [...enAttente]) if (concerne(p)) enAttente.delete(cle);
+    if (!enAttente.size && etat.statutPia.etat === 'erreur') statut({ etat: 'repos', message: '' });
   };
 
   /* Brouillon de séance : même principe que le PIA (visible tout de suite, écrit après une courte pause, en une seule écriture à la fois). */
@@ -131,7 +138,7 @@ export function creerMagasin(depot: Depot) {
         if (etat.erreurBrouillon) maj({ erreurBrouillon: null });
       } catch (e) {
         if (brouillonAEcrire === undefined) brouillonAEcrire = valeur;
-        maj({ erreurBrouillon: e instanceof Error ? e.message : 'Enregistrement du brouillon impossible' });
+        maj({ erreurBrouillon: raisonEchec(e) });
       }
     });
     return fileBrouillon;
@@ -153,7 +160,7 @@ export function creerMagasin(depot: Depot) {
           if (etat.erreurBrouillon) maj({ erreurBrouillon: null });
         } catch (e) {
           if (!formulairesAEcrire.has(id)) formulairesAEcrire.set(id, valeur);
-          maj({ erreurBrouillon: e instanceof Error ? e.message : 'Enregistrement du brouillon impossible' });
+          maj({ erreurBrouillon: raisonEchec(e) });
         }
       }
     });
@@ -200,7 +207,7 @@ export function creerMagasin(depot: Depot) {
 
     async ajouterEleves(brutes: Eleve[]) {
       const liste = brutes.map(normaliserEleve);
-      for (const e of liste) await depot.enregistrerEleve(e);
+      await depot.enregistrerEleves(liste);
       maj({ eleves: [...etat.eleves.filter((x) => !liste.some((n) => n.id === x.id)), ...liste] });
     },
 
@@ -251,7 +258,7 @@ export function creerMagasin(depot: Depot) {
         else if (r.type === 'seance') await this.supprimerSeance(r.id);
         else if (r.type === 'activite') await this.changerAgenda({ enregistrer: [], supprimer: [r.id] });
         else if (r.type === 'pia') {
-          for (const [k, p] of [...enAttente]) if (p.id === r.id) enAttente.delete(k);
+          oublierPias((p) => p.id === r.id);
           await depot.supprimerPia(r.id);
           maj({ pias: etat.pias.filter((x) => x.id !== r.id) });
         }
@@ -295,7 +302,7 @@ export function creerMagasin(depot: Depot) {
       const effet = effetSuppression(id, etat.seances, etat.activites, etat.pias);
       // Un brouillon de PIA encore en attente ne doit jamais être réécrit APRÈS la suppression.
       await file;
-      for (const [cle, p] of [...enAttente]) if (p.eleveId === id) enAttente.delete(cle);
+      oublierPias((p) => p.eleveId === id);
       await depot.supprimerEleve(id);
       const s = new Set(effet.seances);
       const a = new Set(effet.activites);
@@ -322,6 +329,19 @@ export function creerMagasin(depot: Depot) {
     async viderEnregistrements(): Promise<void> {
       if (minuteur) { clearTimeout(minuteur); minuteur = null; }
       await Promise.all([ecrirePias(), ecrireBrouillon(), ecrireFormulaires()]);
+    },
+
+    /**
+     * Ce que l'appareil a refusé d'écrire et qui n'existe donc qu'à l'écran (à lire après `viderEnregistrements`).
+     * Un brouillon à EFFACER ne compte pas : aucune saisie n'est en jeu.
+     */
+    saisiesNonEcrites(): string[] {
+      const saisies: string[] = [];
+      if (enAttente.size) saisies.push('le PIA');
+      if (brouillonAEcrire) saisies.push('la séance en cours');
+      if (formulairesAEcrire.get(REGLAGE_BROUILLON_ELEVE)) saisies.push('la fiche du nouvel élève');
+      if (formulairesAEcrire.get(REGLAGE_BROUILLON_ACTIVITE)) saisies.push('la nouvelle activité de l’agenda');
+      return saisies;
     },
 
     /** Garde la séance en cours de saisie : visible tout de suite, écrite après une courte pause, relue après un rechargement. */
@@ -380,10 +400,9 @@ export function creerMagasin(depot: Depot) {
     /** À appeler après l'ouverture de la séance : la préparation n'est valable qu'une fois. */
     viderPreparation() { if (etat.preparation) etat = { ...etat, preparation: null }; },
 
-    /** Applique un changement de l'agenda (enregistrements et suppressions) d'un seul coup pour l'affichage. */
+    /** Applique un changement de l'agenda (enregistrements et suppressions) d'un seul coup : en cas d'échec, rien ne change. */
     async changerAgenda(c: Changement) {
-      for (const a of c.enregistrer) await depot.enregistrerActivite(a);
-      for (const id of c.supprimer) await depot.supprimerActivite(id);
+      await depot.changerActivites(c.enregistrer, c.supprimer);
       const ids = new Set([...c.enregistrer.map((a) => a.id), ...c.supprimer]);
       maj({ activites: [...etat.activites.filter((a) => !ids.has(a.id)), ...c.enregistrer] });
     },
@@ -407,7 +426,7 @@ export function creerMagasin(depot: Depot) {
       const cfg = normaliserEcoles({ ecoles: ecoles.map((e) => ({ ...e, nom: e.nom.trim() })), trajet });
       const aMettreAJour = elevesApresChangement(etat.eleves, etat.ecoles, cfg.ecoles);
       await depot.enregistrerReglage({ id: REGLAGE_ECOLES, valeur: cfg });
-      for (const e of aMettreAJour) await depot.enregistrerEleve(e);
+      if (aMettreAJour.length) await depot.enregistrerEleves(aMettreAJour);
       const modifies = new Map(aMettreAJour.map((e) => [e.id, e]));
       maj({ ecoles: cfg.ecoles, trajet: cfg.trajet, horaires: cfg.ecoles[0]!.periodes, ...(modifies.size ? { eleves: etat.eleves.map((e) => modifies.get(e.id) ?? e) } : {}) });
       return [];
