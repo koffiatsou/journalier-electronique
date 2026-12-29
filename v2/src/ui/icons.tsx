@@ -12,6 +12,8 @@ const trace = (enfants: ReactNode, { taille = 18, className }: IconeProps) => (
 );
 
 export const IconeCoche = (p: IconeProps) => trace(<path d="M5 12.5l4.5 4.5L19 7.5" />, p);
+/** Alerte : un échec à lire (enregistrement refusé). */
+export const IconeAlerte = (p: IconeProps) => trace(<><path d="M12 4l9 16H3z" /><path d="M12 10v4.5M12 17.2v.1" /></>, p);
 export const IconeChevron = (p: IconeProps) => trace(<path d="M6 9l6 6 6-6" />, p);
 export const IconeAccueil = (p: IconeProps) => trace(<><path d="M4 11l8-7 8 7" /><path d="M6 10v9h12v-9" /></>, p);
 export const IconeAgenda = (p: IconeProps) => trace(<><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>, p);

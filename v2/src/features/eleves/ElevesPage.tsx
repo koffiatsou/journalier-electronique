@@ -68,7 +68,7 @@ export function ElevesPage({ magasin, onAller, nouveau = false, eleveInitial = '
   const pias = useMagasin(magasin, (s) => s.pias);
   const ecoles = useMagasin(magasin, (s) => s.ecoles);
   const brouillonEleve = useMagasin(magasin, (s) => s.brouillonEleve);
-  const { annoncer } = useToast();
+  const { annoncer, annoncerEchec } = useToast();
   const aujourdhui = aujourdhuiISO();
   const anneeCourante = anneeScolaire(aujourdhui);
 
@@ -98,20 +98,38 @@ export function ElevesPage({ magasin, onAller, nouveau = false, eleveInitial = '
 
   const seancesDe = (id: string): Seance[] => seances.filter((s) => s.eleveId === id).sort((a, b) => (a.date < b.date ? 1 : -1));
 
-  const enregistrer = async (e: Eleve, retour: Vue) => {
-    await magasin.ajouterEleves([e]);
+  /** Écrit des dossiers ; un échec est annoncé et renvoie `false` : l'écran reste alors tel quel, avec la saisie. */
+  const ecrireDossiers = async (dossiers: Eleve[], quoi: string): Promise<boolean> => {
+    try {
+      await magasin.ajouterEleves(dossiers);
+      return true;
+    } catch (err) {
+      annoncerEchec(quoi, err);
+      return false;
+    }
+  };
+
+  const enregistrer = async (e: Eleve, retour: Vue): Promise<boolean> => {
+    if (!(await ecrireDossiers([e], `Le dossier de ${nomAffiche(e)} n’est pas enregistré`))) return false;
     setVue(retour.genre === 'dossier' ? { genre: 'dossier', id: e.id } : { genre: 'liste' });
     annoncer(`${nomAffiche(e)} enregistré`);
+    return true;
   };
 
   const basculerArchive = async (e: Eleve) => {
     if (e.archiveLe) {
-      await magasin.ajouterEleves([reactiver(e)]);
+      if (!(await ecrireDossiers([reactiver(e)], `${nomAffiche(e)} n’a pas pu être réactivé`))) return;
       annoncer(`${nomAffiche(e)} est de nouveau suivi`);
     } else {
-      await magasin.ajouterEleves([archiver(e, aujourdhui)]);
+      if (!(await ecrireDossiers([archiver(e, aujourdhui)], `${nomAffiche(e)} n’a pas pu être archivé`))) return;
       annoncer(`${nomAffiche(e)} archivé : son historique reste au Journalier`);
     }
+  };
+
+  const appliquerPassage = async (modifies: Eleve[], cible: string) => {
+    if (!(await ecrireDossiers(modifies, `Le passage à ${cible} n’est pas appliqué, aucun dossier n’a changé`))) return;
+    setVue({ genre: 'liste' });
+    annoncer(`Passage à ${cible} appliqué (${pluriel(modifies.length, 'dossier')} modifié${modifies.length > 1 ? 's' : ''})`);
   };
 
   const fermerSuppression = () => { setASupprimer(null); setCompris(false); };
@@ -126,7 +144,9 @@ export function ElevesPage({ magasin, onAller, nouveau = false, eleveInitial = '
       onAller('eleves');
       annoncer(`${nomAffiche(e)} supprimé (${pluriel(effet.seances.length, 'séance')})`);
     } catch (err) {
-      annoncer(err instanceof Error ? err.message : 'Suppression impossible');
+      // La notification passerait sous la fenêtre de confirmation : on la ferme, le dossier est toujours là.
+      fermerSuppression();
+      annoncerEchec(`${nomAffiche(aSupprimer)} n’a pas pu être supprimé`, err);
     } finally {
       setEnCours(false);
     }
@@ -156,7 +176,7 @@ export function ElevesPage({ magasin, onAller, nouveau = false, eleveInitial = '
         {entete}
         <section className="liste-carte fiche-carte">
           <div className="liste-entete"><h2>{eleves.some((x) => x.id === eleve.id) ? 'Modifier le dossier' : 'Nouvel élève'}</h2></div>
-          <FicheEleve eleve={eleve} eleves={eleves} ecoles={ecoles} couleurParDefaut={couleurs.get(eleve.id) ?? 0} onEnregistrer={(e) => { void enregistrer(e, retour); }} onAnnuler={() => setVue(retour)}
+          <FicheEleve eleve={eleve} eleves={eleves} ecoles={ecoles} couleurParDefaut={couleurs.get(eleve.id) ?? 0} onEnregistrer={(e) => enregistrer(e, retour)} onAnnuler={() => setVue(retour)}
             {...(eleves.some((x) => x.id === eleve.id) ? {} : { brouillon: brouillonEleve, onSaisie: (e: Eleve) => magasin.enregistrerBrouillonEleve(e), onEffacerBrouillon: () => { void magasin.effacerBrouillonEleve(); } })} />
         </section>
       </div>
@@ -170,12 +190,7 @@ export function ElevesPage({ magasin, onAller, nouveau = false, eleveInitial = '
         <PassageAnnee
           eleves={eleves} couleurs={couleurs} aujourdhui={aujourdhui}
           onAnnuler={() => setVue({ genre: 'liste' })}
-          onAppliquer={(modifies, cible) => {
-            void magasin.ajouterEleves(modifies).then(() => {
-              setVue({ genre: 'liste' });
-              annoncer(`Passage à ${cible} appliqué (${pluriel(modifies.length, 'dossier')} modifié${modifies.length > 1 ? 's' : ''})`);
-            });
-          }}
+          onAppliquer={(modifies, cible) => { void appliquerPassage(modifies, cible); }}
         />
       </div>
     );

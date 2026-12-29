@@ -119,6 +119,10 @@
   color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 .toast-action:focus-visible { outline: 2px solid var(--ground); outline-offset: 2px; }
+/* Échec d'enregistrement : reste affiché jusqu'à « Compris », aux couleurs des erreurs. */
+.toast-echec { background: var(--danger-soft); color: var(--ink); border: 1px solid var(--danger); }
+.toast-echec > svg { flex: none; color: var(--danger); }
+.toast-echec .toast-action:focus-visible { outline-color: var(--ink); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes toast-out { to { opacity: 0; transform: translateY(6px) scale(0.98); } }
 @media (min-width: 768px) { .toasts { bottom: 24px; } }

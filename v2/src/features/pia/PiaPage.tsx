@@ -36,7 +36,7 @@ export function PiaPage({ magasin, onAller, parametres }: Props) {
   const seances = useMagasin(magasin, (e) => e.seances);
   const pias = useMagasin(magasin, (e) => e.pias);
   const statut = useMagasin(magasin, (e) => e.statutPia);
-  const { annoncer } = useToast();
+  const { annoncer, annoncerEchec } = useToast();
   const aujourdhui = aujourdhuiISO();
 
   const eleveId = parametres.eleve ?? '';
@@ -111,7 +111,12 @@ export function PiaPage({ magasin, onAller, parametres }: Props) {
   }, [seances, eleve, annee]);
 
   const chargerExemple = async () => {
-    await magasin.chargerExemple(exempleDemo(aujourdhui));
+    try {
+      await magasin.chargerExemple(exempleDemo(aujourdhui));
+    } catch (e) {
+      annoncerEchec('L’exemple d’essai n’a pas pu être chargé en entier', e);
+      return;
+    }
     annoncer('Exemple d’essai chargé : élèves Alpha et Bêta, leurs séances et un PIA');
     onAller('pia', { eleve: 'demo-alpha', annee: anneeScolaire(aujourdhui), onglet: 'preparer' });
   };
@@ -154,7 +159,7 @@ export function PiaPage({ magasin, onAller, parametres }: Props) {
       await magasin.viderEnregistrements();
       const apres = magasin.lire().statutPia;
       if (apres.etat === 'erreur') {
-        annoncer(`Enregistrement impossible : ${apres.message}`);
+        annoncerEchec('Le PIA n’est pas enregistré, votre saisie reste à l’écran', new Error(apres.message));
         return;
       }
       const suivant = ongletSuivant(onglet);
