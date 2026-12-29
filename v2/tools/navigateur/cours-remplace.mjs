@@ -1,6 +1,6 @@
 // Vérification dans un vrai navigateur : noter un cours remplacé dans l'agenda, puis l'encoder jusqu'au Journalier.
 // Lancer : PORT=5199 npm run dev   puis   LANG=C.UTF-8 node tools/navigateur/cours-remplace.mjs
-// La date du jour est figée au lundi 26 octobre 2026.
+// La date du jour est figée au lundi 23 novembre 2026 (hors congés : une série les saute).
 import { mkdirSync } from 'node:fs';
 import os from 'node:os';
 import { ajouterElevesFictifs, aller, ecrireBase, lireBase, recharger } from './_coffre.mjs';
@@ -14,7 +14,7 @@ const ok = (cond, msg) => { if (!cond) throw new Error(`ÉCHEC : ${msg}`); conso
 
 const navigateur = await chromium.launch();
 const ctx = await navigateur.newContext({ viewport: { width: 1280, height: 900 }, locale: 'fr-BE' });
-await ctx.clock.setFixedTime(new Date('2026-10-26T12:00:00'));
+await ctx.clock.setFixedTime(new Date('2026-11-23T12:00:00'));
 const page = await ctx.newPage();
 page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
 page.on('pageerror', (e) => erreurs.push(String(e)));
@@ -31,14 +31,14 @@ const attendre = async (table, condition) => {
 await aller(page, URL_APP);
 await ajouterElevesFictifs(page);
 await ecrireBase(page, 'activites', {
-  id: 'a-serie', type: 'eleve', eleveId: 'demo-alpha', titre: '', matiere: 'Mathématiques', lieu: '', note: '', date: '2026-10-19', debut: 1, fin: 1,
+  id: 'a-serie', type: 'eleve', eleveId: 'demo-alpha', titre: '', matiere: 'Mathématiques', lieu: '', note: '', date: '2026-11-16', debut: 1, fin: 1,
   repetition: 'hebdomadaire', creeLe: '2026-10-01T10:00:00Z', modifieLe: '2026-10-01T10:00:00Z'
 });
 await recharger(page);
 await page.getByRole('link', { name: 'Agenda' }).click();
 
 /* 1. Noter le remplacement sur une seule date d'une série */
-await page.locator('.evt[aria-label*="lundi 26"]').click();
+await page.locator('.evt[aria-label*="lundi 23"]').click();
 const panneau = page.locator('.panneau');
 await panneau.getByRole('button', { name: 'Cours remplacé' }).click();
 ok(await panneau.getByRole('textbox', { name: /^Cours prévu/ }).inputValue() === 'Mathématiques', 'le cours prévu est repris');
@@ -53,8 +53,8 @@ const activites = await attendre('activites', (l) => l.length === 2);
 const serie = activites.find((a) => a.id === 'a-serie');
 const unique = activites.find((a) => a.id !== 'a-serie');
 ok(unique.matiere === 'Histoire' && unique.matierePrevue === 'Mathématiques' && unique.motifRemplacement === 'Changement d’horaire', 'la date est enregistrée avec le remplacement et son motif');
-ok(serie.matiere === 'Mathématiques' && !serie.matierePrevue && serie.exceptions.includes('2026-10-26'), 'le reste de la série ne change pas');
-const evt = page.locator('.evt[aria-label*="lundi 26"]');
+ok(serie.matiere === 'Mathématiques' && !serie.matierePrevue && serie.exceptions.includes('2026-11-23'), 'le reste de la série ne change pas');
+const evt = page.locator('.evt[aria-label*="lundi 23"]');
 ok((await evt.locator('.evt-pastille').allInnerTexts()).join(' | ') === 'Histoire | Mathématiques', 'la case montre deux pastilles, le nouveau cours d’abord');
 ok(await evt.locator('s.evt-pastille').innerText() === 'Mathématiques', 'le cours prévu est barré');
 const depasse = await evt.evaluate((b) => [...b.querySelectorAll('.evt-cours')].some((l) => l.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom + 0.5));
@@ -91,7 +91,7 @@ ok(true, 'le Journalier indique « Histoire (remplace Mathématiques) »');
 
 /* 3. Retirer le remplacement rend le cours prévu */
 await page.getByRole('link', { name: 'Agenda' }).click();
-await page.locator('.evt[aria-label*="lundi 26"]').click();
+await page.locator('.evt[aria-label*="lundi 23"]').click();
 await panneau.getByRole('button', { name: 'Retirer le remplacement' }).click();
 await panneau.getByRole('button', { name: 'Enregistrer', exact: true }).click();
 const apres = await attendre('activites', (l) => l.every((a) => !a.matierePrevue));

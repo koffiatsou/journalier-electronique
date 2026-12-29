@@ -1,14 +1,14 @@
 // De bout en bout : on remplit une vraie séance (objectif, observation, aide, étape « Suite ») dans l'écran Séance, on l'enregistre,
 // puis on vérifie que l'accueil l'affiche sur le rendez-vous suivant du même élève.
 // Lancer : PORT=5199 npm run dev   puis   LANG=C.UTF-8 node tools/navigateur/accueil-suite.mjs
-// Date figée au mardi 27 octobre 2026, 8 h (la démonstration place un rendez-vous d'Élève Bêta ce jour-là).
+// Date figée au mardi 24 novembre 2026, 8 h (la démonstration place un rendez-vous d'Élève Bêta ce jour-là).
 import { aller } from './_coffre.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright');
 const URL_APP = process.env.URL_APP ?? 'http://localhost:5199/';
 const ok = (c, m) => { if (!c) throw new Error(`ÉCHEC : ${m}`); console.log(`✓ ${m}`); };
 const nav = await chromium.launch();
 const ctx = await nav.newContext({ viewport: { width: 1280, height: 860 }, locale: 'fr-BE' });
-await ctx.clock.setFixedTime(new Date('2026-10-27T08:00:00'));
+await ctx.clock.setFixedTime(new Date('2026-11-24T08:00:00'));
 const page = await ctx.newPage();
 const erreurs = [];
 page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
@@ -22,7 +22,7 @@ await page.locator('.creneau').first().waitFor();
 // 1. séance saisie à la main, hier, pour Élève Bêta, avec l'étape « Suite » remplie
 await page.getByRole('link', { name: 'Séance' }).first().click();
 await page.getByLabel('Élève accompagné').selectOption({ label: 'Élève Bêta' });
-await page.getByLabel('Date', { exact: true }).fill('2026-10-26');
+await page.getByLabel('Date', { exact: true }).fill('2026-11-23');
 await page.getByLabel('Matière').fill('Sciences');
 await page.getByLabel('Mon objectif').fill('Retenir le vocabulaire du cycle de l’eau');
 await page.locator('#etape-3 .etape-bouton').click();
@@ -48,7 +48,7 @@ console.log('✓ séance saisie et enregistrée par l’écran Séance');
 await page.getByRole('link', { name: 'Accueil' }).first().click();
 await page.locator('.creneau-suite').waitFor();
 const bloc = await page.locator('.creneau-suite').innerText();
-ok(bloc.includes('26/10/2026') && bloc.includes('Sciences'), 'la date et la matière de la séance d’origine sont indiquées');
+ok(bloc.includes('23/11/2026') && bloc.includes('Sciences'), 'la date et la matière de la séance d’origine sont indiquées');
 ok(bloc.includes('Mon objectif') && bloc.includes('Retenir le vocabulaire du cycle de l’eau'), 'mon objectif repris');
 ok(/Ce qui a aidé\s+Support visuel/.test(bloc) && !bloc.includes('Guidage verbal'), 'seule l’aide à effet positif est reprise');
 ok(/À retravailler\s+Maintient son attention/.test(bloc), 'le point observé « Un peu » est repris');

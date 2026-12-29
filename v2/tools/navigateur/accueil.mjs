@@ -1,7 +1,7 @@
 // Accueil (lot A) : ma journée avec la note de la dernière séance, séances passées à encoder, mémos (rattachés à un élève,
 // cochés, retirés, conservés après rechargement), état de la synchronisation, téléphone.
 // Lancer : PORT=5199 npm run dev   puis   LANG=C.UTF-8 node tools/navigateur/accueil.mjs
-// La date du jour est figée au mardi 27 octobre 2026, 8 h (donc : un accompagnement d'Élève Bêta aujourd'hui, un d'Élève Alpha hier).
+// La date du jour est figée au mardi 24 novembre 2026, 8 h (donc : un accompagnement d'Élève Bêta aujourd'hui, un d'Élève Alpha hier).
 import { mkdirSync } from 'node:fs';
 import os from 'node:os';
 import { aller, ecrireBase, lireBase, recharger } from './_coffre.mjs';
@@ -13,7 +13,7 @@ const ok = (c, m) => { if (!c) throw new Error(`ÉCHEC : ${m}`); console.log(`�
 const erreurs = [];
 const nav = await chromium.launch();
 const ctx = await nav.newContext({ viewport: { width: 1180, height: 820 }, locale: 'fr-BE', hasTouch: true });
-await ctx.clock.setFixedTime(new Date('2026-10-27T08:00:00'));
+await ctx.clock.setFixedTime(new Date('2026-11-24T08:00:00'));
 const page = await ctx.newPage();
 page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
 page.on('pageerror', (e) => erreurs.push(String(e)));
@@ -70,8 +70,8 @@ await page.screenshot({ path: `${SORTIE}/accueil.png`, fullPage: true });
 // journée chargée : six rendez-vous de plus, un seul rappel déplié (le prochain)
 for (let i = 0; i < 6; i += 1) {
   await ecrireBase(page, 'activites', {
-    id: `demo-charge-${i}`, type: 'eleve', eleveId: i % 2 ? 'demo-beta' : 'demo-alpha', titre: '', lieu: '', note: '', date: '2026-10-27',
-    debut: i, fin: i, repetition: 'aucune', creeLe: '2026-10-27T07:00:00.000Z', modifieLe: '2026-10-27T07:00:00.000Z'
+    id: `demo-charge-${i}`, type: 'eleve', eleveId: i % 2 ? 'demo-beta' : 'demo-alpha', titre: '', lieu: '', note: '', date: '2026-11-24',
+    debut: i, fin: i, repetition: 'aucune', creeLe: '2026-11-24T07:00:00.000Z', modifieLe: '2026-11-24T07:00:00.000Z'
   });
 }
 await recharger(page);

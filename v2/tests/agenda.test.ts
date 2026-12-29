@@ -8,8 +8,8 @@ import type { Eleve } from '../src/domain/types.ts';
 import { seance } from './fabrique.ts';
 
 const eleve = (id: string, extra: Partial<Eleve> = {}): Eleve => ({ id, nom: id, prenom: 'X', classe: '3CB', ecole: '', titulaire: '', dateNaissance: '', matieres: [], ...extra });
-// 2026-10-19 est un lundi
-const serie = () => creer({ type: 'eleve', eleveId: 'alpha', date: '2026-10-19', debut: 1, fin: 2, repetition: 'hebdomadaire', jusquau: '2026-11-09' });
+// 2026-11-16 est un lundi ; la série tombe chaque semaine un jour de classe (hors du congé d’automne)
+const serie = () => creer({ type: 'eleve', eleveId: 'alpha', date: '2026-11-16', debut: 1, fin: 2, repetition: 'hebdomadaire', jusquau: '2026-12-07' });
 
 describe('dates', () => {
   it('semaine scolaire du lundi au vendredi', () => {
@@ -22,62 +22,62 @@ describe('dates', () => {
 
 describe('occurrences', () => {
   it('répète chaque semaine jusqu’à la fin, sans dépasser', () => {
-    const o = occurrences([serie()], '2026-10-01', '2026-12-31');
-    assert.deepEqual(o.map((x) => x.date), ['2026-10-19', '2026-10-26', '2026-11-02', '2026-11-09']);
+    const o = occurrences([serie()], '2026-10-29', '2026-12-31');
+    assert.deepEqual(o.map((x) => x.date), ['2026-11-16', '2026-11-23', '2026-11-30', '2026-12-07']);
   });
   it('ne donne que ce qui est dans la fenêtre', () => {
-    assert.deepEqual(occurrences([serie()], '2026-10-27', '2026-11-03').map((x) => x.date), ['2026-11-02']);
+    assert.deepEqual(occurrences([serie()], '2026-11-24', '2026-12-01').map((x) => x.date), ['2026-11-30']);
   });
   it('une activité unique apparaît une fois', () => {
-    const a = creer({ type: 'formation', titre: 'Formation', date: '2026-10-21', debut: 0, fin: 3 });
-    assert.equal(occurrences([a], '2026-10-19', '2026-10-23').length, 1);
-    assert.equal(occurrences([a], '2026-10-26', '2026-10-30').length, 0);
+    const a = creer({ type: 'formation', titre: 'Formation', date: '2026-11-18', debut: 0, fin: 3 });
+    assert.equal(occurrences([a], '2026-11-16', '2026-11-20').length, 1);
+    assert.equal(occurrences([a], '2026-11-23', '2026-11-27').length, 0);
   });
 });
 
 describe('statut', () => {
   it('passe à réalisé quand la séance est encodée sur le créneau', () => {
     const a = serie();
-    const s = seance({ eleveId: 'alpha', date: '2026-10-26', periodeDebut: '3e H', periodeFin: '3e H' });
-    assert.equal(statutDe(a, '2026-10-26', [s]), 'realise');
-    assert.equal(statutDe(a, '2026-11-02', [s]), 'prevu');
-    assert.equal(statutDe(a, '2026-10-26', [seance({ eleveId: 'beta', date: '2026-10-26', periodeDebut: '3e H', periodeFin: '3e H' })]), 'prevu');
+    const s = seance({ eleveId: 'alpha', date: '2026-11-23', periodeDebut: '3e H', periodeFin: '3e H' });
+    assert.equal(statutDe(a, '2026-11-23', [s]), 'realise');
+    assert.equal(statutDe(a, '2026-11-30', [s]), 'prevu');
+    assert.equal(statutDe(a, '2026-11-23', [seance({ eleveId: 'beta', date: '2026-11-23', periodeDebut: '3e H', periodeFin: '3e H' })]), 'prevu');
   });
   it('annulé reste annulé même si une séance existe', () => {
     const a = serie();
-    const { enregistrer: [b] } = annuler(occurrences([a], '2026-10-19', '2026-10-19')[0]!);
-    assert.equal(statutDe(b!, '2026-10-19', []), 'annule');
+    const { enregistrer: [b] } = annuler(occurrences([a], '2026-11-16', '2026-11-16')[0]!);
+    assert.equal(statutDe(b!, '2026-11-16', []), 'annule');
   });
   it('une activité sans élève se marque réalisée à la main', () => {
-    const a = creer({ type: 'administratif', date: '2026-10-21', debut: 0, fin: 0 });
-    const { enregistrer: [b] } = marquerRealisee(occurrences([a], '2026-10-21', '2026-10-21')[0]!);
-    assert.equal(statutDe(b!, '2026-10-21', []), 'realise');
+    const a = creer({ type: 'administratif', date: '2026-11-18', debut: 0, fin: 0 });
+    const { enregistrer: [b] } = marquerRealisee(occurrences([a], '2026-11-18', '2026-11-18')[0]!);
+    assert.equal(statutDe(b!, '2026-11-18', []), 'realise');
   });
 });
 
 describe('modifications', () => {
-  const premiere = () => occurrences([serie()], '2026-10-26', '2026-10-26')[0]!;
+  const premiere = () => occurrences([serie()], '2026-11-23', '2026-11-23')[0]!;
   it('déplacer une occurrence détache cette date de la série', () => {
-    const c = deplacer(premiere(), '2026-10-28', 4);
+    const c = deplacer(premiere(), '2026-11-25', 4);
     const [serieMaj, unique] = c.enregistrer;
-    assert.deepEqual(serieMaj!.exceptions, ['2026-10-26']);
-    assert.equal(unique!.date, '2026-10-28');
+    assert.deepEqual(serieMaj!.exceptions, ['2026-11-23']);
+    assert.equal(unique!.date, '2026-11-25');
     assert.equal(unique!.repetition, 'aucune');
     assert.equal(unique!.fin - unique!.debut, 1);
-    const tout = occurrences(c.enregistrer, '2026-10-19', '2026-11-09');
+    const tout = occurrences(c.enregistrer, '2026-11-16', '2026-12-07');
     assert.equal(tout.length, 4);
-    assert.ok(tout.some((x) => x.date === '2026-10-28' && x.debut === 4));
-    assert.ok(!tout.some((x) => x.date === '2026-10-26'));
+    assert.ok(tout.some((x) => x.date === '2026-11-25' && x.debut === 4));
+    assert.ok(!tout.some((x) => x.date === '2026-11-23'));
   });
   it('déplacer toute la série la décale', () => {
-    const c = deplacer(premiere(), '2026-10-27', 1, 'serie');
+    const c = deplacer(premiere(), '2026-11-24', 1, 'serie');
     assert.equal(c.enregistrer.length, 1);
-    assert.equal(c.enregistrer[0]!.date, '2026-10-20');
-    assert.equal(c.enregistrer[0]!.jusquau, '2026-11-10');
+    assert.equal(c.enregistrer[0]!.date, '2026-11-17');
+    assert.equal(c.enregistrer[0]!.jusquau, '2026-12-08');
   });
   it('ne sort jamais de la grille des périodes', () => {
     // neuf périodes (1e H à 9e H) : la dernière est l'index 8
-    const c = deplacer(premiere(), '2026-10-26', 8);
+    const c = deplacer(premiere(), '2026-11-23', 8);
     const u = c.enregistrer[1]!;
     assert.equal(u.fin, 8);
     assert.equal(u.debut, 7);
@@ -87,7 +87,7 @@ describe('modifications', () => {
     assert.equal(redimensionner(premiere(), 5).enregistrer[1]!.fin, 5);
   });
   it('duplique en copie unique', () => {
-    const c = dupliquer(premiere(), '2026-10-30', 0);
+    const c = dupliquer(premiere(), '2026-11-27', 0);
     const copie = c.enregistrer[0]!;
     assert.equal(copie.repetition, 'aucune');
     assert.equal(copie.exceptions, undefined);
@@ -96,37 +96,37 @@ describe('modifications', () => {
   it('supprime une occurrence ou toute la série', () => {
     const o = premiere();
     assert.deepEqual(supprimer(o, 'serie').supprimer, [o.activite.id]);
-    assert.deepEqual(supprimer(o).enregistrer[0]!.exceptions, ['2026-10-26']);
+    assert.deepEqual(supprimer(o).enregistrer[0]!.exceptions, ['2026-11-23']);
   });
   it('modifie une occurrence sans toucher aux autres', () => {
     const c = modifier(premiere(), { lieu: 'Local 12' });
-    const tout = occurrences(c.enregistrer, '2026-10-19', '2026-11-09');
+    const tout = occurrences(c.enregistrer, '2026-11-16', '2026-12-07');
     assert.equal(tout.filter((x) => x.activite.lieu === 'Local 12').length, 1);
   });
 });
 
 describe('édition', () => {
-  const o = () => occurrences([serie()], '2026-10-26', '2026-10-26')[0]!;
+  const o = () => occurrences([serie()], '2026-11-23', '2026-11-23')[0]!;
   it('une occurrence seulement : détachée, les autres inchangées', () => {
-    const c = editer(o(), { date: '2026-10-26', debut: 1, fin: 2, lieu: 'Local 3', repetition: 'aucune' }, 'occurrence');
-    const tout = occurrences(c.enregistrer, '2026-10-19', '2026-11-09');
+    const c = editer(o(), { date: '2026-11-23', debut: 1, fin: 2, lieu: 'Local 3', repetition: 'aucune' }, 'occurrence');
+    const tout = occurrences(c.enregistrer, '2026-11-16', '2026-12-07');
     assert.equal(tout.length, 4);
     assert.equal(tout.filter((x) => x.activite.lieu === 'Local 3').length, 1);
   });
   it('toute la série : champs et décalage de date', () => {
-    const c = editer(o(), { date: '2026-10-27', debut: 2, fin: 3, titre: 'Remédiation' }, 'serie');
-    const tout = occurrences(c.enregistrer, '2026-10-19', '2026-11-30');
-    assert.deepEqual(tout.map((x) => x.date), ['2026-10-20', '2026-10-27', '2026-11-03', '2026-11-10']);
+    const c = editer(o(), { date: '2026-11-24', debut: 2, fin: 3, titre: 'Remédiation' }, 'serie');
+    const tout = occurrences(c.enregistrer, '2026-11-16', '2026-12-28');
+    assert.deepEqual(tout.map((x) => x.date), ['2026-11-17', '2026-11-24', '2026-12-01', '2026-12-08']);
     assert.ok(tout.every((x) => x.activite.titre === 'Remédiation' && x.debut === 2));
   });
   it('fin de série modifiable', () => {
-    const c = editer(o(), { date: '2026-10-26', debut: 1, fin: 2, jusquau: '2026-10-30' }, 'serie');
-    assert.equal(occurrences(c.enregistrer, '2026-10-19', '2026-12-31').length, 2);
+    const c = editer(o(), { date: '2026-11-23', debut: 1, fin: 2, jusquau: '2026-11-27' }, 'serie');
+    assert.equal(occurrences(c.enregistrer, '2026-11-16', '2026-12-31').length, 2);
   });
   it('activité unique : tout peut changer', () => {
-    const a = creer({ type: 'libre', date: '2026-10-21', debut: 0, fin: 0 });
-    const occ = occurrences([a], '2026-10-21', '2026-10-21')[0]!;
-    const c = editer(occ, { date: '2026-10-22', debut: 2, fin: 1, type: 'formation', titre: 'Journée' });
+    const a = creer({ type: 'libre', date: '2026-11-18', debut: 0, fin: 0 });
+    const occ = occurrences([a], '2026-11-18', '2026-11-18')[0]!;
+    const c = editer(occ, { date: '2026-11-19', debut: 2, fin: 1, type: 'formation', titre: 'Journée' });
     assert.equal(c.enregistrer[0]!.fin, 2);
     assert.equal(c.enregistrer[0]!.type, 'formation');
   });
