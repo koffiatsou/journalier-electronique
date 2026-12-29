@@ -28,7 +28,7 @@ if (!existsSync(path.join(dist, 'index.html'))) {
   await compiler({ minify: false });
 }
 
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.map': 'application/json', '.svg': 'image/svg+xml', '.json': 'application/json', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.map': 'application/json', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
 const serveur = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
   if (!url.pathname.startsWith(BASE)) { res.writeHead(404).end('Hors du site'); return; }   // comme GitHub Pages : rien hors du dossier du site

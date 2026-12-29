@@ -240,3 +240,11 @@ Le texte libre (remarque, précisions, suite) gardait une seule ligne : `nettoye
 - texte aligné à gauche, jamais justifié ; mise en valeur par le gras seulement ; les titres en majuscules de la copie (« PARTIE PÉDAGOGIQUE ») restent (choix de l'utilisateur) ;
 - correctif au passage : l'espace avant « : » des libellés du Word n'était pas insécable ;
 - dé-identification : les apostrophes se valent (« N’Diaye » = « N'Diaye ») et « l’élève » en début de phrase reprend sa majuscule.
+
+## 29/12/2026 — Installer le Journalier comme une application
+
+Demande de l'utilisateur : pouvoir installer la page web sur Android et iOS. Décisions :
+- une application web installée depuis le navigateur, pas une publication sur les magasins d'applications ;
+- manifeste et icônes seulement, sans service worker (décision du 27/10/2026 maintenue) : Chrome et Safari n'en ont pas besoin pour une installation par le menu, et aucune ancienne version ne reste en mémoire ;
+- le mode d'emploi est sur l'écran de connexion : Safari ne propose jamais l'installation de lui-même, et l'application installée sur iPhone ou iPad ne partage pas les données de Safari ;
+- la connexion Microsoft garde sa fenêtre : sur iPhone, quitter la page vers Microsoft ouvrirait une vue séparée, qui risque de ne pas rendre la connexion à l'application. À confirmer sur un vrai appareil.

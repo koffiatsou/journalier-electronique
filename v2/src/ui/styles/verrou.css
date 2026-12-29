@@ -9,6 +9,13 @@
 .verrou-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .verrou-separation { width: 100%; border: 0; border-top: 1px solid var(--line); margin: var(--sp-2) 0; }
 .verrou-sous-titre { font-size: 1rem; }
+.verrou-installation { border-top: 1px solid var(--line); padding-top: var(--sp-2); }
+.verrou-installation summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--ink); }
+.verrou-installation summary::before { content: ''; flex: none; width: 7px; height: 7px; margin: 0 12px 0 4px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(-45deg); }
+.verrou-installation[open] summary::before { transform: rotate(45deg); }
+.verrou-installation summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-s); }
+.verrou-installation ul { display: grid; gap: var(--sp-2); margin: var(--sp-1) 0 var(--sp-3); padding-left: var(--sp-5); color: var(--ink-2); }
+.verrou-installation li strong { color: var(--ink); }
 
 /* Le bouton « Verrouiller » et le bouton de thème sont décrits dans layout.css (bloc « outils »). */
 @media print { .bandeau-essai { display: none; } }

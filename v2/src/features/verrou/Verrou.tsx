@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '../../ui/Button.tsx';
+import { AideInstallation } from './AideInstallation.tsx';
 
 /*
  * Écrans affichés tant que le Journalier est verrouillé. Rien d'autre n'est visible : aucune donnée n'est lue
@@ -50,6 +51,7 @@ export function Verrou({ occupe, message, ancienneBase, chiffrementOk, onConnect
             <Button disabled={occupe} onClick={onEssai}>Essayer avec des données d’essai</Button>
           </div>
           <p className="synchro-discret">Un espace à part, sans lien avec Microsoft ni avec vos vraies données. N’y écrivez jamais de vrais noms d’élèves.</p>
+          <AideInstallation />
         </>
       )}
     </Cadre>
