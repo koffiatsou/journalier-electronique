@@ -1,6 +1,8 @@
 import type { Seance } from '../types.ts';
 import { sansRemplacement } from './remplacement.ts';
+import { infosJour } from './calendrier.ts';
 import { ajouterJours, ecartJours, indexJour } from './dates.ts';
+import { suitCalendrierScolaire } from './vacances.ts';
 import { PERIODES_AGENDA } from './types.ts';
 import type { Activite, Occurrence, StatutActivite } from './types.ts';
 
@@ -44,12 +46,17 @@ export function statutDe(a: Activite, date: string, seances: readonly Seance[]):
   return propre ?? 'prevu';
 }
 
-/** Occurrences visibles entre deux dates, du plus tôt au plus tard. */
+/**
+ * Occurrences visibles entre deux dates, du plus tôt au plus tard.
+ * Une série saute les jours sans classe, sauf une date déjà réalisée : ce qui a eu lieu reste visible.
+ */
 export function occurrences(activites: readonly Activite[], du: string, au: string, seances: readonly Seance[] = []): Occurrence[] {
   const out: Occurrence[] = [];
   for (const a of activites) {
+    const sauteConges = suitCalendrierScolaire(a);
     for (const date of datesDansIntervalle(a, du, au)) {
       const statut = statutDe(a, date, seances);
+      if (sauteConges && statut !== 'realise' && infosJour(date).sansClasse) continue;
       const encodee = seanceDuCreneau(a, date, a.debut, a.fin, seances);
       const absence = statut === 'realise' && encodee !== undefined && encodee.presence !== 'present';
       out.push({ cle: `${a.id}@${date}`, activite: a, date, debut: a.debut, fin: a.fin, statut, ...(absence ? { absence } : {}) });

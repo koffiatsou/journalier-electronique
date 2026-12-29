@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  NB_COULEURS, NOMS_COULEURS, TYPES_LIBELLES, creer, ecoleDeEleve, ecoleParDefaut, editer, erreurRemplacement, heuresLibresDe, jourComplet, libelle, nbPeriodesUtilisees,
-  periodesCouvertes, verifierHeuresLibres
+  NB_COULEURS, NOMS_COULEURS, TYPES_LIBELLES, creer, ecoleDeEleve, ecoleParDefaut, editer, erreurRemplacement, heuresLibresDe, infosJour, jourComplet, libelle, nbPeriodesUtilisees,
+  periodesCouvertes, premiereDateDeClasse, verifierHeuresLibres
 } from '../../domain/agenda/index.ts';
 import type { Activite, Changement, Ecole, Edition, Occurrence, Portee, TypeActivite } from '../../domain/agenda/index.ts';
 import { activiteSaisie } from '../../domain/brouillons/index.ts';
@@ -42,6 +42,16 @@ interface Props {
   brouillon?: BrouillonFormulaire<ChampsActivite> | null;
   onSaisie?: (c: ChampsActivite) => void;
   onEffacerBrouillon?: () => void;
+}
+
+/** Aide sous « Répétition » : la série saute les congés ; si le jour choisi en est un, on dit quand elle commence. */
+function aideRepetition(date: string, jusquau: string): string {
+  const regle = 'Les jours fériés et les vacances scolaires sont sautés.';
+  const jour = date ? infosJour(date) : undefined;
+  if (!jour?.sansClasse) return regle;
+  const debut = premiereDateDeClasse({ date, ...(jusquau ? { jusquau } : {}) });
+  if (!debut) return `Toutes les dates tombent pendant des congés (${jour.libelle}) : elles seront affichées quand même.`;
+  return `${regle} Le jour choisi en fait partie (${jour.libelle}) : la série commencera le ${jourComplet(debut)}.`;
 }
 
 const TYPES = Object.keys(TYPES_LIBELLES) as TypeActivite[];
@@ -267,7 +277,7 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
       )}
 
       {remplacement ? null : (
-        <Field label="Répétition">
+        <Field label="Répétition" {...(repetition === 'hebdomadaire' ? { aide: aideRepetition(date, jusquau) } : {})}>
           {(id) => (
             <Select id={id} value={repetition} onChange={(e) => setRepetition(e.target.value as Activite['repetition'])}>
               <option value="aucune">Une seule fois</option>

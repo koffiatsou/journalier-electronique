@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  PERIODES_AGENDA, ajouterJours, ajouterMois, annuler, avertissementsEcoles, avertissementsVacances, calendrierConnu, couleursEleves, deplacer, dupliquer, ecoleDeOccurrence,
+  PERIODES_AGENDA, ajouterJours, ajouterMois, annuler, avertissementsEcoles, calendrierConnu, couleursEleves, deplacer, dupliquer, ecoleDeOccurrence,
   ecoleParDefaut, heuresDe, horairesReference, indexJour, jourMois, libelle, libelleHeures, lundiDe, marquerRealisee, nomJour,
   notesDuJour, occurrencesAgenda as calculer, seancesMarquees, poserNoteJour, redimensionner, retirerNoteJour, seanceDuCreneau, seancesDuCours, semaine, semainesDuMois, supprimer, titreMois, titreSemaine, versISO
 } from '../../domain/agenda/index.ts';
@@ -111,10 +111,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   // Les lignes de la grille : les périodes de l'école choisie, sinon celles de toutes les écoles (heures de l'école par défaut d'abord).
   const jusqua = Math.max(0, ...visibles.map((o) => o.fin));
   const horaires = useMemo(() => horairesReference(ecoleFiltree ? [ecoleFiltree] : ecoles, jusqua), [ecoleFiltree, ecoles, jusqua]);
-  const avertissements = useMemo(() => [
-    ...avertissementsEcoles(toutes, eleves, ecoles, trajet),
-    ...avertissementsVacances(toutes, (o) => { const e = eleves.find((x) => x.id === o.activite.eleveId); return e ? nomAffiche(e) : undefined; })
-  ], [toutes, eleves, ecoles, trajet]);
+  const avertissements = useMemo(() => avertissementsEcoles(toutes, eleves, ecoles, trajet), [toutes, eleves, ecoles, trajet]);
   const alertes = useMemo(() => new Set(avertissements.flatMap((a) => a.cles)), [avertissements]);
   const notesDe = (date: string) => notesDuJour(notesJour, date, ecoleFiltree?.id);
   const occSelection = selection ? toutes.find((o) => o.cle === selection) ?? null : null;

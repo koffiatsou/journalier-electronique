@@ -43,8 +43,8 @@ const legende = await page.locator('.legende-signes').innerText();
 ok(/réalisée/.test(legende) && /absence/.test(legende) && /annulé/.test(legende) && /férié/.test(legende) && /vacances/.test(legende), `la légende explique réalisé, absence, annulé, férié, vacances (${legende.slice(0, 60)}…)`);
 const typeNonEleve = await page.locator('.evt:not(.c-0):not(.c-1):not(.c-2):not(.c-3):not(.c-4):not(.c-5):not(.c-6):not(.c-7):not(.c-8):not(.c-9)').first().innerText();
 ok(/Collaboration|Formation|Administratif|Autre|Libre/i.test(typeNonEleve), `le type d'une activité sans élève est écrit (${typeNonEleve.replace(/\n/g, ' · ')})`);
-/* Séries : « Copier » (qui remplace « Dupliquer à la semaine suivante », lot P7) ne crée rien tant qu'on ne colle pas ; pendant les vacances, la série est signalée. */
-await page.locator('.evt', { hasText: 'Remédiation fractions' }).first().click();
+/* Série du mardi (le lundi 2 novembre est un congé). « Copier » (qui remplace « Dupliquer à la semaine suivante », lot P7) ne crée rien tant qu'on ne colle pas ; la série saute les vacances et reprend après. */
+await page.locator('.evt', { hasText: 'Sciences : le vocabulaire' }).first().click();
 await page.locator('.panneau').waitFor();
 const avant = await page.locator('.evt').count();
 ok(await page.getByRole('button', { name: 'Dupliquer à la semaine suivante' }).count() === 0, 'l’ancien bouton « Dupliquer à la semaine suivante » a disparu');
@@ -55,8 +55,21 @@ await page.waitForTimeout(300);
 ok(await page.locator('.evt').count() === avant, 'copier puis terminer sans coller : aucune activité créée');
 for (let i = 0; i < 7; i++) await page.getByRole('button', { name: 'Semaine suivante' }).click();
 await page.waitForTimeout(500);
-const alertes = await page.locator('.agenda-alertes').innerText().catch(() => '');
-ok(/Vacances d’hiver/.test(alertes), `la semaine du 21 décembre signale les séries en vacances (${alertes.replace(/\s+/g, ' ').slice(0, 90)})`);
+ok(await page.locator('.colonne.jour-vacances').count() === 4 && await page.locator('.colonne.jour-ferie').count() === 1 && await page.locator('.evt').count() === 0, 'semaine du 21 décembre (vacances d’hiver et Noël) : aucune activité des séries');
+ok(await page.locator('.agenda-alertes').count() === 0, 'et plus rien à vérifier : les congés sont sautés');
+/* Nouvelle série un jour de congé : le panneau dit quand elle commencera. */
+await page.getByRole('button', { name: 'Nouvelle activité' }).click();
+const panneau = page.locator('.panneau');
+await panneau.getByLabel('Jour', { exact: true }).fill('2026-12-22');
+await panneau.getByLabel('Répétition').selectOption('hebdomadaire');
+const aide = await panneau.innerText();
+ok(/Vacances d’hiver\) : la série commencera le mardi 5 janvier/.test(aide), 'le panneau annonce le début de la série après les vacances');
+if (process.env.SORTIE) await page.screenshot({ path: `${process.env.SORTIE}/serie-vacances.png`, fullPage: true });
+await panneau.getByRole('button', { name: 'Fermer le panneau' }).click();
+await page.getByRole('button', { name: /Abandonner/ }).click();
+for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Semaine suivante' }).click();
+await page.waitForTimeout(500);
+ok(await page.locator('.evt', { hasText: 'Sciences : le vocabulaire' }).count() === 1, 'semaine du 4 janvier : la série reprend');
 
 await nav.close();
 ok(erreurs.length === 0, `aucune erreur dans la console${erreurs.length ? ' : ' + erreurs.slice(0, 2).join(' | ') : ''}`);

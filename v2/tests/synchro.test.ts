@@ -205,9 +205,9 @@ describe('liaison Outlook', () => {
     assert.equal(sujetDe(creer({ type: 'eleve', eleveId: 'x', date: '2026-10-26', debut: 0, fin: 0, titre: 'Fractions' }), [e], 'aucun'), 'Accompagnement · Fractions');
   });
   it('les activités annulées ne partent pas, les répétitions donnent une occurrence par semaine', () => {
-    const a = creer({ type: 'eleve', eleveId: 'x', date: '2026-10-26', debut: 2, fin: 2, repetition: 'hebdomadaire', jusquau: '2026-11-09', etats: { '2026-11-02': 'annule' } });
-    const evs = evenementsSouhaites([a], base.eleves, base.seances, base.horaires, '2026-10-26', '2026-11-30', reglages());
-    assert.deepEqual(evs.map((x) => x.debut), ['2026-10-26T09:40', '2026-11-09T09:40']);
+    const a = creer({ type: 'eleve', eleveId: 'x', date: '2026-11-23', debut: 2, fin: 2, repetition: 'hebdomadaire', jusquau: '2026-12-07', etats: { '2026-11-30': 'annule' } });
+    const evs = evenementsSouhaites([a], base.eleves, base.seances, base.horaires, '2026-11-23', '2026-12-28', reglages());
+    assert.deepEqual(evs.map((x) => x.debut), ['2026-11-23T09:40', '2026-12-07T09:40']);
   });
   it('compare à l’existant : crée, corrige, retire, jamais de doublon, n’abîme pas ce qui n’est pas à nous', () => {
     const v = (cleO: string, sujet: string, debut = '2026-10-26T08:00'): { cle: string; sujet: string; debut: string; fin: string; lieu: string } => ({ cle: cleO, sujet, debut, fin: '2026-10-26T08:50', lieu: '' });
