@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { JournalierPlante } from './app/Plantage.tsx';
 import { Racine } from './app/Racine.tsx';
+import { FiletErreur } from './ui/FiletErreur.tsx';
 import { appliquerMenu, menuEnregistre } from './ui/menu.ts';
 import { appliquerTheme, themeEnregistre } from './ui/theme.ts';
 import { CANAL_RETOUR, Connexion, IDENTIFIANTS_MICROSOFT } from './synchro/connexion.ts';
@@ -49,7 +51,13 @@ function demarrer() {
   const racine = document.getElementById('root');
   if (!racine) throw new Error('Élément #root introuvable');
   const env = { local: stockage('localStorage'), session: stockage('sessionStorage'), connexion };
-  createRoot(racine).render(<StrictMode><Racine env={env} adresseRetour={adresseRetour} /></StrictMode>);
+  createRoot(racine).render(
+    <StrictMode>
+      <FiletErreur secours={(erreur) => <JournalierPlante erreur={erreur} />}>
+        <Racine env={env} adresseRetour={adresseRetour} />
+      </FiletErreur>
+    </StrictMode>
+  );
 }
 
 demarrer();

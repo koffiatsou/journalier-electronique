@@ -207,6 +207,10 @@ Constat de l'utilisateur : à la réunion d'intégration, plusieurs élèves pas
 
 Constat de la vérification du code : quand l'appareil refusait une écriture, plusieurs écrans ne disaient rien et la saisie pouvait se perdre. Corrigé, avec tests (unitaires et navigateur) ; voir `etat-des-lieux.md`.
 
+## Correctif — page blanche quand un écran plante (29/12/2026) — TERMINÉ
+
+Une erreur d'affichage vidait toute la page, sans message. Corrigé avec un écran de secours et un parcours navigateur ; voir `etat-des-lieux.md`.
+
 ## Idées en attente (non planifiées)
 
 - Import d’un Journalier Word : la date « 21/10/2026 (3 périodes) » est bien relue, mais le nombre de périodes ne l’est pas (la séance importée compte pour 1).
