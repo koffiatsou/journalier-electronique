@@ -32,7 +32,8 @@ interface Props {
   couleurParDefaut: number;
   /** Écoles de l'agenda : s'il y en a plusieurs, l'école de l'élève se choisit dans la liste. */
   ecoles: readonly Ecole[];
-  onEnregistrer: (e: Eleve) => void;
+  /** Résout `true` quand le dossier est écrit ; `false` après un échec (déjà annoncé) : la fiche et son brouillon sont alors gardés. */
+  onEnregistrer: (e: Eleve) => Promise<boolean>;
   onAnnuler: () => void;
   /** Nouvel élève seulement : brouillon retrouvé (proposé, jamais appliqué sans accord), garde de la saisie, effacement. */
   brouillon?: BrouillonFormulaire<Eleve> | null;
@@ -53,7 +54,11 @@ export function FicheEleve({ eleve, eleves = [], couleurParDefaut, ecoles, onEnr
   const [autre, setAutre] = useState('');
   const maj = (p: Partial<Eleve>) => setE((x) => ({ ...x, ...p }));
   const valide = e.nom.trim() !== '' && e.prenom.trim() !== '';
-  const soumettre = (ev: { preventDefault(): void }) => { ev.preventDefault(); if (valide) { onEnregistrer({ ...e, nom: e.nom.trim(), prenom: e.prenom.trim() }); onEffacerBrouillon?.(); } };
+  const soumettre = async (ev: { preventDefault(): void }) => {
+    ev.preventDefault();
+    if (!valide) return;
+    if (await onEnregistrer({ ...e, nom: e.nom.trim(), prenom: e.prenom.trim() })) onEffacerBrouillon?.();
+  };
   const filiereDeduite = analyserClasse(e.classe)?.filiere;
   const ecoleAttachee = rattachement(e, ecoles);
 
@@ -76,7 +81,7 @@ export function FicheEleve({ eleve, eleves = [], couleurParDefaut, ecoles, onEnr
   };
 
   return (
-    <form className="fiche-eleve" onSubmit={soumettre}>
+    <form className="fiche-eleve" onSubmit={(ev) => { void soumettre(ev); }}>
       {proposition ? (
         <BrouillonRetrouve quoi="Une fiche d’élève" enregistreLe={proposition.enregistreLe}
           onReprendre={() => { setE(proposition.donnees); setProposition(null); }}

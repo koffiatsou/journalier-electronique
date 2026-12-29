@@ -41,16 +41,28 @@ export function creerDepotChiffre(brut: StockageBrut, cle: CryptoKey, proprietai
     return sortie;
   }
 
+  const preparerRangee = async (table: TableDonnees, id: string, valeur: unknown, lien?: string): Promise<Rangee> =>
+    ({ id, ...(lien ? { lien } : {}), c: await sceller(cle, contexte(table, id), valeur) });
+
+  /** Ces éléments viennent d'être réécrits ou supprimés : leur ancienne rangée abîmée n'existe plus. */
+  const oublierIllisibles = (table: TableDonnees, ids: readonly string[]): void => {
+    for (const id of ids) illisibles.delete(marque(TYPE_DE_TABLE[table], id));
+  };
+
   async function ecrire(table: TableDonnees, id: string, valeur: unknown, lien?: string): Promise<void> {
-    const rangee: Rangee = { id, ...(lien ? { lien } : {}), c: await sceller(cle, contexte(table, id), valeur) };
-    await brut.ecrire(table, [rangee]);
-    illisibles.delete(marque(TYPE_DE_TABLE[table], id)); // réécrit : l'ancienne rangée abîmée n'existe plus
+    await brut.ecrire(table, [await preparerRangee(table, id, valeur, lien)]);
+    oublierIllisibles(table, [id]);
   }
 
   return {
     chargerEleves: () => lire<Eleve>('eleves'),
     chargerSeances: () => lire<Seance>('seances'),
     enregistrerEleve: (e) => ecrire('eleves', e.id, e),
+    enregistrerEleves: async (liste) => {
+      const rangees = await Promise.all(liste.map((e) => preparerRangee('eleves', e.id, e)));
+      await brut.ecrire('eleves', rangees);
+      oublierIllisibles('eleves', liste.map((e) => e.id));
+    },
     supprimerEleve: async (id) => {
       await brut.supprimerEleve(id);
       for (const [k, x] of [...illisibles]) if ((x.type === 'eleve' && x.id === id) || x.lien === id) illisibles.delete(k);
@@ -60,6 +72,11 @@ export function creerDepotChiffre(brut: StockageBrut, cle: CryptoKey, proprietai
     chargerActivites: () => lire<Activite>('activites'),
     enregistrerActivite: (a) => ecrire('activites', a.id, a, a.eleveId),
     supprimerActivite: async (id) => { await brut.supprimer('activites', [id]); illisibles.delete(marque('activite', id)); },
+    changerActivites: async (enregistrer, supprimer) => {
+      const rangees = await Promise.all(enregistrer.map((a) => preparerRangee('activites', a.id, a, a.eleveId)));
+      await brut.changer('activites', rangees, supprimer);
+      oublierIllisibles('activites', [...enregistrer.map((a) => a.id), ...supprimer]);
+    },
     chargerPias: () => lire<Pia>('pia'),
     enregistrerPia: (p) => ecrire('pia', p.id, p, p.eleveId),
     supprimerPia: async (id) => { await brut.supprimer('pia', [id]); illisibles.delete(marque('pia', id)); },

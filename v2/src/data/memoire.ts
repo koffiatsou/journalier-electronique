@@ -16,6 +16,7 @@ export function creerDepotMemoire(eleves: Eleve[] = [], seances: Seance[] = [], 
     chargerEleves: async () => [...e.values()],
     chargerSeances: async () => [...s.values()],
     enregistrerEleve: async (x) => { e.set(x.id, x); },
+    enregistrerEleves: async (liste) => { for (const x of liste) e.set(x.id, x); },
     supprimerEleve: async (id) => {
       e.delete(id);
       for (const [k, v] of [...s]) if (v.eleveId === id) s.delete(k);
@@ -27,6 +28,10 @@ export function creerDepotMemoire(eleves: Eleve[] = [], seances: Seance[] = [], 
     chargerActivites: async () => [...a.values()],
     enregistrerActivite: async (x) => { a.set(x.id, x); },
     supprimerActivite: async (id) => { a.delete(id); },
+    changerActivites: async (enregistrer, supprimer) => {
+      for (const x of enregistrer) a.set(x.id, x);
+      for (const id of supprimer) a.delete(id);
+    },
     chargerPias: async () => [...p.values()],
     enregistrerPia: async (x) => { p.set(x.id, x); },
     supprimerPia: async (id) => { p.delete(id); },

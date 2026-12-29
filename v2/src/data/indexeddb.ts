@@ -42,7 +42,13 @@ function ecrireTx(db: IDBDatabase, magasins: string | string[], actions: (tx: ID
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error ?? new Error('Enregistrement impossible'));
     tx.onabort = () => reject(tx.error ?? new Error('Enregistrement annulé'));
-    actions(tx);
+    try {
+      actions(tx);
+    } catch (e) {
+      // Sans annulation, ce qui a déjà été demandé dans cette transaction serait quand même écrit.
+      reject(e);
+      tx.abort();
+    }
   });
 }
 
@@ -73,6 +79,10 @@ export async function ouvrirStockageIndexedDb(nomBase: string): Promise<Stockage
     lire: (table) => toutLire<Rangee>(db, table),
     ecrire: (table, rangees) => ecrireTx(db, table, (tx) => { for (const r of rangees) tx.objectStore(table).put(r); }),
     supprimer: (table, ids) => ecrireTx(db, table, (tx) => { for (const id of ids) tx.objectStore(table).delete(id); }),
+    changer: (table, rangees, ids) => ecrireTx(db, table, (tx) => {
+      for (const r of rangees) tx.objectStore(table).put(r);
+      for (const id of ids) tx.objectStore(table).delete(id);
+    }),
     supprimerEleve: (id) => ecrireTx(db, ['eleves', 'seances', 'activites', 'pia'], (tx) => {
       // Une seule transaction sur toutes les tables liées à l'élève : tout est supprimé, ou rien.
       tx.objectStore('eleves').delete(id);

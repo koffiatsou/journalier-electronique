@@ -1,14 +1,19 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { IconeCoche } from './icons.tsx';
+import { phraseEchec } from '../domain/echec.ts';
+import { IconeAlerte, IconeCoche } from './icons.tsx';
 
 /** Geste proposé dans la notification (par exemple « Annuler » après une suppression). */
 export interface ActionToast { libelle: string; faire: () => void }
 
-interface Message { id: number; texte: string; sortie: boolean; action?: ActionToast }
-interface ContexteToast { annoncer: (texte: string, action?: ActionToast) => void }
+interface Message { id: number; texte: string; sortie: boolean; echec?: boolean; action?: ActionToast }
+interface ContexteToast {
+  annoncer: (texte: string, action?: ActionToast) => void;
+  /** Annonce ce qui n'a pas pu se faire et pourquoi. Le message reste jusqu'à « Compris » : un échec ne doit pas passer inaperçu. */
+  annoncerEchec: (quoi: string, erreur: unknown) => void;
+}
 
-const Contexte = createContext<ContexteToast>({ annoncer: () => undefined });
+const Contexte = createContext<ContexteToast>({ annoncer: () => undefined, annoncerEchec: () => undefined });
 let compteur = 0;
 
 /** Durées d'affichage (ms) : plus longue quand un geste est proposé, pour laisser le temps de le toucher. */
@@ -31,14 +36,21 @@ export function FournisseurToast({ children }: { children: ReactNode }) {
     setTimeout(() => retirer(id), duree);
   }, [retirer]);
 
-  const valeur = useMemo(() => ({ annoncer }), [annoncer]);
+  const annoncerEchec = useCallback((quoi: string, erreur: unknown) => {
+    const texte = phraseEchec(quoi, erreur);
+    const id = ++compteur;
+    // Un nouvel essai qui échoue pareil remplace le message au lieu de l'empiler (et le fait relire au lecteur d'écran).
+    setMessages((m) => [...m.filter((x) => !(x.echec && x.texte === texte)), { id, texte, sortie: false, echec: true, action: { libelle: 'Compris', faire: () => undefined } }]);
+  }, []);
+
+  const valeur = useMemo(() => ({ annoncer, annoncerEchec }), [annoncer, annoncerEchec]);
   return (
     <Contexte.Provider value={valeur}>
       {children}
       <div className="toasts" role="status" aria-live="polite">
         {messages.map((m) => (
-          <div key={m.id} className="toast" data-leaving={m.sortie}>
-            <IconeCoche taille={16} />
+          <div key={m.id} className={m.echec ? 'toast toast-echec' : 'toast'} data-leaving={m.sortie} {...(m.echec ? { role: 'alert' } : {})}>
+            {m.echec ? <IconeAlerte taille={16} /> : <IconeCoche taille={16} />}
             {m.texte}
             {m.action ? (
               <button type="button" className="toast-action" onClick={() => { const a = m.action; retirer(m.id); a?.faire(); }}>{m.action.libelle}</button>

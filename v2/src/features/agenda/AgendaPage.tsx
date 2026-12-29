@@ -4,7 +4,8 @@ import {
   ecoleParDefaut, heuresDe, horairesReference, indexJour, jourMois, libelle, libelleHeures, lundiDe, marquerRealisee, nomJour,
   notesDuJour, occurrencesAgenda as calculer, seancesMarquees, poserNoteJour, redimensionner, retirerNoteJour, seanceDuCreneau, seancesDuCours, semaine, semainesDuMois, supprimer, titreMois, titreSemaine, versISO
 } from '../../domain/agenda/index.ts';
-import type { Changement, Occurrence, Portee } from '../../domain/agenda/index.ts';
+import type { Changement, Ecole, ErreurEcole, Occurrence, Portee, SemaineType } from '../../domain/agenda/index.ts';
+import { phraseEchec } from '../../domain/echec.ts';
 import { nomAffiche } from '../../domain/eleves/index.ts';
 import { defautsSeance } from '../../domain/referentiel/index.ts';
 import { seanceVide } from '../seance/brouillon.ts';
@@ -76,7 +77,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   const trajet = useMagasin(magasin, (e) => e.trajet);
   const semaineType = useMagasin(magasin, (e) => e.semaineType);
   const notesJour = useMagasin(magasin, (e) => e.notesJour);
-  const { annoncer } = useToast();
+  const { annoncer, annoncerEchec } = useToast();
   const brouillonActivite = useMagasin(magasin, (s) => s.brouillonActivite);
   const etroit = useMedia(ETROIT);
   const large = useMedia(LARGE);
@@ -129,9 +130,47 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   }, [deLEcole, eleves]);
 
   /** Gestes de la grille et collages : annulables par « Annuler » ou Ctrl/⌘+Z (lot P8). */
-  const appliquerAnnulable = useDefaire({ magasin, annoncer });
-  const appliquer = (c: Changement, message?: string) => { void magasin.changerAgenda(c).then(() => { if (message) annoncer(message); }); };
-  const retenirMatiere = (eleveId: string, matiere: string) => { void magasin.retenirMatiere(eleveId, matiere); };
+  const appliquerAnnulable = useDefaire({ magasin, annoncer, annoncerEchec });
+  /** Écrit un changement ; un échec est annoncé et renvoie `false` : l'agenda est alors resté tel quel. */
+  const appliquer = async (c: Changement, message?: string): Promise<boolean> => {
+    try {
+      await magasin.changerAgenda(c);
+    } catch (e) {
+      annoncerEchec('L’agenda n’a pas changé, l’enregistrement a échoué', e);
+      return false;
+    }
+    if (message) annoncer(message);
+    return true;
+  };
+  const retenirMatiere = (eleveId: string, matiere: string) => {
+    void magasin.retenirMatiere(eleveId, matiere)
+      .catch((e: unknown) => annoncerEchec('La matière n’a pas pu être ajoutée au dossier de l’élève', e));
+  };
+  const enregistrerSemaineType = async (modele: SemaineType | null) => {
+    try {
+      await magasin.enregistrerSemaineType(modele);
+      annoncer(modele ? 'Semaine type enregistrée' : 'Semaine type supprimée');
+    } catch (e) {
+      // La notification passerait sous la fenêtre ; rien n'y est tapé, la fermer ne perd rien.
+      setSemaineTypeOuverte(false);
+      annoncerEchec(modele ? 'La semaine type n’est pas enregistrée' : 'La semaine type n’a pas pu être supprimée', e);
+    }
+  };
+  /** Écrit les écoles et leurs horaires. Un échec s'affiche dans la fenêtre, avec les erreurs de saisie : rien n'y est perdu. */
+  const enregistrerEcoles = async (liste: readonly Ecole[], minutes: number): Promise<ErreurEcole[]> => {
+    let erreurs: ErreurEcole[];
+    try {
+      erreurs = await magasin.changerEcoles(liste, minutes);
+    } catch (e) {
+      return [{ ecoleId: '', message: phraseEchec('Les horaires ne sont pas enregistrés', e) }];
+    }
+    if (!erreurs.length) {
+      setHorairesOuverts(false);
+      setFiltreEcole('');
+      annoncer(liste.length > 1 ? 'Écoles et horaires enregistrés' : 'Horaires enregistrés');
+    }
+    return erreurs;
+  };
   const naviguer = (n: number) => setFocus((f) => (mois ? ajouterMois(f, n) : ajouterJours(f, vueEffective === 'jour' ? n : n * 7)));
   const fermer = () => { setSelection(null); setBrouillon(null); };
   const collage = usePressePapiers({ selection: occSelection, occurrences: toutes, appliquer: appliquerAnnulable, annoncer });
@@ -169,21 +208,32 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
   };
 
   /** Les notes sont relues dans le magasin au moment d'écrire : une copie tenue par l'écran effacerait un changement reçu entre-temps. */
-  /** Enregistre la note et ferme sa fenêtre ; `false` si la saisie n'est pas une note valable (rien n'est enregistré). */
-  const enregistrerNote = (saisie: SaisieNoteJour): boolean => {
+  /**
+   * Enregistre la note et ferme sa fenêtre. En cas d'échec, renvoie la phrase à montrer dans la fenêtre, qui reste ouverte
+   * avec la saisie ; `null` quand la note est écrite.
+   */
+  const enregistrerNote = async (saisie: SaisieNoteJour): Promise<string | null> => {
     const liste = poserNoteJour(magasin.lire().notesJour, saisie);
-    if (!liste) return false;
+    if (!liste) return 'La note n’est pas complète.';
+    try {
+      await magasin.enregistrerNotesJour(liste);
+    } catch (e) {
+      return phraseEchec('La note de journée n’est pas enregistrée', e);
+    }
     setNoteOuverte(null);
-    void magasin.enregistrerNotesJour(liste)
-      .then(() => annoncer('Note de journée enregistrée'))
-      .catch((e: unknown) => annoncer(`La note n’a pas pu être enregistrée : ${e instanceof Error ? e.message : String(e)}`));
-    return true;
+    annoncer('Note de journée enregistrée');
+    return null;
+  };
+  const enregistrerNoteEtMarquer = async (saisie: SaisieNoteJour, demande: DemandeMarquage): Promise<string | null> => {
+    const echec = await enregistrerNote(saisie);
+    if (!echec) setMarquage(demande);
+    return echec;
   };
   const supprimerNote = (id: string) => {
     setNoteOuverte(null);
     void magasin.enregistrerNotesJour(retirerNoteJour(magasin.lire().notesJour, id))
       .then(() => annoncer('Note de journée supprimée'))
-      .catch((e: unknown) => annoncer(`La note n’a pas pu être supprimée : ${e instanceof Error ? e.message : String(e)}`));
+      .catch((e: unknown) => annoncerEchec('La note de journée n’a pas pu être supprimée', e));
   };
 
   /** « Je suis absent(e) » : une séance « Agent du pôle absent » par créneau d'élève, avec le motif choisi. */
@@ -191,11 +241,15 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
     setMarquage(null);
     const nouvelles = seancesMarquees(choix.aMarquer, eleves, choix.marquage, seanceVide);
     const quoi = choix.marquage.presence === 'absent_agent' ? '« Agent du pôle absent »' : '« Cours suspendu »';
+    let marques = 0;
     try {
-      for (const s of nouvelles) await magasin.enregistrerSeance(s);
+      for (const s of nouvelles) {
+        await magasin.enregistrerSeance(s);
+        marques += 1;
+      }
       annoncer(nouvelles.length === 1 ? `1 créneau marqué ${quoi}` : `${nouvelles.length} créneaux marqués ${quoi}`);
     } catch (e) {
-      annoncer(`Les créneaux n’ont pas pu être marqués : ${e instanceof Error ? e.message : String(e)}`);
+      annoncerEchec(`${marques} créneau${marques > 1 ? 'x' : ''} sur ${nouvelles.length} marqué${marques > 1 ? 's' : ''} seulement`, e);
     }
   };
 
@@ -216,7 +270,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
       if (!occ.seanceId) await magasin.changerAgenda(supprimer(occ, portee));
       annoncer(aRetirer.length ? 'Cours et séance supprimés' : 'Activité supprimée');
     } catch (e) {
-      annoncer(`La suppression a échoué : ${e instanceof Error ? e.message : String(e)}`);
+      annoncerEchec('La suppression n’a pas pu être faite en entier', e);
     }
   };
 
@@ -329,8 +383,8 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
             onChanger={(c) => appliquer(c, 'Activité enregistrée')} onFermer={fermer} onEncoder={encoder}
             onDupliquerSeance={seanceADupliquer ? () => setADupliquer(seanceADupliquer) : undefined}
             onCopier={(o) => garderDuPanneau(o, 'copie')} onCouper={(o) => garderDuPanneau(o, 'coupe')}
-            onAnnuler={(o) => { appliquer(annuler(o, o.statut !== 'annule'), o.statut === 'annule' ? 'Activité rétablie' : 'Activité annulée'); fermer(); }}
-            onRealiser={(o) => { appliquer(marquerRealisee(o, o.statut !== 'realise')); fermer(); }}
+            onAnnuler={(o) => { void appliquer(annuler(o, o.statut !== 'annule'), o.statut === 'annule' ? 'Activité rétablie' : 'Activité annulée'); fermer(); }}
+            onRealiser={(o) => { void appliquer(marquerRealisee(o, o.statut !== 'realise')); fermer(); }}
             onSupprimer={demanderSuppression} onMatiere={retenirMatiere} />
         ) : brouillon ? (
           <Panneau key={`n-${brouillon.date}-${brouillon.debut}`} occurrence={null} ecoles={ecoles} nouveau={brouillon} eleves={eleves}
@@ -356,12 +410,12 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
 
       <SemaineTypeDialog ouvert={semaineTypeOuverte} jour={jourCourant} aujourdhui={aujourdhui} modele={semaineType} periodes={horaires}
         eleves={eleves} activites={activites} seances={seances} onFermer={() => setSemaineTypeOuverte(false)}
-        onEnregistrer={(m) => { void magasin.enregistrerSemaineType(m).then(() => annoncer(m ? 'Semaine type enregistrée' : 'Semaine type supprimée')); }}
-        onAppliquer={(c, n) => appliquer(c, `${n} activité${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''}`)} />
+        onEnregistrer={(m) => { void enregistrerSemaineType(m); }}
+        onAppliquer={(c, n) => { void appliquer(c, `${n} activité${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''}`); }} />
 
       <NoteJourDialog demande={noteOuverte} ecoles={ecoles} activites={activites} seances={seances} eleves={eleves}
-        onEnregistrer={(n) => { enregistrerNote(n); }} onSupprimer={(n) => supprimerNote(n.id)} onFermer={() => setNoteOuverte(null)}
-        onEnregistrerEtMarquer={(n, d) => { if (enregistrerNote(n)) setMarquage(d); }} />
+        onEnregistrer={enregistrerNote} onSupprimer={(n) => supprimerNote(n.id)} onFermer={() => setNoteOuverte(null)}
+        onEnregistrerEtMarquer={enregistrerNoteEtMarquer} />
 
       <MarquerCreneauxDialog demande={marquage} activites={activites} seances={seances} eleves={eleves} ecoles={ecoles}
         onConfirmer={(c) => { void marquerCreneaux(c); }} onFermer={() => setMarquage(null)} />
@@ -370,11 +424,7 @@ export function AgendaPage({ magasin }: { magasin: Magasin }) {
         onConfirmer={() => { void confirmerSuppression(); }} onAnnuler={() => setASupprimer(null)} />
 
       <HorairesDialog ouvert={horairesOuverts} ecoles={ecoles} trajet={trajet} eleves={eleves} onFermer={() => setHorairesOuverts(false)}
-        onEnregistrer={async (liste, minutes) => {
-          const erreurs = await magasin.changerEcoles(liste, minutes);
-          if (!erreurs.length) { setHorairesOuverts(false); setFiltreEcole(''); annoncer(liste.length > 1 ? 'Écoles et horaires enregistrés' : 'Horaires enregistrés'); }
-          return erreurs;
-        }} />
+        onEnregistrer={enregistrerEcoles} />
     </div>
   );
 }

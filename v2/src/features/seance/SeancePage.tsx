@@ -61,7 +61,7 @@ function EcranSeance({ magasin, onAller, onOuvrirCopie }: PropsSeance & { onOuvr
   const eleves = useMagasin(magasin, (e) => e.eleves);
   const ecoles = useMagasin(magasin, (e) => e.ecoles);
   const seances = useMagasin(magasin, (e) => e.seances);
-  const { annoncer } = useToast();
+  const { annoncer, annoncerEchec } = useToast();
   const [s, setS] = useState<Seance>(() => ({ ...seanceVide(), ...(magasin.lire().preparation ?? {}) }));
   /** Séance déjà enregistrée (ouverte depuis le Journalier) : on la modifie au lieu d'en créer une. */
   const [edition] = useState(() => magasin.lire().seances.some((x) => x.id === s.id));
@@ -178,8 +178,20 @@ function EcranSeance({ magasin, onAller, onOuvrirCopie }: PropsSeance & { onOuvr
     // Une matière ajoutée ou changée ici est gardée au dossier ; une ancienne, retirée du dossier depuis, n'y revient pas.
     const avant = seances.find((x) => x.id === s.id);
     const aEnregistrer = fixerManuel(fixerEnseignant(s, eleve), eleve);
-    await magasin.enregistrerSeance(aEnregistrer);
-    if (s.matiere !== avant?.matiere || s.eleveId !== avant?.eleveId) await magasin.retenirMatiere(s.eleveId, s.matiere);
+    try {
+      await magasin.enregistrerSeance(aEnregistrer);
+    } catch (e) {
+      // On s'arrête là : la saisie et son brouillon restent, l'agent peut réessayer.
+      annoncerEchec('La séance n’est pas enregistrée, votre saisie reste à l’écran', e);
+      return;
+    }
+    if (s.matiere !== avant?.matiere || s.eleveId !== avant?.eleveId) {
+      try {
+        await magasin.retenirMatiere(s.eleveId, s.matiere);
+      } catch (e) {
+        annoncerEchec('La séance est enregistrée, mais sa matière n’a pas pu être ajoutée au dossier de l’élève', e);
+      }
+    }
     await magasin.effacerBrouillonSeance();
     // Élève absent, un autre élève vu à la place : sa séance est préparée au même créneau.
     const suivante = seanceDeLEleveVu(s, eleves, seances);

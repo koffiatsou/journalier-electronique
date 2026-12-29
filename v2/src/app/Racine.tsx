@@ -3,6 +3,7 @@ import { ClePerdue, ErreurOuverture, Ouverture, Verrou } from '../features/verro
 import { CLE_MODE_SYNCHRO, messageErreur } from '../synchro/service.ts';
 import { App } from './App.tsx';
 import { MESSAGE_VERROUILLAGE_AUTO, inactiviteDepassee, lireDerniereActivite, oublierDerniereActivite } from './inactivite.ts';
+import { avecSaisiesPerdues } from './saisiesPerdues.ts';
 import { useVerrouillageAuto } from './useVerrouillageAuto.ts';
 import { CLE_ESSAI, chiffrementDisponible, donneesNonChiffreesPresentes, ouvrirSession, reinitialiserEspace } from './session.ts';
 import type { Environnement, Nature, SessionOuverte } from './session.ts';
@@ -26,6 +27,8 @@ export function Racine({ env, adresseRetour }: { env: Environnement; adresseReto
   const [occupe, setOccupe] = useState(false);
   const [message, setMessage] = useState<{ genre: 'erreur' | 'info'; texte: string } | null>(null);
   const [ancienneBase, setAncienneBase] = useState(false);
+  /** Saisies que l'appareil refuse d'écrire : elles retiennent le verrouillage demandé jusqu'au choix de l'agent. */
+  const [verrouRetenu, setVerrouRetenu] = useState<readonly string[]>([]);
   const session = useRef<SessionOuverte | null>(null);
   const ouverture = useRef(false);
   const demarre = useRef(false);
@@ -54,15 +57,37 @@ export function Racine({ env, adresseRetour }: { env: Environnement; adresseReto
   const verrouiller = useCallback(async (info?: string, natureSansSession?: Nature) => {
     const s = session.current;
     session.current = null;
+    setVerrouRetenu([]);
+    let perdues: readonly string[] = [];
     if (s) {
-      try { await s.magasin.viderEnregistrements(); } catch { /* l'erreur d'écriture est déjà signalée dans l'état du PIA */ }
+      // Ne lève jamais d'erreur : ce qui n'a pas pu être écrit se lit juste après.
+      await s.magasin.viderEnregistrements();
+      perdues = s.magasin.saisiesNonEcrites();
       s.fermer();
     }
     sans(() => env.session.removeItem(CLE_ESSAI));
     oublierDerniereActivite(env.session);
     if ((s?.nature ?? natureSansSession) === 'compte' && env.connexion.compte()) env.connexion.deconnecter();
-    await montrerVerrou(info ? { genre: 'info', texte: info } : null);
+    await montrerVerrou(avecSaisiesPerdues(info, perdues));
   }, [env, montrerVerrou]);
+
+  /**
+   * Bouton « Verrouiller » : la personne est devant l'écran, donc on ne ferme pas une saisie que l'appareil refuse
+   * d'écrire sans lui demander. Le verrouillage automatique, lui, protège d'abord les données : il ferme et le dit.
+   */
+  const demanderVerrouillage = useCallback(async () => {
+    const magasin = session.current?.magasin;
+    if (magasin) {
+      await magasin.viderEnregistrements();
+      const saisies = magasin.saisiesNonEcrites();
+      setVerrouRetenu(saisies);
+      if (saisies.length) {
+        globalThis.scrollTo({ top: 0 });
+        return;
+      }
+    }
+    await verrouiller();
+  }, [verrouiller]);
 
   /** Rouvre la session de cet onglet, sauf si elle est restée trop longtemps sans activité (onglet en veille puis rechargé). */
   const reprendre = useCallback((nature: Nature) => {
@@ -136,6 +161,7 @@ export function Racine({ env, adresseRetour }: { env: Environnement; adresseReto
       return <ErreurOuverture message={phase.message} onReessayer={() => { void ouvrir(phase.nature); }} onRetour={() => { void verrouiller(undefined, phase.nature); }} />;
     case 'ouvert':
       return <App key={phase.session.proprietaire} magasin={phase.session.magasin} synchro={phase.session.synchro} adresseRetour={adresseRetour}
-        essai={phase.session.nature === 'essai'} notices={phase.session.notices} preavisVerrou={preavisVerrou} onVerrouiller={() => { void verrouiller(); }} />;
+        essai={phase.session.nature === 'essai'} notices={phase.session.notices} preavisVerrou={preavisVerrou} onVerrouiller={() => { void demanderVerrouillage(); }}
+        verrouRetenu={verrouRetenu} onVerrouillerQuandMeme={() => { void verrouiller(); }} onRester={() => setVerrouRetenu([])} />;
   }
 }

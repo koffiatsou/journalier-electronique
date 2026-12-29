@@ -93,7 +93,7 @@ function ApercuSeance({ seance, eleve, precedentes }: { seance: Seance; eleve: E
 export function JournalierPage({ magasin, onAller, eleveInitial, essai }: { magasin: Magasin; onAller: Aller; eleveInitial: string | null; essai: boolean }) {
   const eleves = useMagasin(magasin, (e) => e.eleves);
   const seances = useMagasin(magasin, (e) => e.seances);
-  const { annoncer } = useToast();
+  const { annoncer, annoncerEchec } = useToast();
   const aujourdhui = aujourdhuiISO();
   const annees = useMemo(() => anneesDisponibles(seances, aujourdhui), [seances, aujourdhui]);
 
@@ -148,9 +148,15 @@ export function JournalierPage({ magasin, onAller, eleveInitial, essai }: { maga
   const modifier = (s: Seance) => { magasin.preparerSeance(s); onAller('seance'); };
   const supprimer = async () => {
     if (!aSupprimer) return;
-    await magasin.supprimerSeance(aSupprimer.id);
-    annoncer(`Séance du ${dateFR(aSupprimer.date)} supprimée`);
-    setASupprimer(null);
+    try {
+      await magasin.supprimerSeance(aSupprimer.id);
+      annoncer(`Séance du ${dateFR(aSupprimer.date)} supprimée`);
+    } catch (err) {
+      annoncerEchec(`La séance du ${dateFR(aSupprimer.date)} n’a pas pu être supprimée`, err);
+    } finally {
+      // Fermée aussi après un échec : la notification passerait sous la fenêtre.
+      setASupprimer(null);
+    }
   };
 
   return (

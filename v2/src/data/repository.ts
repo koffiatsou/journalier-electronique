@@ -14,6 +14,8 @@ export interface Depot {
   chargerEleves(): Promise<Eleve[]>;
   chargerSeances(): Promise<Seance[]>;
   enregistrerEleve(eleve: Eleve): Promise<void>;
+  /** Enregistre plusieurs dossiers en une seule opération : tous, ou aucun. */
+  enregistrerEleves(eleves: readonly Eleve[]): Promise<void>;
   /** Supprime l'élève, ses séances, ses activités d'agenda et ses PIA en une seule opération : rien ne reste sans élève. */
   supprimerEleve(id: string): Promise<void>;
   enregistrerSeance(seance: Seance): Promise<void>;
@@ -21,6 +23,8 @@ export interface Depot {
   chargerActivites(): Promise<Activite[]>;
   enregistrerActivite(activite: Activite): Promise<void>;
   supprimerActivite(id: string): Promise<void>;
+  /** Enregistre et supprime des activités en une seule opération : tout, ou rien (jamais un changement d'agenda à moitié écrit). */
+  changerActivites(enregistrer: readonly Activite[], supprimer: readonly string[]): Promise<void>;
   /** Les PIA sont relus avec `normaliserPia` par le magasin d'état : le dépôt ne fait que les ranger. */
   chargerPias(): Promise<Pia[]>;
   enregistrerPia(pia: Pia): Promise<void>;

@@ -31,6 +31,8 @@ export interface StockageBrut {
   /** Écrit toutes les rangées dans UNE transaction : tout, ou rien. */
   ecrire(table: Table, rangees: readonly Rangee[]): Promise<void>;
   supprimer(table: Table, ids: readonly string[]): Promise<void>;
+  /** Écrit des rangées et en supprime d'autres dans UNE transaction : tout, ou rien. */
+  changer(table: Table, rangees: readonly Rangee[], ids: readonly string[]): Promise<void>;
   /** Supprime l'élève et toutes les rangées dont le lien est cet élève (séances, activités, PIA), en UNE transaction. */
   supprimerEleve(id: string): Promise<void>;
   lireSynchro(): Promise<EntreeSynchro[]>;
@@ -52,6 +54,10 @@ export function creerStockageBrutMemoire(): StockageBrut & { rangees(table: Tabl
     lire: async (table) => [...t(table).values()].map((r) => ({ ...r })),
     ecrire: async (table, rangees) => { for (const r of rangees) t(table).set(r.id, { ...r }); },
     supprimer: async (table, ids) => { for (const id of ids) t(table).delete(id); },
+    changer: async (table, rangees, ids) => {
+      for (const r of rangees) t(table).set(r.id, { ...r });
+      for (const id of ids) t(table).delete(id);
+    },
     supprimerEleve: async (id) => {
       t('eleves').delete(id);
       for (const nom of ['seances', 'activites', 'pia'] as const) for (const [k, r] of [...t(nom)]) if (r.lien === id) t(nom).delete(k);

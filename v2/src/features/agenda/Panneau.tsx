@@ -24,7 +24,8 @@ interface Props {
   ecoles: readonly Ecole[];
   nouveau: Brouillon | null;
   eleves: Eleve[];
-  onChanger: (c: Changement) => void;
+  /** Résout `true` quand le changement est écrit ; `false` après un échec (déjà annoncé) : le panneau reste alors ouvert avec la saisie. */
+  onChanger: (c: Changement) => Promise<boolean>;
   onFermer: () => void;
   onEncoder: (o: Occurrence) => void;
   /** Cours dont la séance est encodée : ouvre la fenêtre « Dupliquer pour un autre élève ». Absent : pas de séance à dupliquer. */
@@ -128,8 +129,21 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
   const retirerRemplacement = () => { setMatiere(prevu ?? ''); setPrevu(null); setMotif(''); };
   const valide = (type === 'eleve' ? Boolean(eleveId || nomLibre.trim()) : Boolean(titre.trim()) && date !== '') && !erreurHeures && !raisonRemplacement;
 
-  const enregistrer = () => {
+  /** Écriture en cours : un second toucher créerait une deuxième activité. */
+  const ecriture = useRef(false);
+  const ecrire = async (c: Changement): Promise<boolean> => {
+    if (ecriture.current) return false;
+    ecriture.current = true;
+    try {
+      return await onChanger(c);
+    } finally {
+      ecriture.current = false;
+    }
+  };
+
+  const enregistrer = async () => {
     if (!valide) return;
+    let changement: Changement;
     const couvertes = libreActif ? periodesCouvertes(ecole.periodes, { debut: heureDebut, fin: heureFin }) : { debut, fin: Math.max(debut, fin) };
     const champs: Edition & { type: TypeActivite } = {
       type, titre: titre.trim(), lieu: lieu.trim(), note: note.trim(), date, debut: couvertes.debut, fin: couvertes.fin, repetition,
@@ -155,11 +169,11 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
         if (repetition === 'aucune') { delete act.jusquau; }
         if (!libreActif) { delete act.heureDebut; delete act.heureFin; }
       }
-      onChanger(c);
+      changement = c;
     } else {
-      const act = creer({ ...champs });
-      onChanger({ enregistrer: [act], supprimer: [] });
+      changement = { enregistrer: [creer({ ...champs })], supprimer: [] };
     }
+    if (!(await ecrire(changement))) return;
     const matiereChangee = matiere.trim() !== (base.matiere ?? '') || eleveId !== (base.eleveId ?? '');
     if (type === 'eleve' && eleveId && matiereChangee) onMatiere(eleveId, matiere);
     onEffacerBrouillon?.();
@@ -296,7 +310,7 @@ export function Panneau({ occurrence, ecoles, nouveau, eleves, onChanger, onFerm
       ) : null}
 
       <div className="actions barre-fixe">
-        <Button variante="primaire" raison={raisonInvalide} onClick={enregistrer}>{occurrence ? (serie ? (porteeEffective === 'serie' ? 'Enregistrer toute la série' : 'Enregistrer cette date') : 'Enregistrer') : 'Ajouter à l’agenda'}</Button>
+        <Button variante="primaire" raison={raisonInvalide} onClick={() => { void enregistrer(); }}>{occurrence ? (serie ? (porteeEffective === 'serie' ? 'Enregistrer toute la série' : 'Enregistrer cette date') : 'Enregistrer') : 'Ajouter à l’agenda'}</Button>
         {occurrence && occurrence.activite.type !== 'eleve' && occurrence.statut !== 'annule' ? <Button onClick={() => onRealiser(occurrence)}>{occurrence.statut === 'realise' ? 'Remettre à prévu' : 'Marquer réalisé'}</Button> : null}
       </div>
       {occurrence ? (

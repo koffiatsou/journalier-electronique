@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { RACCOURCIS_NOTE_JOUR, NOTE_JOUR_TEXTE_MAXI, creneauxDesJours, erreurNoteJour } from '../../domain/agenda/index.ts';
 import type { Activite, Ecole, NoteJour } from '../../domain/agenda/index.ts';
 import type { Eleve, Seance } from '../../domain/types.ts';
@@ -30,13 +30,14 @@ interface Props {
   activites: readonly Activite[];
   seances: readonly Seance[];
   eleves: readonly Eleve[];
-  onEnregistrer: (saisie: SaisieNoteJour) => void;
+  /** Résout `null` quand la note est écrite, sinon la phrase d'échec à montrer dans la fenêtre. */
+  onEnregistrer: (saisie: SaisieNoteJour) => Promise<string | null>;
   onSupprimer: (note: NoteJour) => void;
   /**
    * Depuis une note déjà enregistrée : enregistrer la note telle qu'elle est à l'écran, puis marquer les créneaux de ces
    * jours-là (agent en grève, ou cours suspendus). La saisie est passée pour ne jamais perdre un changement non enregistré.
    */
-  onEnregistrerEtMarquer: (saisie: SaisieNoteJour, demande: DemandeMarquage) => void;
+  onEnregistrerEtMarquer: (saisie: SaisieNoteJour, demande: DemandeMarquage) => Promise<string | null>;
   onFermer: () => void;
 }
 
@@ -71,23 +72,32 @@ function saisieDe(d: DemandeNoteJour): SaisieNoteJour {
 export function NoteJourDialog({ demande, ecoles, activites, seances, eleves, onEnregistrer, onSupprimer, onEnregistrerEtMarquer, onFermer }: Props) {
   const [saisie, setSaisie] = useState<SaisieNoteJour>({ texte: '', du: '', au: '' });
   const [essai, setEssai] = useState(false);
+  /** Écriture refusée par l'appareil : dit dans la fenêtre, qui cacherait une notification. */
+  const [echec, setEchec] = useState<string | null>(null);
+  /** Écriture en cours : un second toucher créerait une deuxième note. */
+  const ecriture = useRef(false);
   useEffect(() => {
     if (!demande) return;
     setSaisie(saisieDe(demande));
     setEssai(false);
+    setEchec(null);
   }, [demande]);
   const erreur = erreurNoteJour(saisie);
   const maj = (p: Partial<SaisieNoteJour>) => setSaisie((s) => ({ ...s, ...p }));
   const changerDebut = (du: string) => setSaisie((s) => ({ ...s, du, au: !s.au || s.au < du ? du : s.au }));
-  const enregistrer = () => {
+  const ecrire = async (action: () => Promise<string | null>) => {
     setEssai(true);
-    if (!erreur) onEnregistrer(saisie);
+    if (erreur || ecriture.current) return;
+    ecriture.current = true;
+    try {
+      setEchec(await action());
+    } finally {
+      ecriture.current = false;
+    }
   };
+  const enregistrer = () => { void ecrire(() => onEnregistrer(saisie)); };
   /** Marquer passe aussi par l'enregistrement : une note incomplète affiche son erreur et rien ne s'ouvre. */
-  const enregistrerEtMarquer = (d: DemandeMarquage) => {
-    setEssai(true);
-    if (!erreur) onEnregistrerEtMarquer(saisie, d);
-  };
+  const enregistrerEtMarquer = (d: DemandeMarquage) => { void ecrire(() => onEnregistrerEtMarquer(saisie, d)); };
   const raccourci = RACCOURCIS_NOTE_JOUR.find((r) => r === saisie.texte.trim());
   // Chaque proposition a ses créneaux (la grève vise toutes les écoles, les cours suspendus l'école de la note) ;
   // une proposition sans rien à marquer n'est pas montrée : elle ouvrirait une fenêtre sans issue.
@@ -135,6 +145,7 @@ export function NoteJourDialog({ demande, ecoles, activites, seances, eleves, on
               {coursDeLaNote ? <RemarquesCreneaux creneaux={coursDeLaNote} /> : null}
             </div>
           ) : null}
+          {echec ? <p className="field-erreur" role="alert">{echec}</p> : null}
           <div className="fiche-actions">
             <Button type="submit" variante="primaire">Enregistrer</Button>
             {demande.note ? <Button className="btn-danger" onClick={() => onSupprimer(demande.note!)}>Supprimer la note</Button> : null}
