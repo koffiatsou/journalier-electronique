@@ -3,6 +3,7 @@ import type { Magasin } from '../state/store.ts';
 import { useMagasin } from '../state/store.ts';
 import { Button } from '../ui/Button.tsx';
 import { phraseEchec } from '../domain/echec.ts';
+import { FiletErreur } from '../ui/FiletErreur.tsx';
 import { FournisseurToast } from '../ui/Toast.tsx';
 import { AgendaPage } from '../features/agenda/AgendaPage.tsx';
 import { ElevesPage } from '../features/eleves/ElevesPage.tsx';
@@ -12,6 +13,7 @@ import { SynchroPage } from '../features/synchro/SynchroPage.tsx';
 import type { Synchro } from '../synchro/service.ts';
 import { SeancePage } from '../features/seance/SeancePage.tsx';
 import { Accueil } from '../features/accueil/AccueilPage.tsx';
+import { EcranPlante } from './Plantage.tsx';
 import { texteVerrouRetenu } from './saisiesPerdues.ts';
 import { Shell } from './Shell.tsx';
 import { useRoute } from './useRoute.ts';
@@ -97,13 +99,16 @@ export function App({ magasin, synchro, adresseRetour, essai, notices, preavisVe
         ) : null}
         {!pret ? <p className="chargement" role="status">Chargement…</p> : null}
         {pret && erreur ? <p className="erreur" role="alert">Les données locales n’ont pas pu être lues : {erreur}</p> : null}
-        {pret && page === 'accueil' ? <Accueil magasin={magasin} synchro={synchro} onAller={aller} /> : null}
-        {pret && page === 'seance' ? <SeancePage magasin={magasin} onAller={aller} /> : null}
-        {pret && page === 'agenda' ? <AgendaPage magasin={magasin} /> : null}
-        {pret && page === 'journalier' ? <JournalierPage key={parametres.eleve ?? ''} magasin={magasin} onAller={aller} eleveInitial={parametres.eleve ?? null} essai={essai} /> : null}
-        {pret && page === 'eleves' ? <ElevesPage key={parametres.nouveau ?? ''} magasin={magasin} onAller={aller} nouveau={parametres.nouveau === '1'} eleveInitial={parametres.eleve ?? ''} /> : null}
-        {pret && page === 'synchro' ? <SynchroPage synchro={synchro} adresseRetour={adresseRetour} /> : null}
-        {pret && page === 'pia' ? <PiaPage key={`${parametres.eleve ?? ''}|${parametres.annee ?? ''}`} magasin={magasin} onAller={aller} parametres={parametres} /> : null}
+        <FiletErreur repere={JSON.stringify([page, parametres])}
+          secours={(e, reessayer) => <EcranPlante erreur={e} onReessayer={reessayer} onAccueil={page === 'accueil' ? undefined : () => aller('accueil')} />}>
+          {pret && page === 'accueil' ? <Accueil magasin={magasin} synchro={synchro} onAller={aller} /> : null}
+          {pret && page === 'seance' ? <SeancePage magasin={magasin} onAller={aller} /> : null}
+          {pret && page === 'agenda' ? <AgendaPage magasin={magasin} /> : null}
+          {pret && page === 'journalier' ? <JournalierPage key={parametres.eleve ?? ''} magasin={magasin} onAller={aller} eleveInitial={parametres.eleve ?? null} essai={essai} /> : null}
+          {pret && page === 'eleves' ? <ElevesPage key={parametres.nouveau ?? ''} magasin={magasin} onAller={aller} nouveau={parametres.nouveau === '1'} eleveInitial={parametres.eleve ?? ''} /> : null}
+          {pret && page === 'synchro' ? <SynchroPage synchro={synchro} adresseRetour={adresseRetour} /> : null}
+          {pret && page === 'pia' ? <PiaPage key={`${parametres.eleve ?? ''}|${parametres.annee ?? ''}`} magasin={magasin} onAller={aller} parametres={parametres} /> : null}
+        </FiletErreur>
       </Shell>
     </FournisseurToast>
   );

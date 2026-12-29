@@ -59,6 +59,7 @@ LANG=C.UTF-8 node tools/navigateur/seance-sp.mjs     # lot SP : barre d'étapes,
 LANG=C.UTF-8 node tools/navigateur/site.mjs      # la V2 servie sous /journalier-electronique/ comme sur GitHub Pages : connexion, adresse de retour Microsoft, modèles Word (lot S)
 LANG=C.UTF-8 node tools/navigateur/coffre.mjs    # coffre chiffré : verrou, mode essai, rien en clair, clé perdue, migration, copie avec mot de passe
 LANG=C.UTF-8 node tools/navigateur/enregistrement-refuse.mjs # stockage plein : l'agent est prévenu, sa saisie reste, le verrouillage attend
+LANG=C.UTF-8 node tools/navigateur/plantage.mjs   # un écran plante : message de secours, menu utilisable, rechargement, verrouillage
 LANG=C.UTF-8 node tools/navigateur/installation.mjs # installer sur l'écran d'accueil : manifeste, icônes, mode d'emploi, connexion depuis l'application installée
 LANG=C.UTF-8 node tools/navigateur/verrouillage-auto.mjs # verrouillage après 15 minutes sans activité : avertissement, verrou, onglet rechargé après une veille
 # Depuis le lot 7, ces parcours passent par le mode essai (aide commune : tools/navigateur/_coffre.mjs).

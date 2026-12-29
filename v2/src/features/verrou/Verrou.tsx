@@ -8,7 +8,8 @@ import { AideInstallation } from './AideInstallation.tsx';
  * avant la connexion (ou le choix du mode essai).
  */
 
-function Cadre({ titre, children }: { titre: string; children: ReactNode }) {
+/** Cadre commun des écrans pleine page (logo, titre), sans aucune donnée d'élève. */
+export function Cadre({ titre, children }: { titre: string; children: ReactNode }) {
   return (
     <main className="verrou" id="contenu">
       <section className="verrou-carte" aria-labelledby="verrou-titre">

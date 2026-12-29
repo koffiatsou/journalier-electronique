@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ClePerdue, ErreurOuverture, Ouverture, Verrou } from '../features/verrou/Verrou.tsx';
 import { CLE_MODE_SYNCHRO, messageErreur } from '../synchro/service.ts';
+import { FiletErreur } from '../ui/FiletErreur.tsx';
 import { App } from './App.tsx';
 import { MESSAGE_VERROUILLAGE_AUTO, inactiviteDepassee, lireDerniereActivite, oublierDerniereActivite } from './inactivite.ts';
+import { JournalierPlante } from './Plantage.tsx';
 import { avecSaisiesPerdues } from './saisiesPerdues.ts';
 import { useVerrouillageAuto } from './useVerrouillageAuto.ts';
 import { CLE_ESSAI, chiffrementDisponible, donneesNonChiffreesPresentes, ouvrirSession, reinitialiserEspace } from './session.ts';
@@ -160,8 +162,13 @@ export function Racine({ env, adresseRetour }: { env: Environnement; adresseReto
     case 'erreur':
       return <ErreurOuverture message={phase.message} onReessayer={() => { void ouvrir(phase.nature); }} onRetour={() => { void verrouiller(undefined, phase.nature); }} />;
     case 'ouvert':
-      return <App key={phase.session.proprietaire} magasin={phase.session.magasin} synchro={phase.session.synchro} adresseRetour={adresseRetour}
-        essai={phase.session.nature === 'essai'} notices={phase.session.notices} preavisVerrou={preavisVerrou} onVerrouiller={() => { void demanderVerrouillage(); }}
-        verrouRetenu={verrouRetenu} onVerrouillerQuandMeme={() => { void verrouiller(); }} onRester={() => setVerrouRetenu([])} />;
+      // Le filet est ICI, pas seulement plus haut : la session et le verrouillage automatique continuent après un plantage.
+      return (
+        <FiletErreur repere={phase.session.proprietaire} secours={(erreur) => <JournalierPlante erreur={erreur} />}>
+          <App key={phase.session.proprietaire} magasin={phase.session.magasin} synchro={phase.session.synchro} adresseRetour={adresseRetour}
+            essai={phase.session.nature === 'essai'} notices={phase.session.notices} preavisVerrou={preavisVerrou} onVerrouiller={() => { void demanderVerrouillage(); }}
+            verrouRetenu={verrouRetenu} onVerrouillerQuandMeme={() => { void verrouiller(); }} onRester={() => setVerrouRetenu([])} />
+        </FiletErreur>
+      );
   }
 }
