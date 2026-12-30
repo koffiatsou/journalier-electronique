@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { heuresLibresDe, infosJour, jourComplet, jourMois, libelle, libelleCours, libelleHeures, memeMois, natureJour, semainesDuMois, teinteDe } from '../../domain/agenda/index.ts';
 import type { NoteJour, Occurrence, Periode } from '../../domain/agenda/index.ts';
-import { NotesDuJour } from './Grille.tsx';
+import { NotesDuJour } from './NotesDuJour.tsx';
 import type { Eleve } from '../../domain/types.ts';
 
 interface Props {
