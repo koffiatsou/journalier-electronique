@@ -254,3 +254,9 @@ Demande de l'utilisateur : pouvoir installer la page web sur Android et iOS. Dé
 
 - un échec reste affiché jusqu'à « Compris » : un message de trois secondes passe inaperçu pendant une séance ;
 - « Verrouiller » est retenu quand une saisie n'a pas pu être écrite (la personne est là pour choisir) ; le verrouillage automatique ne l'est jamais : la protection des données des élèves passe avant la saisie.
+
+## 30/12/2026 — Découper le code des grands écrans
+
+Demande de l'utilisateur, à la suite de la vérification du code du 29/12 : ranger les écrans de plus de 200 lignes en morceaux courts, l'agenda d'abord. Décisions :
+- aucun changement visible : l'écran est comparé avant et après (contenu de la page, base de données, captures) sur trois tailles d'appareil ;
+- les règles de saisie et les textes calculés sortent des composants vers des fichiers sans React, qui se testent directement.

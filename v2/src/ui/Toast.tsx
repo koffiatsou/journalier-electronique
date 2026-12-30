@@ -7,7 +7,7 @@ import { IconeAlerte, IconeCoche } from './icons.tsx';
 export interface ActionToast { libelle: string; faire: () => void }
 
 interface Message { id: number; texte: string; sortie: boolean; echec?: boolean; action?: ActionToast }
-interface ContexteToast {
+export interface ContexteToast {
   annoncer: (texte: string, action?: ActionToast) => void;
   /** Annonce ce qui n'a pas pu se faire et pourquoi. Le message reste jusqu'à « Compris » : un échec ne doit pas passer inaperçu. */
   annoncerEchec: (quoi: string, erreur: unknown) => void;
