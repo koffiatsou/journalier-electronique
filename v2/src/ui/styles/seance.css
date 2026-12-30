@@ -17,7 +17,8 @@
 .barre-etapes-liste[data-debord~='droite'] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
 .barre-etapes-liste[data-debord~='gauche'] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
 .barre-etapes-liste[data-debord='gauche droite'] { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
-.barre-etape { --zone: var(--peda); --zone-soft: var(--peda-soft); --zone-ink: var(--peda-ink); display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 40px; padding: 0 var(--sp-3) 0 6px;
+/* `relative` : le texte caché (.sr-only, absolu) d'une étape hors de la bande y reste, au lieu d'élargir la page au téléphone. */
+.barre-etape { position: relative; --zone: var(--peda); --zone-soft: var(--peda-soft); --zone-ink: var(--peda-ink); display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 40px; padding: 0 var(--sp-3) 0 6px;
   border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink-2); font-size: 0.88rem; font-weight: 600; white-space: nowrap;
   transition: background-color var(--t-ui) ease-out, border-color var(--t-ui) ease-out, transform var(--t-press) var(--ease-out); }
 .barre-etape:active { transform: scale(0.97); }
