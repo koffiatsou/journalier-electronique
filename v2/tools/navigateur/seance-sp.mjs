@@ -61,5 +61,20 @@ for (const schema of ['light', 'dark']) {
   await ctx.close();
 }
 
+// Téléphone : une étape hors de la bande (donc avec son texte caché « renseigné » ou « sans objet ») ne doit pas élargir la page.
+{
+  const LARGEUR_TELEPHONE = 390;
+  const ctx = await nav.newContext({ viewport: { width: LARGEUR_TELEPHONE, height: 844 }, locale: 'fr-BE', isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => erreurs.push(String(e)));
+  await aller(page, URL_APP);
+  await page.evaluate(() => { location.hash = '#/seance'; });
+  await page.locator('.presence-choix', { hasText: 'Élève absent' }).click();
+  await page.locator('.barre-etape[data-etat="sans-objet"]').first().waitFor();
+  const largeur = await page.evaluate(() => Math.max(window.innerWidth, document.documentElement.scrollWidth));
+  ok(largeur === LARGEUR_TELEPHONE, `téléphone : la page garde la largeur de l'écran (${largeur} px)`);
+  await ctx.close();
+}
+
 await nav.close();
 ok(erreurs.length === 0, `aucune erreur console${erreurs.length ? ` : ${erreurs.join(' | ')}` : ''}`);
