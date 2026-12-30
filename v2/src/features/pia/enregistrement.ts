@@ -21,6 +21,18 @@ export function ongletSuivant(id: IdOnglet): Onglet | null {
   return ONGLETS[i + 1] ?? null;
 }
 
+/** Onglet où mène une touche depuis l'onglet de rang `i` : flèches (en boucle), Début et Fin ; `null` pour une autre touche. */
+export function ongletAuClavier(touche: string, i: number): IdOnglet | null {
+  const rangs: Record<string, number> = {
+    ArrowRight: (i + 1) % ONGLETS.length,
+    ArrowLeft: (i - 1 + ONGLETS.length) % ONGLETS.length,
+    Home: 0,
+    End: ONGLETS.length - 1
+  };
+  const rang = rangs[touche];
+  return rang === undefined ? null : ONGLETS[rang]?.id ?? null;
+}
+
 /** Libellé du bouton du bas d'un onglet : il enregistre, puis ouvre l'onglet suivant s'il y en a un. */
 export const libelleBoutonSuite = (id: IdOnglet): string => {
   const suivant = ongletSuivant(id);
